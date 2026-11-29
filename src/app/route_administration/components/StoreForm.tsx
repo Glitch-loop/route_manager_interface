@@ -104,24 +104,6 @@ export default function StoreForm({
     },
   );
 
-  const [originalCoordinates, setOriginalCoordinates] = useState<{
-    latitude: string;
-    longitude: string;
-  }>({
-    latitude: "",
-    longitude: "",
-  });
-
-  useEffect(() => {
-    if (existingStore) {
-      setStore(existingStore);
-      setOriginalCoordinates({
-        latitude: existingStore.latitude,
-        longitude: existingStore.longitude,
-      });
-    }
-  }, [existingStore]);
-
   useEffect(() => {
     if (
       selectCoordinates &&
