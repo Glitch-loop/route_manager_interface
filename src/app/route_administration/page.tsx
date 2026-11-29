@@ -658,10 +658,6 @@ export default function Page() {
     setIncludeDeactiveStores(active);
   };
 
-  const handleStartSearchByAutocompletion = () => {
-    setSearchedStore(null);
-  };
-
   const handleSelectedRange = (range: number) => {
     if (searchByCoords && selectedCoordinate) {
       const foundStores = findStoresAround(selectedCoordinate, stores, range);
@@ -849,9 +845,6 @@ export default function Page() {
                 includeDesactiveStores={includeDeactiveStores}
                 onHandleIncludeDesactiveStores={handleIncludeDeactiveStores}
                 onHoverAutocompleteOption={handleOverStoreAutoComplete}
-                onStartSearchByAutocompletion={
-                  handleStartSearchByAutocompletion
-                }
                 onHideSearchCoordResults={handleCoordSearchResult}
               />
             </div>

@@ -312,7 +312,7 @@ export default function StoreForm({
         <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
           <Select
             displayEmpty
-            value={store.status_location ?? ""}
+            value={store.status_location >= 0 ? String(store.status_location) : ""}
             onChange={(e:SelectChangeEvent) => handleLocationStatusChange(e)}
           >
             <MenuItem value="" disabled>

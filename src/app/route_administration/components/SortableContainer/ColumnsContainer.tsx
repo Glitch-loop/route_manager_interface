@@ -82,7 +82,6 @@ export default function ColumnsContainer({
   // -- Use effects --
   // Synchronize state: transform selectedRouteDays to sortable format (INITIAL LOAD ONLY)
   useEffect(() => {
-    console.log("Modification: ", selectedRouteDays)
     const newRouteDaysInModification: Record<string, SortableLocationType[]> = {};
 
     // Transform to sortable format
@@ -223,11 +222,7 @@ export default function ColumnsContainer({
       ...store,
       position_in_route: index,
     }));
-    console.log("updatedStoresInRouteDay: ", updatedStoresInRouteDay)
 
-    updatedStoresInRouteDay.forEach((store) => {
-      console.log(locationMap.get(store.id_location)?.location_name)
-    })
     await onSaveRouteModification(idRouteDay, updatedStoresInRouteDay);
   };
 
