@@ -179,16 +179,66 @@ export const generateLightColor = (index: number, totalRoutes: number) => {
     return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
   };
 
-
-
 export  const generateRandomLightColor = (): string => {
-    const hue = Math.floor(Math.random() * 360); // Random hue (0-360)
-    const saturation = Math.floor(Math.random() * 30) + 50; // Keep saturation between 50-80%
-    const lightness = Math.floor(Math.random() * 30) + 70; // Keep lightness between 70-100% (light colors)
-  
-    return hslToHex(hue, saturation, lightness);
-  };
-  
+  const hue = Math.floor(Math.random() * 360); // Random hue (0-360)
+  const saturation = Math.floor(Math.random() * 30) + 50; // Keep saturation between 50-80%
+  const lightness = Math.floor(Math.random() * 30) + 70; // Keep lightness between 70-100% (light colors)
+
+  return hslToHex(hue, saturation, lightness);
+};
+
+// Parses "#rgb", "#rrggbb", "rgb(r, g, b)" or "hsl(h, s%, l%)" into [h (0-360), s (0-100), l (0-100)]
+const parseColorToHsl = (color: string): [number, number, number] | null => {
+  const value = color.trim().toLowerCase();
+
+  const hslMatch = value.match(/^hsla?\(\s*(-?[\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/);
+  if (hslMatch) return [Number(hslMatch[1]), Number(hslMatch[2]), Number(hslMatch[3])];
+
+  let r: number, g: number, b: number;
+  const hexMatch = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  const rgbMatch = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (hexMatch) {
+    const hex = hexMatch[1].length === 3
+      ? hexMatch[1].split('').map(c => c + c).join('')
+      : hexMatch[1];
+    r = parseInt(hex.slice(0, 2), 16);
+    g = parseInt(hex.slice(2, 4), 16);
+    b = parseInt(hex.slice(4, 6), 16);
+  } else if (rgbMatch) {
+    [r, g, b] = [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])];
+  } else {
+    return null;
+  }
+
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const delta = max - min;
+  const l = (max + min) / 2;
+  if (delta === 0) return [0, 0, l * 100];
+
+  const s = delta / (1 - Math.abs(2 * l - 1));
+  let h: number;
+  if (max === rn) h = ((gn - bn) / delta) % 6;
+  else if (max === gn) h = (bn - rn) / delta + 2;
+  else h = (rn - gn) / delta + 4;
+  return [(h * 60 + 360) % 360, s * 100, l * 100];
+};
+
+const shiftColorLightness = (color: string, amount: number): string => {
+  const hsl = parseColorToHsl(color);
+  if (!hsl) return color;
+  const [h, s, l] = hsl;
+  return hslToHex(h, s, Math.min(100, Math.max(0, l + amount)));
+};
+
+// Slightly darker than the pin color
+export const generateMarkerBorderColor = (pinColor: string): string =>
+  shiftColorLightness(pinColor, -20);
+
+// Slightly lighter than the pin color
+export const generateMarkerCenterColor = (pinColor: string): string =>
+  shiftColorLightness(pinColor, 15);
 
 export const createCustomMarker = (color: string) => ({
     url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`

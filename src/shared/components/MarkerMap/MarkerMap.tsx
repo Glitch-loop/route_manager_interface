@@ -3,12 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { 
   APIProvider, 
-  Map, 
-  Marker, 
+  Map,  
   InfoWindow, 
   useMap, 
   MapMouseEvent,
-  AdvancedMarker
+  AdvancedMarker,
+  Pin
 } from "@vis.gl/react-google-maps";
 
 // Components
@@ -22,7 +22,10 @@ import { coordinates } from "./types/types";
 import { IMapMarker } from "./interfaces/interfaces";
 
 // Utils
-import { createCustomMarker } from "@/utils/stylesUtils";
+import { 
+  generateMarkerBorderColor, 
+  generateMarkerCenterColor 
+} from "@/utils/stylesUtils";
 import { generateUUIDv4 } from "@/utils/generalUtils";
 
 
@@ -161,23 +164,34 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
       {markers.map((marker) => (
         <AdvancedMarker
           key={marker.id_marker}
-          icon={createCustomMarker(marker.color_item)}
           position={{ lat: parseFloat(marker.latitude), lng: parseFloat(marker.longitude) }}
-          onClick={() => handleMarkerClick(marker)}
-          onMouseOver={() => handleMouseOver(marker)}
-          onMouseOut={handleMouseOut}
-        />
+          onClick={() => handleMarkerClick(marker)}>
+          <div
+            onMouseEnter={() => handleMouseOver(marker)}
+            onMouseLeave={handleMouseOut}>
+            <Pin
+              background={marker.color_item}
+              borderColor={generateMarkerBorderColor(marker.color_item)}
+              glyphColor={generateMarkerCenterColor(marker.color_item)} />
+          </div>
+        </AdvancedMarker>
       ))}
 
       { clickedMarker && idMarkerSelected !== null && (
           <AdvancedMarker
             key={clickedMarker.id_marker}
-            icon={createCustomMarker(clickedMarker.color_item)}
             position={{ lat: parseFloat(clickedMarker.latitude), lng: parseFloat(clickedMarker.longitude) }}
             onClick={() => handleMarkerClick(clickedMarker)}
-            onMouseOver={() => handleMouseOver(clickedMarker)}
-            onMouseOut={handleMouseOut}
-          />
+          >
+            <div
+              onMouseEnter={() => handleMouseOver(clickedMarker)}
+              onMouseLeave={handleMouseOut}>
+              <Pin
+                background={clickedMarker.color_item}
+                borderColor={generateMarkerBorderColor(clickedMarker.color_item)}
+                glyphColor={generateMarkerCenterColor(clickedMarker.color_item)} />
+            </div>
+          </AdvancedMarker>
       )}
 
       {/* Hover InfoWindow */}
@@ -226,10 +240,6 @@ export default function MarkerMap({
     }
   }
 
-  const handleDoubleClick = () => {
-    console.log("Db click")
-  }
-
   return (
     <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}>
       <Map 
@@ -250,13 +260,17 @@ export default function MarkerMap({
         { isSelecting && selectedCoordinate !== null &&
           <AdvancedMarker
             key={generateUUIDv4()}
-            icon={createCustomMarker("#dc3d35")}
             position={{ lat: selectedCoordinate.Lat, lng: selectedCoordinate.Lng }}
             // onClick={() => handleMarkerClick(clickedMarker)}
             // onMouseOver={() => handleMouseOver(clickedMarker)}
-          />
+          >
+            <Pin
+              background={"#dc3d35"}
+              borderColor={generateMarkerBorderColor("#dc3d35")}
+              glyphColor={generateMarkerCenterColor("#dc3d35")} />
+          </AdvancedMarker>
         }
-
+        
       </Map>
     </APIProvider>
   );
