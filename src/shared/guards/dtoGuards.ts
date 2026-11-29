@@ -201,7 +201,7 @@ export function isDayOperationDTO(dto: unknown): dto is DayOperationDTO {
   );
 }
 
-export function isStoreDTO(dto: unknown): dto is LocationDTO {
+export function isLocationDTO(dto: unknown): dto is LocationDTO {
   return (
     isObjectRecord(dto) &&
     'id_location' in dto &&

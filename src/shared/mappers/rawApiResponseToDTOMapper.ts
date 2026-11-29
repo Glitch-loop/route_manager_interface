@@ -30,7 +30,7 @@ import {
 	isRouteDTO,
 	isRouteTransactionDescriptionDTO,
 	isRouteTransactionDTO,
-	isStoreDTO,
+	isLocationDTO,
 	isWorkDayDTO,
 	isWorkDayNoteDTO,
 } from '@/shared/guards/dtoGuards';
@@ -246,7 +246,7 @@ export class RawApiResponseToDTOMapper {
 		if (isInventoryOperationDescriptionDTO(dto)) {
 			return this.inventoryOperationDescriptionDTOToRawInventoryOperationDescriptionApiResponse(dto);
 		}
-		if (isStoreDTO(dto)) {
+		if (isLocationDTO(dto)) {
 			return this.locationDTOToRawLocationApiResponse(dto);
 		}
 		if (isLocationNoteDTO(dto)) {

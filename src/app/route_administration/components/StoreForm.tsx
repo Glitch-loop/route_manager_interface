@@ -17,7 +17,9 @@ import {
   RadioGroup,
   FormControlLabel,
   Radio,
+  Tooltip,
 } from "@mui/material";
+import HelpOutline from "@mui/icons-material/HelpOutline";
 
 // Types
 import { coordinates } from "@/shared/components/MarkerMap/types/types";
@@ -29,13 +31,18 @@ import { LocationTypeDTO } from "@/shared/dtos/LocationTypeDTO";
 // Actions
 import { LocationStatusEnum } from "@/shared/enums/locationStatusEnum";
 import { LocationDeactivationType } from "@/shared/enums/locationDeactivationTypeEnum";
+import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";
+import { isLocationDTO } from "@/shared/guards/dtoGuards";
+
+
+// Constants for status of the locations.
+const excludeStatus:number[] = [2, 3, 4];
 
 const DEACTIVATION_TYPE_LABELS: Record<LocationDeactivationType, string> = {
   [LocationDeactivationType.CLOSED]: "Cierre de actividad económica",
   [LocationDeactivationType.SHUTDOWN]: "Cierre temporal del negocio",
   [LocationDeactivationType.CHURNED]: "Cambio a otro proveedor",
 };
-
 
 const LOCATION_STATUS_LABELS: Record<LocationStatusEnum, string> = {
   [LocationStatusEnum.PROSPECT_OF_CLIENT]: "Cliente por confirmar",
@@ -45,8 +52,8 @@ const LOCATION_STATUS_LABELS: Record<LocationStatusEnum, string> = {
   [LocationStatusEnum.CHURNED]: "Cambio a otro proveedor",
 };
 
-const LOCATION_STATUS_OPTIONS = Object.values(LocationStatusEnum).filter(
-  (value): value is LocationStatusEnum => typeof value === "number",
+const SELECTABLE_LOCATION_STATUS_OPTIONS = Object.values(LocationStatusEnum).filter(
+  (value): value is LocationStatusEnum => typeof value === "number" && !excludeStatus.includes(value) ,
 );
 
 interface StoreFormProps {
@@ -222,10 +229,58 @@ export default function StoreForm({
     setStore({ ...store, status_location: selectedStatusLocation });
   };
 
+  const handleResetCoordinates = () => {
+    console.log("Reseting coords")
+    if (isLocationDTO(existingStore)) {
+      console.log("Existing coord")
+      const { latitude, longitude } = existingStore;
+      setStore({ ...store, latitude: latitude, longitude: longitude  });
+      setSelectCoordinates(false);
+    } else{ 
+      console.log("NO")
+    }
+  }
+
   return (
     <div className="bg-system-primary-background p-4 rounded-lg w-full max-w-xs flex flex-col gap-2">
+      {/* Name of store */}
+      { isEditMode && existingStore !== null &&
+        <>
+          <h2 className="text-lg font-bold text-center">Tienda a modificar</h2>
+          <h3 className="italic text-sm font-bold text-center">{capitalizeFirstLetterOfEachWord(existingStore.location_name)}</h3>
+          <h3 className="text-sm font-bold text-center">Estatus actual:</h3>
+          <div className="flex flex-row justify-center items-center">
+            <h4 className="text-sm font-bold text-center">({LOCATION_STATUS_LABELS[existingStore.status_location as LocationStatusEnum] ?? "No encontrado"})</h4>
+            {excludeStatus.includes(existingStore.status_location as number) && (
+              <Tooltip arrow title='Para reactivar al cliente da click en el botón "Reactivar tienda".'>
+                <HelpOutline fontSize="small" sx={{ ml: 1, cursor: "help" }} />
+              </Tooltip>
+            )}
+          </div>
+          <Divider className="my-2" />
+        </>
+      }
       {/* Necessary fields section */}
-      <h3 className="text-sm font-bold text-center">Campos necesarios</h3>
+      <h3 className="text-sm font-bold text-center">{isEditMode ? "Información actualizable" : "Campos necesarios"}</h3>
+      <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
+        <Select
+          displayEmpty
+          value={store.location_type.id_location_type}
+          onChange={handleLocationTypeChange}
+        >
+          <MenuItem value="" disabled>
+            Seleccionar
+          </MenuItem>
+          {locationTypes.map((locationType) => (
+            <MenuItem
+              key={locationType.id_location_type}
+              value={locationType.id_location_type}
+            >
+              {locationType.location_type_name}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
       <TextField
         fullWidth
         size="small"
@@ -275,29 +330,49 @@ export default function StoreForm({
           setStore({ ...store, address_reference: e.target.value || null })
         }
         sx={{ backgroundColor: "white", borderRadius: 1 }} />
-
-      {/* Location type */}
-      <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
-        <Select
-          displayEmpty
-          value={store.location_type.id_location_type}
-          onChange={handleLocationTypeChange}
-        >
-          <MenuItem value="" disabled>
-            Seleccionar
-          </MenuItem>
-          {locationTypes.map((locationType) => (
-            <MenuItem
-              key={locationType.id_location_type}
-              value={locationType.id_location_type}
-            >
-              {locationType.location_type_name}
+      <div className="flex flex-row">
+        <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
+          <Select
+            displayEmpty
+            value={store.status_location ?? ""}
+            onChange={(e:SelectChangeEvent) => handleLocationStatusChange(e)}
+          >
+            <MenuItem value="" disabled>
+              Seleccionar
             </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+            {SELECTABLE_LOCATION_STATUS_OPTIONS.map((locationStatus) => (
+              <MenuItem key={locationStatus} value={locationStatus}>
+                {LOCATION_STATUS_LABELS[locationStatus]}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        <Tooltip
+          arrow
+          title={
+            <div>
+              <div>Estatus seleccionables:</div>
+              {SELECTABLE_LOCATION_STATUS_OPTIONS.map((locationStatus) => (
+                <div key={locationStatus}>• {LOCATION_STATUS_LABELS[locationStatus]}</div>
+              ))}
+              <div>Los demás estatus se asignan con el botón &quot;Desactivar&quot;.</div>
+            </div>
+          }
+        >
+          <HelpOutline fontSize="small" sx={{ alignSelf: "center", ml: 1, cursor: "help" }} />
+        </Tooltip>
+      </div>
+      
       {/* Latitude and Longitude side by side */}
-      <div className="flex gap-2">
+      <div className="flex flex-row items-center">
+        <h4 className="text-sm font-bold text-left">¿Dónde se encuentra el cliente?</h4>
+        <Tooltip
+          arrow
+          title='Da click en el botón "Seleccionar coordenadas" y después da click en el mapa para seleccionar la coordenada, o copia y pega las coordenadas en los campos de abajo (latitud/longuitud).'
+        >
+          <HelpOutline fontSize="small" sx={{ ml: 1, cursor: "help" }} />
+        </Tooltip>
+      </div>      <div className="flex gap-2">
         <TextField
           fullWidth
           size="small"
@@ -321,35 +396,30 @@ export default function StoreForm({
       >
         {selectCoordinates ? "Cancelar selección" : "Seleccionar coordenadas"}
       </Button>
-      {selectCoordinates && (
-        <span className="text-sm italic text-center">
-          Haz click en el mapa para seleccionar las coordenadas de la tienda.
-        </span>
-      )}
-      {/* Status */}
-      <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
-        <Select
-          displayEmpty
-          value={store.status_location ?? ""}
-          onChange={handleLocationStatusChange}
-        >
-          <MenuItem value="" disabled>
-            Seleccionar
-          </MenuItem>
-          {LOCATION_STATUS_OPTIONS.map((locationStatus) => (
-            <MenuItem key={locationStatus} value={locationStatus}>
-              {LOCATION_STATUS_LABELS[locationStatus]}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      { isEditMode && existingStore !== null &&
+        <>
+          { (existingStore.latitude !== store.latitude || existingStore.longitude !== store.longitude) &&
+            <Button 
+              variant="contained"
+              onClick={handleResetCoordinates}
+              sx={{
+                backgroundColor: "#FF851B",
+                "&:hover": { backgroundColor: "#e67600", 
+                },
+                textTransform: "none",
+                fontSize: "0.8rem",
+              }}>
+                Volver a coordenadas originales
+            </Button>
+          }
+        </>
+      }
 
       {/* Divider */}
       <Divider className="my-2" />
 
       {/* Optional fields section */}
-      <h3 className="text-sm font-bold text-center">Campos opcionales</h3>
-
+      {/* <h3 className="text-sm font-bold text-center">Campos opcionales</h3> */}
       {/* <TextField
         fullWidth
         size="small"
@@ -360,7 +430,6 @@ export default function StoreForm({
         }
         sx={{ backgroundColor: "white", borderRadius: 1 }}
       /> */}
-
       {/* <TextField
         fullWidth
         size="small"
@@ -415,37 +484,24 @@ export default function StoreForm({
                 Cancelar
               </Button>
             </div>
-            {store.status_location !== 1 ? (
-              <Button
-                variant="contained"
-                fullWidth
-                onClick={handleOpenDeactivationDialog}
-                sx={{
-                  backgroundColor: "#E74C3C",
-                  "&:hover": { backgroundColor: "#c0392b" },
-                  textTransform: "none",
-                }}
-              >
-                Desactivar
-              </Button>
-            ) : (
-              <Button
-                variant="contained"
-                fullWidth
-                onClick={handleActivate}
-                sx={{
-                  backgroundColor: "#2ECC71",
-                  "&:hover": { backgroundColor: "#27ae60" },
-                  textTransform: "none",
-                }}
-              >
-                Activar
-              </Button>
-            )}
           </>
         )}
       </div>
-
+      {/* Satus of store */}
+      { isEditMode &&
+        <Button
+          variant="contained"
+          fullWidth
+          onClick={ store.status_location === 1 ? handleOpenDeactivationDialog : handleActivate}
+          sx={{
+            backgroundColor: store.status_location === 1 ? "#E74C3C" : "#2ECC71",
+            "&:hover": { backgroundColor: store.status_location === 1 ? "#c0392b" : "#27ae60" },
+            textTransform: "none",
+          }}
+        >
+          { store.status_location === 1 ? "Desactivar tienda" : "Reactivar tienda" }
+        </Button>
+      }
       <Dialog open={deactivationDialogOpen} onClose={handleCloseDeactivationDialog} fullWidth maxWidth="xs">
         <DialogTitle>Motivo de desactivación</DialogTitle>
         <DialogContent>
