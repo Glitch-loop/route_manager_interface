@@ -178,20 +178,20 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
       ))}
 
       { clickedMarker && idMarkerSelected !== null && (
-          <AdvancedMarker
-            key={clickedMarker.id_marker}
-            position={{ lat: parseFloat(clickedMarker.latitude), lng: parseFloat(clickedMarker.longitude) }}
-            onClick={() => handleMarkerClick(clickedMarker)}
-          >
-            <div
-              onMouseEnter={() => handleMouseOver(clickedMarker)}
-              onMouseLeave={handleMouseOut}>
-              <Pin
-                background={clickedMarker.color_item}
-                borderColor={generateMarkerBorderColor(clickedMarker.color_item)}
-                glyphColor={generateMarkerCenterColor(clickedMarker.color_item)} />
-            </div>
-          </AdvancedMarker>
+        <AdvancedMarker
+          key={clickedMarker.id_marker}
+          position={{ lat: parseFloat(clickedMarker.latitude), lng: parseFloat(clickedMarker.longitude) }}
+          onClick={() => handleMarkerClick(clickedMarker)}
+        >
+          <div
+            onMouseEnter={() => handleMouseOver(clickedMarker)}
+            onMouseLeave={handleMouseOut}>
+            <Pin
+              background={clickedMarker.color_item}
+              borderColor={generateMarkerBorderColor(clickedMarker.color_item)}
+              glyphColor={generateMarkerCenterColor(clickedMarker.color_item)} />
+          </div>
+        </AdvancedMarker>
       )}
 
       {/* Hover InfoWindow */}
@@ -225,7 +225,6 @@ export default function MarkerMap({
   isSelecting = true
 }: MarkerMapProps) {
   const [selectedCoordinate, setSelectedCoordinate] = useState<coordinates | null>(null);
-  
 
   const handleCoordSelected = (clickCoordinates: MapMouseEvent | IMapMarker) => {
     if ("detail" in clickCoordinates) {

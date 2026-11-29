@@ -29,10 +29,7 @@ import { LocationDeactivationType } from "@/shared/enums/locationDeactivationTyp
 import { listRoutes, organizeRouteDay } from "@/shared/actions/routeActions";
 
 // UI components
-import {
-  Menu as MenuIcon,
-  CreateSharp,
-} from "@mui/icons-material";
+import { Menu as MenuIcon } from "@mui/icons-material";
 import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
 import StoreForm from "@/app/route_administration/components/StoreForm";
 import RouteForm from "@/app/route_administration/components/RouteForm";
@@ -676,7 +673,6 @@ export default function Page() {
   const handleCoordSearchResult = (hide: boolean) => {
     setHideCoordSearchResults(hide);
   };
-
 
   // Map handlers
   const handleCoordSelected = (selectedCoords: coordinates | IMapMarker) => {

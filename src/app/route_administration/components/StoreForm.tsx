@@ -226,7 +226,6 @@ export default function StoreForm({
     <div className="bg-system-primary-background p-4 rounded-lg w-full max-w-xs flex flex-col gap-2">
       {/* Necessary fields section */}
       <h3 className="text-sm font-bold text-center">Campos necesarios</h3>
-
       <TextField
         fullWidth
         size="small"
@@ -235,18 +234,14 @@ export default function StoreForm({
         onChange={(e) =>
           setStore({ ...store, location_name: e.target.value || "" })
         }
-        sx={{ backgroundColor: "white", borderRadius: 1 }}
-      />
-
+        sx={{ backgroundColor: "white", borderRadius: 1 }} />
       <TextField
         fullWidth
         size="small"
         placeholder="Calle..."
         value={store.street}
         onChange={(e) => setStore({ ...store, street: e.target.value })}
-        sx={{ backgroundColor: "white", borderRadius: 1 }}
-      />
-
+        sx={{ backgroundColor: "white", borderRadius: 1 }} />
       <TextField
         fullWidth
         size="small"
@@ -255,27 +250,21 @@ export default function StoreForm({
         onChange={(e) =>
           setStore({ ...store, ext_number: e.target.value || "" })
         }
-        sx={{ backgroundColor: "white", borderRadius: 1 }}
-      />
-
+        sx={{ backgroundColor: "white", borderRadius: 1 }} />
       <TextField
         fullWidth
         size="small"
         placeholder="Colonia..."
         value={store.colony}
         onChange={(e) => setStore({ ...store, colony: e.target.value })}
-        sx={{ backgroundColor: "white", borderRadius: 1 }}
-      />
-
+        sx={{ backgroundColor: "white", borderRadius: 1 }} />
       <TextField
         fullWidth
         size="small"
         placeholder="Código postal..."
         value={store.postal_code}
         onChange={(e) => setStore({ ...store, postal_code: e.target.value })}
-        sx={{ backgroundColor: "white", borderRadius: 1 }}
-      />
-
+        sx={{ backgroundColor: "white", borderRadius: 1 }} />
       <TextField
         fullWidth
         multiline
@@ -285,8 +274,7 @@ export default function StoreForm({
         onChange={(e) =>
           setStore({ ...store, address_reference: e.target.value || null })
         }
-        sx={{ backgroundColor: "white", borderRadius: 1 }}
-      />
+        sx={{ backgroundColor: "white", borderRadius: 1 }} />
 
       {/* Location type */}
       <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
@@ -308,7 +296,6 @@ export default function StoreForm({
           ))}
         </Select>
       </FormControl>
-
       {/* Latitude and Longitude side by side */}
       <div className="flex gap-2">
         <TextField
@@ -339,10 +326,6 @@ export default function StoreForm({
           Haz click en el mapa para seleccionar las coordenadas de la tienda.
         </span>
       )}
-
-      { 
-
-      }
       {/* Status */}
       <FormControl fullWidth size="small" sx={{ backgroundColor: "white", borderRadius: 1 }}>
         <Select

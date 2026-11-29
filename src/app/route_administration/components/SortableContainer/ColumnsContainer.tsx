@@ -63,9 +63,12 @@ export default function ColumnsContainer({
 }: RouteDayContainerProps) {
   // --Use states--
   // Related to route organization
-  const [routeDaysInModification, setRouteDaysInModification] = useState<Record<string, SortableLocationType[]>>({});
-  const [routeDayActionStateMap, setRouteDayActionStateMap] = useState<Map<string, RouteDayActionStateType>>(new Map<string, RouteDayActionStateType>());
-  const [selectedRouteDayLocationMap, setSelectedRouteDayLocationMap] = useState<Map<string, Set<string>>>(new Map<string, Set<string>>());
+  const [routeDaysInModification, setRouteDaysInModification] 
+    = useState<Record<string, SortableLocationType[]>>({});
+  const [selectedRouteDayLocationMap, setSelectedRouteDayLocationMap] 
+  = useState<Map<string, Set<string>>>(new Map<string, Set<string>>());
+  const [routeDayActionStateMap, setRouteDayActionStateMap] 
+    = useState<Map<string, RouteDayActionStateType>>(new Map<string, RouteDayActionStateType>());
   const [hoveredStore, setHoveredStore] = useState<LocationDTO | null>(null);
   const [locationSelected, setLocationSelected] = useState<string|null>(null);
 
@@ -79,6 +82,7 @@ export default function ColumnsContainer({
   // -- Use effects --
   // Synchronize state: transform selectedRouteDays to sortable format (INITIAL LOAD ONLY)
   useEffect(() => {
+    console.log("Modification: ", selectedRouteDays)
     const newRouteDaysInModification: Record<string, SortableLocationType[]> = {};
 
     // Transform to sortable format
@@ -232,7 +236,10 @@ export default function ColumnsContainer({
       if (routeDayActionStateMap.get(idRouteDay)!.isDeletedMode 
       !== newState.isDeletedMode) {
         // If user change the delete mode, then restart items selected.
-        selectedRouteDayLocationMap.delete(idRouteDay);
+        setSelectedRouteDayLocationMap((prev) => {
+          prev.delete(idRouteDay);
+          return new Map<string, Set<string>>(prev);
+        });
       }
     }
     setRouteDayActionStateMap((prev) => (new Map<string, RouteDayActionStateType>(prev.set(idRouteDay, newState))));
@@ -374,7 +381,16 @@ export default function ColumnsContainer({
   };
 
   const handleCloseRouteModification = (idRouteDay: string) => {
-    selectedRouteDayLocationMap.delete(idRouteDay);
+    setSelectedRouteDayLocationMap((prev) => {
+      prev.delete(idRouteDay);
+      return new Map<string, Set<string>>(prev);
+    });
+
+    setRouteDaysInModification((prev) => {
+      delete prev[idRouteDay];
+      return prev;
+    });
+
     onCloseRouteDay(idRouteDay);
   }
 
