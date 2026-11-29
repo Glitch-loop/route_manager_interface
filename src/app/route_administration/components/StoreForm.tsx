@@ -105,6 +105,13 @@ export default function StoreForm({
   );
 
   useEffect(() => {
+    if (existingStore) {
+      console.log(existingStore?.location_type, locationTypes);
+      setStore(existingStore);
+    }
+  }, [existingStore]);
+
+  useEffect(() => {
     if (
       selectCoordinates &&
       selectedCoordinates != null &&
@@ -187,13 +194,6 @@ export default function StoreForm({
 
   const handleClickSelectCoordinates = (selectCoordinates: boolean) => {
     const newState = !selectCoordinates;
-
-    if (newState) {
-      setOriginalCoordinates({
-        latitude: store.latitude,
-        longitude: store.longitude,
-      });
-    }
     setSelectCoordinates(newState);
   };
 
@@ -212,14 +212,10 @@ export default function StoreForm({
   };
 
   const handleResetCoordinates = () => {
-    console.log("Reseting coords")
     if (isLocationDTO(existingStore)) {
-      console.log("Existing coord")
       const { latitude, longitude } = existingStore;
       setStore({ ...store, latitude: latitude, longitude: longitude  });
       setSelectCoordinates(false);
-    } else{ 
-      console.log("NO")
     }
   }
 

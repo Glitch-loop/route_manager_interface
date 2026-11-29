@@ -440,6 +440,10 @@ export default function ColumnsContainer({
       <div className="Root overflow-auto ml-2 p-2 flex flex-row w-full bg-system-third-background rounded-lg gap-2">        
         {
           Object.entries(routeDaysInModification).map(([column, items]) => {
+            // The internal state is synchronized from selectedRouteDays in an effect, so
+            // for one render it can still contain a route day that was already closed
+            // (its effects are gone). Skip it until the state catches up.
+            if (!selectedRouteDays.has(column) || !routeDayEffects.has(column)) return null;
             const currentRouteDayEffect:RouteDayEffect = getRouteDayEffect(column, routeDayEffects);
             const routeDayActionState:RouteDayActionStateType = getRouteDayActionState(column, routeDayActionStateMap)
             const selectedRouteDayLocationSet:Set<string>|undefined = 

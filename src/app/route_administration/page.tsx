@@ -365,7 +365,7 @@ export default function Page() {
     try {
       // Update local state after successful update
       console.log("Store to update: ", updatedStore)
-      // await updateStore(updatedStore);
+      await updateStore(updatedStore);
       setStores((prevStores) =>
         prevStores.map((store) =>
           store.id_location === updatedStore.id_location
@@ -373,6 +373,7 @@ export default function Page() {
         ),
       );
       setSelectedStore(null);
+      toast.success("Tienda actualizada correctamente.");
     } catch (error) {
       console.error("Error updating store: ", error);
     }
@@ -402,6 +403,7 @@ export default function Page() {
       setStores((prevStores) =>
         prevStores.filter((store) => store.id_location !== idLocation),
       );
+      toast.success("Tienda desactivada correctamente.");
     } catch (error) {
       console.error("Error updating store: ", error);
     }
