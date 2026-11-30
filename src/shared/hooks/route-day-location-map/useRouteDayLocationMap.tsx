@@ -202,7 +202,8 @@ export function useRouteDayLocationMap({
     routeDayId: string,
     routeDayEffect: RouteDayEffect
   ) => {
-
+    console.log("route day ID", routeDayId)
+    console.log("Applied effects", routeDayEffect)
     // Business rule (11/25/26): Only one location can be selected at a time.
     const { selectedLocation } = routeDayEffect;
 

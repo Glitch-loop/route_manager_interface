@@ -139,6 +139,7 @@ export default function Page() {
     fetchRouteTransactions,
     setStores
   } = useRouteLocation();
+  
   const { 
     effectRouteDay, 
     routeDayFilters,

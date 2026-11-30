@@ -71,6 +71,10 @@ export default function ColumnsContainer({
     = useState<Map<string, RouteDayActionStateType>>(new Map<string, RouteDayActionStateType>());
   const [hoveredStore, setHoveredStore] = useState<LocationDTO | null>(null);
   const [locationSelected, setLocationSelected] = useState<string|null>(null);
+  // While dragging, the internal state changes on every "over" event. Syncing each one with
+  // the parent makes it send back stale orders that overwrite the ongoing drag.
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const isDraggingRef = useRef<boolean>(false);
 
   // Related to route transactions
   const [startDateSelected, setStartDateSelected] = useState<Dayjs | null>(null);
@@ -82,6 +86,8 @@ export default function ColumnsContainer({
   // -- Use effects --
   // Synchronize state: transform selectedRouteDays to sortable format (INITIAL LOAD ONLY)
   useEffect(() => {
+    // Ignore parent echoes while a drag is in progress.
+    if (isDraggingRef.current) return;
     const newRouteDaysInModification: Record<string, SortableLocationType[]> = {};
 
     // Transform to sortable format
@@ -95,8 +101,25 @@ export default function ColumnsContainer({
       });
     });
 
-    // Update internal state - DO NOT call onChangeRouteDayOrder here
-    setRouteDaysInModification(newRouteDaysInModification);
+    // Update internal state - DO NOT call onChangeRouteDayOrder here.
+    // When the incoming data is just the echo of the internal state (the drag-and-drop
+    // sync below pushes it to the parent), keep the previous references so an ongoing
+    // drag operation is not interrupted by a rebuilt list.
+    setRouteDaysInModification((prev) => {
+      const sameLocations = (a: SortableLocationType[], b: SortableLocationType[]) =>
+        a.length === b.length &&
+        a.every((item, i) => item.id_route_day_store === b[i].id_route_day_store);
+
+      const newKeys = Object.keys(newRouteDaysInModification);
+      const prevKeys = Object.keys(prev);
+      if (
+        newKeys.length === prevKeys.length &&
+        newKeys.every((key) => prev[key] !== undefined && sameLocations(prev[key], newRouteDaysInModification[key]))
+      ) {
+        return prev;
+      }
+      return newRouteDaysInModification;
+    });
 
     // Setting action for the route day.
     setRouteDayActionStateMap((prev) => {
@@ -120,6 +143,7 @@ export default function ColumnsContainer({
 
   // Handle drag-and-drop changes ONLY - sync back to parent
   useEffect(() => {
+    if (isDragging) return;
     // Create a reference to compare with selectedRouteDays
     // Only sync if internal state has changed from drag operations
     let hasChanged = false;
@@ -158,7 +182,7 @@ export default function ColumnsContainer({
       });
       onChangeRouteDayOrder(newOrderOfSelectedRouteDays);
     }
-  }, [routeDaysInModification]);
+  }, [routeDaysInModification, isDragging]);
 
   // Sync location selection from routeDayEffects whenever they change
   useEffect(() => {
@@ -426,6 +450,14 @@ export default function ColumnsContainer({
       </div>
     </div>
       <DragDropProvider
+        onDragStart={() => {
+          isDraggingRef.current = true;
+          setIsDragging(true);
+        }}
+        onDragEnd={() => {
+          isDraggingRef.current = false;
+          setIsDragging(false);
+        }}
         onDragOver={(event) => {
           setRouteDaysInModification((items:Record<string, SortableLocationType[]>) => 
             { return {...move(items, event)}; }

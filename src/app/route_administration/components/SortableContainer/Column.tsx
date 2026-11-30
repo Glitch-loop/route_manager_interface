@@ -317,7 +317,7 @@ export function Column({
                   height: 40,
                 }}
                 onClick={() =>
-                  handleShowInformation(id, routeDayEffect.showStores)
+                  handleShowInformation(id, !routeDayEffect.showStores)
                 }
                 className="h-fit my-auto shadow-md"
                 size="small"
