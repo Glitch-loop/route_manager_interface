@@ -33,7 +33,7 @@ interface MarkerMapProps {
   markers: IMapMarker[];
   idMarkerSelected: string | null;
   setIdMarkerSelected: (id: string | null) => void;
-  onCoordSelected: (clickCoordinates: coordinates | IMapMarker) => void;
+  onCoordSelected: (clickCoordinates: coordinates | IMapMarker | null) => void;
   isSelecting?: boolean | undefined, 
 }
 
@@ -41,7 +41,7 @@ interface MapContentProps {
   markers: IMapMarker[];
   idMarkerSelected: string | null;
   setIdMarkerSelected: (id: string | null) => void;
-  onCoordSelected: (clickCoordinates: MapMouseEvent | IMapMarker) => void;
+  onCoordSelected: (clickCoordinates: MapMouseEvent | IMapMarker | null) => void;
 }
 
 const containerStyle = { width: "100%", height: "100%" };
@@ -222,20 +222,37 @@ export default function MarkerMap({
   idMarkerSelected, 
   setIdMarkerSelected, 
   onCoordSelected,
-  isSelecting = true
+  isSelecting
 }: MarkerMapProps) {
+
   const [selectedCoordinate, setSelectedCoordinate] = useState<coordinates | null>(null);
 
-  const handleCoordSelected = (clickCoordinates: MapMouseEvent | IMapMarker) => {
-    if ("detail" in clickCoordinates) {
-      if (clickCoordinates.detail.latLng !== null) {
-        const coordinates = clickCoordinates.detail.latLng;
-        const coords = { Lat: coordinates.lat, Lng: coordinates.lng };
-        onCoordSelected(coords);
-        setSelectedCoordinate(coords);
+  useEffect(() => { 
+    setSelectedCoordinate(null);
+    onCoordSelected(null);
+  }, [isSelecting])
+
+  const handleCoordSelected = (clickCoordinates: MapMouseEvent | IMapMarker | null) => {
+    if (clickCoordinates === null) {
+      setSelectedCoordinate(null);
+    } else {
+      if (isSelecting) {
+        if ("detail" in clickCoordinates) {
+          console.log("Selecting a coordinate from the map.")
+          if (clickCoordinates.detail.latLng !== null) {
+            const coordinates = clickCoordinates.detail.latLng;
+            const coords = { Lat: coordinates.lat, Lng: coordinates.lng };
+            onCoordSelected(coords);
+            setSelectedCoordinate(coords);
+          }
+        } else if ("id_marker" in clickCoordinates) {
+          console.log("Selecting a coordinate from clicking a pin.")
+          onCoordSelected(clickCoordinates);
+        }
+      } else {
+        console.log("MapMarker: reseting coordinate")
+        setSelectedCoordinate(null);
       }
-    } else if ("id_marker" in clickCoordinates) {
-      onCoordSelected(clickCoordinates);
     }
   }
 

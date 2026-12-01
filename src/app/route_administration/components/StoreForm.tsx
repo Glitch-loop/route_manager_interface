@@ -60,26 +60,29 @@ interface StoreFormProps {
   locationTypes: LocationTypeDTO[],
   existingStore?: LocationDTO | null;
   selectedCoordinates?: coordinates | null;
+  isSelectingStoreCoordinate?: boolean;
   onCreate?: (storeData: LocationDTO) => void;
   onUpdate?: (storeData: LocationDTO) => void;
   onCancel?: () => void;
   onActivate?: (idStore: string) => void;
   onDesactivate?: (idStore: string, deactivationType: LocationDeactivationType) => void;
+  onIsSelectingStoreCoordinate?: (isSelecting: boolean) => void;
 }
 
 export default function StoreForm({
   locationTypes,
   existingStore,
   selectedCoordinates,
+  isSelectingStoreCoordinate = false,
   onCreate,
   onUpdate,
   onCancel,
   onActivate,
   onDesactivate,
+  onIsSelectingStoreCoordinate = () => {},
 }: StoreFormProps) {
   const isEditMode = existingStore !== undefined && existingStore !== null;
 
-  const [selectCoordinates, setSelectCoordinates] = useState<boolean>(false);
   const [deactivationDialogOpen, setDeactivationDialogOpen] = useState<boolean>(false);
   const [selectedDeactivationType, setSelectedDeactivationType] = useState<LocationDeactivationType | "">("");
 
@@ -105,44 +108,43 @@ export default function StoreForm({
   );
 
   useEffect(() => {
-    if (existingStore) {
-      console.log(existingStore?.location_type, locationTypes);
-      setStore(existingStore);
-    }
+    if (existingStore) setStore(existingStore);
   }, [existingStore]);
 
   useEffect(() => {
+    console.log("Selected coordinate: ", selectedCoordinates)
     if (
-      selectCoordinates &&
+      isSelectingStoreCoordinate &&
       selectedCoordinates != null &&
       selectedCoordinates != undefined
     ) {
-      setStore({
-        ...store,
+      setStore(prevStore => ({
+        ...prevStore,
         latitude: selectedCoordinates.Lat.toString(),
         longitude: selectedCoordinates.Lng.toString(),
-      });
+      }));
     }
-  }, [selectCoordinates, selectedCoordinates]);
+  }, [isSelectingStoreCoordinate, selectedCoordinates]);
+
 
   const handleCreate = async () => {
     if (!onCreate) return;
     await onCreate(store);
-    setSelectCoordinates(false);
+    onIsSelectingStoreCoordinate(false);
     clearForm();
   };
 
   const handleUpdate = async () => {
     if (onUpdate === undefined || existingStore === null) return;
     await onUpdate(store);
-    setSelectCoordinates(false);
+    onIsSelectingStoreCoordinate(false);
     clearForm();
   };
 
   const handleActivate = async () => {
     if (onActivate === undefined || existingStore === null) return;
     await onActivate(store.id_location);
-    setSelectCoordinates(false);
+    onIsSelectingStoreCoordinate(false);
     clearForm();
   };
 
@@ -161,13 +163,13 @@ export default function StoreForm({
     await onDesactivate(store.id_location, selectedDeactivationType);
     setDeactivationDialogOpen(false);
     setSelectedDeactivationType("");
-    setSelectCoordinates(false);
+    onIsSelectingStoreCoordinate(false);
     clearForm();
   };
 
   const handleCancel = () => {
     if (onCancel) onCancel();
-    setSelectCoordinates(false);
+    onIsSelectingStoreCoordinate(false);
     clearForm();
   };
 
@@ -192,9 +194,10 @@ export default function StoreForm({
     });
   };
 
-  const handleClickSelectCoordinates = (selectCoordinates: boolean) => {
-    const newState = !selectCoordinates;
-    setSelectCoordinates(newState);
+  const handleClickSelectCoordinates = (isSelectingStoreCoordinate: boolean) => {
+    const newState = !isSelectingStoreCoordinate;
+    onIsSelectingStoreCoordinate(newState);
+    if (!newState) handleResetCoordinates();
   };
 
   const handleLocationTypeChange = (e: SelectChangeEvent) => {
@@ -215,7 +218,6 @@ export default function StoreForm({
     if (isLocationDTO(existingStore)) {
       const { latitude, longitude } = existingStore;
       setStore({ ...store, latitude: latitude, longitude: longitude  });
-      setSelectCoordinates(false);
     }
   }
 
@@ -370,9 +372,9 @@ export default function StoreForm({
       </div>
       <Button
         variant="contained"
-        onClick={() => handleClickSelectCoordinates(selectCoordinates)}
+        onClick={() => handleClickSelectCoordinates(isSelectingStoreCoordinate)}
       >
-        {selectCoordinates ? "Cancelar selección" : "Seleccionar coordenadas"}
+        {isSelectingStoreCoordinate ? "Cancelar selección" : "Seleccionar coordenadas"}
       </Button>
       { isEditMode && existingStore !== null &&
         <>

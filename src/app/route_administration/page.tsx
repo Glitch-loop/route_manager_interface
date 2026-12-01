@@ -119,6 +119,10 @@ export default function Page() {
   const [hideCoordSearchResults, setHideCoordSearchResults] =
     useState<boolean>(false);
 
+
+  // State related to store menu
+  const [isSelectingStoreCoordinate, setIsSelectingStoreCoordinate] = useState<boolean>(false);
+
   const [vendors] = useState<UserDTO[]>([
     {
       id_vendor: "1",
@@ -674,32 +678,37 @@ export default function Page() {
   };
 
   // Map handlers
-  const handleCoordSelected = (selectedCoords: coordinates | IMapMarker) => {
-    if ("Lat" in selectedCoords && "Lng" in selectedCoords) {
-      // coordinates object
-      if (searchByCoords) {
-        const foundStores = findStoresAround(
-          selectedCoords,
-          stores,
-          selectedRange,
-        );
-        setStoresFoundByPosition(foundStores);
-        setTotalStoresFoundBySearchRange(foundStores.length);
-      }
-      setSelectedCoordinate(selectedCoords);
+  const handleCoordSelected = (selectedCoords: coordinates | IMapMarker | null) => {
+    console.log("Storing selected coordinate in PAGE.TSX", selectedCoords)
+    if (selectedCoords === null) {
+      setSelectedCoordinate(null);
     } else {
-      // IMarker object
-      const { id_group, id_marker } = selectedCoords as IMapMarker;
-
-      if (id_group === "pivot-coord-search") {
-        setStoresFoundByPosition([]);
-        setSelectedCoordinate(null);
-        setTotalStoresFoundBySearchRange(0);
+      if ("Lat" in selectedCoords && "Lng" in selectedCoords) {
+        // coordinates object
+        if (searchByCoords) {
+          const foundStores = findStoresAround(
+            selectedCoords,
+            stores,
+            selectedRange,
+          );
+          setStoresFoundByPosition(foundStores);
+          setTotalStoresFoundBySearchRange(foundStores.length);
+        }
+        setSelectedCoordinate(selectedCoords);
       } else {
-        if (effectRouteDay.has(id_group)) {
-          const routeDayEffect = effectRouteDay.get(id_group);
-          handleUpdateRouteDayEffects(id_group, {...routeDayEffect!, selectedLocation: id_marker});
-        }    
+        // IMarker object
+        const { id_group, id_marker } = selectedCoords as IMapMarker;
+  
+        if (id_group === "pivot-coord-search") {
+          setStoresFoundByPosition([]);
+          setSelectedCoordinate(null);
+          setTotalStoresFoundBySearchRange(0);
+        } else {
+          if (effectRouteDay.has(id_group)) {
+            const routeDayEffect = effectRouteDay.get(id_group);
+            handleUpdateRouteDayEffects(id_group, {...routeDayEffect!, selectedLocation: id_marker});
+          }    
+        }
       }
     }
   };
@@ -808,11 +817,13 @@ export default function Page() {
                   locationTypes={locationTypes}
                   existingStore={selectedStore}
                   selectedCoordinates={selectedCoordinate}
+                  isSelectingStoreCoordinate={isSelectingStoreCoordinate}
                   onCreate={handleCreateStore}
                   onActivate={handleActivateStore}
                   onDesactivate={handleDesactivateStore}
                   onUpdate={handleUpdateStore}
                   onCancel={handleStoreCancel}
+                  onIsSelectingStoreCoordinate={setIsSelectingStoreCoordinate}
                 />
               </div>
             )}
@@ -898,6 +909,7 @@ export default function Page() {
             idMarkerSelected={selectedLocation}
             setIdMarkerSelected={setSelectedRouteDayStore}
             onCoordSelected={handleCoordSelected}
+            isSelecting={isSelectingStoreCoordinate}
           />
         </div>
 

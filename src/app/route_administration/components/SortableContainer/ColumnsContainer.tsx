@@ -325,6 +325,7 @@ export default function ColumnsContainer({
       1. If the item is not in the data structure then the user has selected it.
       2. If the items is already in the structure then the user is unselected it.
     */
+    console.log("idRouteDayLocation: ", idRouteDayLocation)
     if (routeDayActionStateMap.has(idRouteDay)) {
       const routeDayActionState = routeDayActionStateMap.get(idRouteDay)!
       const { isDeletedMode } = routeDayActionState;
@@ -476,7 +477,7 @@ export default function ColumnsContainer({
             const selectedRouteDayLocationSet:Set<string>|undefined = 
               selectedRouteDayLocationMap.get(column);
             const {isEditable, isDeletedMode} = routeDayActionState;
-
+            
             return (
               <Column 
                 key={column} 
