@@ -71,6 +71,7 @@ import { findStoresAround } from "@/shared/utils/clients/utils";
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { generateRandomColor } from "@/shared/utils/styles/utils";
 import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
+import { useMarker } from "@/shared/hooks/markers/useMarker";
 
 
 
@@ -105,20 +106,14 @@ export default function Page() {
   const [pendingUnselectRouteDayId, setPendingUnselectRouteDayId] = useState<string | null>(null);
 
   // State for the map
-  const [hoveredStore, setHoveredStore] = useState<LocationDTO | null>(null);
   const [selectedRouteDayStore, setSelectedRouteDayStore] = useState<string | null>(null);
-  const [searchByCoords, setSearchByCoords] = useState<boolean>(false);
   const [includeDeactiveStores, setIncludeDeactiveStores] = useState<boolean>(false);
   const [selectedRange, setSelectedRange] = useState<number>(RANGE_OPTIONS[3].value,);
-  const [storesFoundByPosition, setStoresFoundByPosition] = useState<LocationDTO[]>([]);
   const [selectedCoordinate, setSelectedCoordinate] = useState<coordinates | null>(null);
   const [totalStoresFoundBySearchRange, setTotalStoresFoundBySearchRange] =useState<number | null>(null);
 
   // States related search bar
   const [searchedStore, setSearchedStore] = useState<LocationDTO | null>(null);
-  const [hideCoordSearchResults, setHideCoordSearchResults] =
-    useState<boolean>(false);
-
 
   // State related to store menu
   const [isSelectingStoreCoordinate, setIsSelectingStoreCoordinate] = useState<boolean>(false);
@@ -135,7 +130,7 @@ export default function Page() {
 
   const [administrationView, setAdministrationView] = useState(2); // 1 for Routes, 2 for Stores
 
-  // --Hooks--
+  // --Custom Hooks--
   const { 
     stores, 
     mapStores, 
@@ -164,6 +159,28 @@ export default function Page() {
       return MarkerInfoWindowClickComponent(location, 
         locationPositions, () => handleSelectStoreToUpdate(location.id_location)); 
     }
+  });
+
+  const { 
+    searchByCoords,
+    hideSearchByCoordsResult,
+    // selectedCoordinate,
+    handleSetMarkerType,
+    handleStoresFoundByCoords,
+    handleActivateSearchingByCoords,
+    // handleSelectCoordinates,
+    handleHideSearchingByCoordsResult,
+    markers
+  } = useMarker({
+    existingMarkers: [],
+    onHoverMarkerComponent: (location: LocationDTO): React.ReactNode => {  return MarkerInfoWindowHoverComponent(location) },
+    onClickMarkerComponent: (location: LocationDTO): React.ReactNode => { 
+      const locationPositions = mapStoresInRouteDay.get(location.id_location) ?? [];
+      return MarkerInfoWindowClickComponent(location, 
+        locationPositions, () => handleSelectStoreToUpdate(location.id_location)); 
+    },
+    searchingByCoords: false,
+    hideSearchingByCoordsResult: false
   });
 
   // --Use effects--
@@ -208,141 +225,6 @@ export default function Page() {
       console.error(`Store with id ${idStore} not found in mapStores.`);
     }
   }, [mapStores]);
-
-  // Memoized components
-  // const mapMarkers = useMemo<IMapMarker[]>(() => {
-  //   const markers: IMapMarker[] = [];
-
-  //   Object.entries(routesInModification).forEach(([idRouteDay, stores]) => {
-  //     const effect = effectSelectedRouteDay.get(idRouteDay);
-
-  //     // Skip if showStores is false
-  //     if (!effect?.showStores) return;
-
-  //     const baseColor = effect.assignedColor;
-  //     // const totalStores = stores.length;
-
-  //     stores.forEach((routeDayStore) => {
-  //       const store = mapStores.get(routeDayStore.id_location);
-  //       if (store !== undefined) {
-  //         const { latitude, longitude, id_location } = store;
-  //         const { id_route_day_store } = routeDayStore;
-  //         // Get all route days where this store belongs
-  //         const storePositions = mapStoresInRouteDay.get(id_location) ?? [];
-
-  //         // Calculate gradient color: first store is lightest, last store is darkest
-  //         const gradientColor = baseColor;
-  //         // TODO: Optimize gradient color calculation, user hardly understands what is happening.
-  //         // const gradientColor = totalStores > 1
-  //         //     ? getGradientColor(baseColor, totalStores - 1 - storeIndex, totalStores)
-  //         //     : baseColor;
-
-  //         markers.push({
-  //           id_marker: id_route_day_store,
-  //           id_item: id_location,
-  //           id_group: idRouteDay,
-  //           color_item: gradientColor,
-  //           latitude: latitude,
-  //           longitude: longitude,
-  //           hoverComponent: createMapHoverComponent(store),
-  //           clickComponent: createMapClickComponent(store, storePositions, () =>
-  //             handleSelectStoreToUpdate(id_location),
-  //           ),
-  //         });
-  //       }
-  //     });
-  //   });
-
-  //   if (hoveredStore !== null) {
-  //     const { id_location, latitude, longitude } = hoveredStore;
-  //     const storePositions = mapStoresInRouteDay.get(id_location) ?? [];
-  //     const markerGroup: MarkerGroup = "searchbar-hovered-coord";
-  //     markers.push({
-  //       id_marker: generateRandomColor(), // Unique ID for hovered store marker
-  //       id_item: id_location,
-  //       id_group: markerGroup,
-  //       color_item: "#FF8C00", // Default color
-  //       latitude: latitude,
-  //       longitude: longitude,
-  //       hoverComponent: createMapHoverComponent(hoveredStore),
-  //       clickComponent: createMapClickComponent(
-  //         hoveredStore,
-  //         storePositions,
-  //         () => handleSelectStoreToUpdate(id_location),
-  //       ),
-  //     });
-  //   }
-
-  //   if (searchedStore !== null) {
-  //     const { id_location, latitude, longitude } = searchedStore;
-  //     const storePositions = mapStoresInRouteDay.get(id_location) ?? [];
-  //     const markerGroup: MarkerGroup = "searchbar-searched-store";
-  //     markers.push({
-  //       id_marker: generateRandomColor(), // Unique ID for searched store marker
-  //       id_item: id_location,
-  //       id_group: markerGroup,
-  //       color_item: "#bd2cb6", // Default color
-  //       latitude: latitude,
-  //       longitude: longitude,
-  //       hoverComponent: createMapHoverComponent(searchedStore),
-  //       clickComponent: createMapClickComponent(
-  //         searchedStore,
-  //         storePositions,
-  //         () => handleSelectStoreToUpdate(id_location),
-  //       ),
-  //     });
-  //   }
-
-  //   if (!hideCoordSearchResults) {
-  //     storesFoundByPosition.forEach((store) => {
-  //       const { id_location, latitude, longitude } = store;
-  //       const storePositions = mapStoresInRouteDay.get(id_location) ?? [];
-  //       const markerGroup: MarkerGroup = "store-found-by-coords";
-  //       markers.push({
-  //         id_marker: generateRandomColor(), // Unique ID for store found by coordinates
-  //         id_item: id_location,
-  //         id_group: markerGroup,
-  //         color_item: "#3713da", // Default color
-  //         latitude: latitude,
-  //         longitude: longitude,
-  //         hoverComponent: createMapHoverComponent(store),
-  //         clickComponent: createMapClickComponent(store, storePositions, () =>
-  //           handleSelectStoreToUpdate(id_location),
-  //         ),
-  //       });
-  //     });
-  //   }
-
-  //   if (selectedCoordinate) {
-  //     if (!hideCoordSearchResults) {
-  //       const { Lat, Lng } = selectedCoordinate;
-  //       const markerGroup: MarkerGroup = "pivot-coord-search";
-  //       markers.push({
-  //         id_marker: generateRandomColor(), // Unique ID for store found by coordinates
-  //         id_item: generateRandomColor(),
-  //         id_group: markerGroup,
-  //         color_item: "#dc3d35", // Default color
-  //         latitude: Lat.toString(),
-  //         longitude: Lng.toString(),
-  //         hoverComponent: <span>Click para cancelar busqueda</span>,
-  //         clickComponent: null,
-  //       });
-  //     }
-  //   }
-
-  //   return markers;
-  // }, [
-  //   routesInModification, // Provides the route days currently being modified
-  //   mapStores, // Provides store information including coordinates
-  //   effectSelectedRouteDay, // Provides effects that will be applied to the markers
-  //   mapStoresInRouteDay, // Provides information about which route days each store belongs to for the hover and click components
-  //   hoveredStore,
-  //   searchedStore,
-  //   storesFoundByPosition,
-  //   selectedCoordinate,
-  //   hideCoordSearchResults,
-  //   handleSelectStoreToUpdate,
-  // ]);
 
   // Handlers - Route menu
 
@@ -615,7 +497,8 @@ export default function Page() {
   };
 
   const handleOverStoreAutoComplete = (store: LocationDTO | null) => {
-    setHoveredStore(store);
+    if (store === null) handleSetMarkerType("searchbar-hovered-coord", store);
+    else handleSetMarkerType("searchbar-hovered-coord", [ store ]);
   };
 
   const handleSelectRouteDayStore = (idRouteDayStore: string) => {
@@ -643,10 +526,10 @@ export default function Page() {
 
   // Handlers for store search bar
   const handlerSwitchSearchByCoords = (active: boolean) => {
-    setSearchByCoords(active);
+    handleActivateSearchingByCoords();
 
     if (!active) {
-      setStoresFoundByPosition([]);
+      handleStoresFoundByCoords([]);
       setSelectedCoordinate(null);
       setTotalStoresFoundBySearchRange(null);
       setTotalStoresFoundBySearchRange(0);
@@ -656,7 +539,8 @@ export default function Page() {
   };
 
   const handleSelectStore = (store: LocationDTO | null) => {
-    setSearchedStore(store);
+    if (store === null) handleSetMarkerType("searchbar-searched-store", null);
+    else handleSetMarkerType("searchbar-searched-store", [ store ]);
   };
 
   const handleIncludeDeactiveStores = (active: boolean) => {
@@ -667,14 +551,14 @@ export default function Page() {
     if (searchByCoords && selectedCoordinate) {
       const foundStores = findStoresAround(selectedCoordinate, stores, range);
       setTotalStoresFoundBySearchRange(foundStores.length);
-      setStoresFoundByPosition(foundStores);
+      handleStoresFoundByCoords(foundStores);
     }
 
     setSelectedRange(range);
   };
 
-  const handleCoordSearchResult = (hide: boolean) => {
-    setHideCoordSearchResults(hide);
+  const handleCoordSearchResult = () => {
+    handleHideSearchingByCoordsResult();
   };
 
   // Map handlers
@@ -691,7 +575,7 @@ export default function Page() {
             stores,
             selectedRange,
           );
-          setStoresFoundByPosition(foundStores);
+          handleStoresFoundByCoords(foundStores);
           setTotalStoresFoundBySearchRange(foundStores.length);
         }
         setSelectedCoordinate(selectedCoords);
@@ -700,7 +584,7 @@ export default function Page() {
         const { id_group, id_marker } = selectedCoords as IMapMarker;
   
         if (id_group === "pivot-coord-search") {
-          setStoresFoundByPosition([]);
+          handleStoresFoundByCoords([]);
           setSelectedCoordinate(null);
           setTotalStoresFoundBySearchRange(0);
         } else {
@@ -905,11 +789,11 @@ export default function Page() {
             />
           </div>
           <MarkerMap
-            markers={routeDayLocationMarkers}
+            markers={[...markers, ...routeDayLocationMarkers]}
             idMarkerSelected={selectedLocation}
             setIdMarkerSelected={setSelectedRouteDayStore}
             onCoordSelected={handleCoordSelected}
-            isSelecting={isSelectingStoreCoordinate}
+            isSelecting={isSelectingStoreCoordinate || searchByCoords}
           />
         </div>
 

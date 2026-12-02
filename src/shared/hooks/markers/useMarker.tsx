@@ -16,6 +16,28 @@ type MarkerHook = {
   hideSearchingByCoordsResult: boolean;
 }
 
+function createMarker(
+  idMarker: string,
+  location: LocationDTO, 
+  color: string,
+  markerGroup: MarkerGroup,
+  onHoverMarkerComponent: (location: LocationDTO) => React.ReactNode,
+  onClickMarkerComponent: (location: LocationDTO) => React.ReactNode,
+): IMapMarker {
+  const { id_location, latitude, longitude } = location;
+  return {
+      id_marker: idMarker, // Unique ID for hovered store marker
+      id_item: id_location,
+      id_group: markerGroup,
+      color_item: color, // Default color
+      latitude: latitude,
+      longitude: longitude,
+      hoverComponent: onHoverMarkerComponent(location),
+      clickComponent: onClickMarkerComponent(location)
+  }
+}
+
+
 export function  useMarker({
   existingMarkers,
   onHoverMarkerComponent,
@@ -47,35 +69,26 @@ export function  useMarker({
      * they must be showed in a different way.
     */
     if (hoveredStore !== null) {
-      const { id_location, latitude, longitude } = hoveredStore;
-      const markerGroup: MarkerGroup = "searchbar-hovered-coord";
-      markers.push({
-        id_marker: generateUUIDv4(), // Unique ID for hovered store marker
-        id_item: id_location,
-        id_group: markerGroup,
-        color_item: "#FF8C00", // Default color
-        latitude: latitude,
-        longitude: longitude,
-        hoverComponent: onHoverMarkerComponent(hoveredStore),
-        clickComponent: onClickMarkerComponent(hoveredStore)
-      });
+      markers.push(createMarker(
+        generateUUIDv4(),
+        hoveredStore,
+        "#FF8C00",
+        "searchbar-hovered-coord",
+        onHoverMarkerComponent,
+        onClickMarkerComponent
+      ));
     }
 
     if (searchedStore !== null) {
-      const { id_location, latitude, longitude } = searchedStore;
-      const markerGroup: MarkerGroup = "searchbar-searched-store";
-      markers.push({
-        id_marker: generateUUIDv4(), // Unique ID for searched store marker
-        id_item: id_location,
-        id_group: markerGroup,
-        color_item: "#bd2cb6", // Default color
-        latitude: latitude,
-        longitude: longitude,
-        hoverComponent: onHoverMarkerComponent(searchedStore),
-        clickComponent: onClickMarkerComponent(searchedStore),
-      });
+      markers.push(createMarker(
+        generateUUIDv4(),
+        searchedStore,
+        "#bd2cb6",
+        "searchbar-hovered-coord",
+        onHoverMarkerComponent,
+        onClickMarkerComponent
+      ));
     }
-
 
     /**
      * Creating common markers
@@ -85,22 +98,17 @@ export function  useMarker({
     */
     if(searchByCoords && !hideSearchByCoordsResult) {
       locationFoundByCoords.forEach((locationFound: LocationDTO) => {
-        const { id_location, latitude, longitude } = locationFound;
-        const markerGroup: MarkerGroup = "store-found-by-coords";
-
+        const { id_location } = locationFound;
         if (existingMarkersMap.has(id_location)) return;
-
-        markers.push({
-          id_marker: generateUUIDv4(),
-          id_item: id_location,
-          id_group: markerGroup,
-          color_item: "#3713da", // Assigned color for this group
-          latitude: latitude,
-          longitude: longitude,
-          hoverComponent: onHoverMarkerComponent(locationFound),
-          clickComponent: onClickMarkerComponent(locationFound),
-        });
-      })
+        markers.push(createMarker(
+          generateUUIDv4(),
+          locationFound,
+          "#3713da",
+          "store-found-by-coords",
+          onHoverMarkerComponent,
+          onClickMarkerComponent
+        ));
+      });
     }
 
     if (selectedCoordinate) {
@@ -133,12 +141,34 @@ export function  useMarker({
     selectedCoordinate,
   ]);
 
-  const handleHoverLocation = (location: LocationDTO | null) => {
-    setHoveredStore(location);
-  }
-
-  const handleSearchedStore = (searchedStore: LocationDTO|null) => {
-    setSearchedStore(searchedStore);
+  const handleSetMarkerType = (
+    markerType: MarkerGroup, 
+    locations: LocationDTO[] | null
+  ) => {
+    switch (markerType) {
+      case "pivot-coord-search":
+        /* Do nothing */
+        break;
+      case "searchbar-hovered-coord":
+        if(locations === null) setHoveredStore(locations);
+        else {
+          const location: LocationDTO|undefined = locations.at(0)
+          if (location) setHoveredStore(location);
+        }
+        break;
+      case "searchbar-searched-store":
+        if(locations === null) setSearchedStore(locations);
+        else {
+          const location: LocationDTO|undefined = locations.at(0)
+          if (location) setSearchedStore(location);
+        }
+        break;
+      case "store-found-by-coords":
+        if (locations === null) setSLocationFoundByCoords([]);
+        else setSLocationFoundByCoords(locations)
+        break;
+      
+    }
   }
 
   const handleStoresFoundByCoords = (storesFound: LocationDTO[]) => {
@@ -161,10 +191,9 @@ export function  useMarker({
     searchByCoords,
     hideSearchByCoordsResult,
     selectedCoordinate,
+    handleSetMarkerType,
     handleStoresFoundByCoords,
     handleActivateSearchingByCoords,
-    handleHoverLocation,
-    handleSearchedStore,
     handleSelectCoordinates,
     handleHideSearchingByCoordsResult,
     markers

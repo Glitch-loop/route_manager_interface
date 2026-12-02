@@ -238,7 +238,6 @@ export default function MarkerMap({
     } else {
       if (isSelecting) {
         if ("detail" in clickCoordinates) {
-          console.log("Selecting a coordinate from the map.")
           if (clickCoordinates.detail.latLng !== null) {
             const coordinates = clickCoordinates.detail.latLng;
             const coords = { Lat: coordinates.lat, Lng: coordinates.lng };
@@ -246,11 +245,9 @@ export default function MarkerMap({
             setSelectedCoordinate(coords);
           }
         } else if ("id_marker" in clickCoordinates) {
-          console.log("Selecting a coordinate from clicking a pin.")
           onCoordSelected(clickCoordinates);
         }
       } else {
-        console.log("MapMarker: reseting coordinate")
         setSelectedCoordinate(null);
       }
     }
