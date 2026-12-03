@@ -85,6 +85,7 @@ import { useCollapseComponents } from "@/shared/hooks/user-interface/useCollapse
 import { consolidateWarehouseSupplyData, WarehouseSupplyMatrixData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
 import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideIconButton";
 import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMenu";
+import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -122,19 +123,7 @@ function getVendorName(idVendor: string, vendors: IUser[]): string {
 }
 
 export default function Page() {
-  // Hooks
-  const { productsMap, isLoading } = useProducts();
-  const { routes, routesMap } = useRoute();
-  const { 
-    handleSetCollpaseSection,
-    handleGetCollapseSection
-  } = useCollapseComponents<sectionNameType>({
-    initialCollapseComponents: [
-    ["search-section", true],
-    ["side-info-section", true],
-    ["main-section", true]
-  ]});
-
+  // -- States --
   // Related to route transactions
   const [startDateSelected, setStartDateSelected] = useState<Dayjs | null>(null);
   const [endDateSelected, setEndDateSelected] = useState<Dayjs | null>(null);
@@ -191,11 +180,27 @@ export default function Page() {
     IProductInventory[][] | undefined
   >(undefined);
 
-  // Use effect
+  // --Effects--
   useEffect(() => {
     console.log("")
     retrieveInitialInformation();
   }, []);
+
+
+  // --Hooks--
+  const { productsMap, isLoading } = useProducts();
+  const { routes, routesMap } = useRoute();
+  const {stores, mapStores, mapRouteTransactionByStore, fetchRouteTransactions} = useRouteLocation();
+  const { 
+    handleSetCollpaseSection,
+    handleGetCollapseSection
+  } = useCollapseComponents<sectionNameType>({
+    initialCollapseComponents: [
+    ["search-section", true],
+    ["side-info-section", true],
+    ["main-section", true]
+  ]});
+
 
   // Auxiliar fucntions
   const retrieveInitialInformation = async ():Promise<void> => {
@@ -466,7 +471,21 @@ export default function Page() {
                     checkedDays={checkedRouteDays}
                     onCheckedDaysChange={setCheckedRouteDays}/> */}
                   <h3>Filtros</h3>
-                  <Button variant="contained">Seleccionar Rutas</Button>
+                  <div>
+                    <Button variant="contained">Seleccionar Rutas</Button>
+                    <RouteExpandMenu
+                      routeList={routes}
+                      anchorEl={routeMenuAnchor}
+                      open={Boolean(routeMenuAnchor)}
+                      mapStores={mapStores}
+                      onClose={() => setRouteMenuAnchor(null)}
+                      onDaySelect={() => {}}
+                      onDaySelectCheckbox={handleSelectRouteDay}
+                      showDayCheckbox={true}
+                      checkedDays={checkedRouteDays}
+                      onCheckedDaysChange={setCheckedRouteDays}
+                    />
+                  </div>
                   <Autocomplete
                     multiple
                     className="w-64"

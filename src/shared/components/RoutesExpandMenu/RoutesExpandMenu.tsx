@@ -51,15 +51,14 @@ export default function RouteExpandMenu({
   checkedDays = {},
   onCheckedDaysChange,
 }: RoutesExpandMenuProps) {
-  // States
-  const [submenuAnchorEl, setSubmenuAnchorEl] =
-    React.useState<null | HTMLElement>(null);
+  // --States--
+  const [submenuAnchorEl, setSubmenuAnchorEl] 
+    = React.useState<null | HTMLElement>(null);
+  const [hoveredDayTooltip, setHoveredDayTooltip]
+    = React.useState<string | null>(null);
   const [activeRoute, setActiveRoute] = React.useState<RouteDTO | null>(null);
-  const [hoveredDayTooltip, setHoveredDayTooltip] = React.useState<
-    string | null
-  >(null);
 
-  // Refs
+  // --Refs--
   const isOverSubmenu = useRef(false);
   const isOverMenuItem = useRef(false);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -68,6 +67,7 @@ export default function RouteExpandMenu({
 
   const submenuOpen = Boolean(submenuAnchorEl) && Boolean(activeRoute);
 
+  // --Effects--
   // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
@@ -105,6 +105,7 @@ export default function RouteExpandMenu({
     setHoveredDayTooltip(null);
   };
 
+  // --Handlers--
   const handleClose = () => {
     clearCloseTimeout();
     clearRouteHoverTimeout();

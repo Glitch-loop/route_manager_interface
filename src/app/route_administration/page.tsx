@@ -66,6 +66,7 @@ import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { findStoresAround } from "@/shared/utils/clients/utils";
 import { generateRandomColor } from "@/shared/utils/styles/utils";
 import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";
+import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
 
 export default function Page() {
   // Collapse menu states
@@ -75,7 +76,6 @@ export default function Page() {
   const [topPanelOpen, setTopPanelOpen] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState<RouteDTO | null>(null);
   const [selectedStore, setSelectedStore] = useState<LocationDTO | null>(null);
-  const [routeMenuAnchor, setRouteMenuAnchor] = useState<HTMLElement | null>(null);
 
   // Application states
   const [routes, setRoutes] = useState<RouteDTO[]>([]); // Source of truth for route days.
@@ -172,6 +172,14 @@ export default function Page() {
     searchingByCoords: false,
     hideSearchingByCoordsResult: false
   });
+
+  const {
+    routeMenuAnchor,
+    handleMenuAnchor,
+    checkedRouteDays,
+    handleUnselectItem,
+    getMenuAnchorState,
+  } = useRouteExpandMenu();
 
   // --Use effects--
   useEffect(() => {
@@ -358,12 +366,7 @@ export default function Page() {
 
   const handleCancelUnselectRouteDay = () => {
     // Revert the checkbox state since user cancelled
-    if (pendingUnselectRouteDayId) {
-      setCheckedRouteDays((prev) => ({
-        ...prev,
-        [pendingUnselectRouteDayId]: true,
-      }));
-    }
+    if (pendingUnselectRouteDayId) handleUnselectItem(pendingUnselectRouteDayId);
     setPendingUnselectRouteDayId(null);
   };
 
@@ -375,11 +378,7 @@ export default function Page() {
     });
 
     // Remove from checkedRouteDays
-    setCheckedRouteDays((prev) => {
-      const newCheckedDays = { ...prev };
-      delete newCheckedDays[idRouteDayToRemove];
-      return {...newCheckedDays};
-    });
+    handleUnselectItem(idRouteDayToRemove);
 
     // Remove effects
     handleRemoveRouteDayEffects(idRouteDayToRemove);
@@ -476,11 +475,7 @@ export default function Page() {
     });
 
     // Remove from checkedRouteDays
-    setCheckedRouteDays((prev) => {
-      const newCheckedDays = { ...prev };
-      delete newCheckedDays[idRouteDay];
-      return newCheckedDays;
-    });
+    handleUnselectItem(idRouteDay);
 
     // Remove effects
     handleRemoveRouteDayEffects(idRouteDay);
@@ -744,7 +739,7 @@ export default function Page() {
           {/* Button that displays the menu */}
           <div className="absolute left-48 top-2 z-10">
             <IconButton
-              onClick={(e) => setRouteMenuAnchor(e.currentTarget)}
+              onClick={(e) => handleMenuAnchor(e.currentTarget)}
               sx={{
                 backgroundColor: "#1976d2",
                 color: "white",
@@ -760,9 +755,9 @@ export default function Page() {
             <RouteExpandMenu
               routeList={routes}
               anchorEl={routeMenuAnchor}
-              open={Boolean(routeMenuAnchor)}
+              open={getMenuAnchorState()}
               mapStores={mapStores}
-              onClose={() => setRouteMenuAnchor(null)}
+              onClose={() => handleMenuAnchor(null)}
               onDaySelect={() => {}}
               onDaySelectCheckbox={handleRouteDaySelect}
               showDayCheckbox={true}
