@@ -93,7 +93,7 @@ export default function Page() {
   // const [routeDaysToModify, setRouteDaysToModify] = useState<RouteDayDTO[]>();
 
   // States related to expand menu.
-  const [checkedRouteDays, setCheckedRouteDays] = useState<Record<string, boolean>>({});
+  // const [checkedRouteDays, setCheckedRouteDays] = useState<Record<string, boolean>>({});
   const [pendingUnselectRouteDayId, setPendingUnselectRouteDayId] = useState<string | null>(null);
 
   // State for the map
@@ -178,8 +178,11 @@ export default function Page() {
     handleMenuAnchor,
     checkedRouteDays,
     handleUnselectItem,
+    handleClickItem,
     getMenuAnchorState,
-  } = useRouteExpandMenu();
+  } = useRouteExpandMenu({
+    onNotifyParent: () => {}
+  });
 
   // --Use effects--
   useEffect(() => {
@@ -758,11 +761,9 @@ export default function Page() {
               open={getMenuAnchorState()}
               mapStores={mapStores}
               onClose={() => handleMenuAnchor(null)}
-              onDaySelect={() => {}}
-              onDaySelectCheckbox={handleRouteDaySelect}
               showDayCheckbox={true}
               checkedDays={checkedRouteDays}
-              onCheckedDaysChange={setCheckedRouteDays}
+              onCheckedDaysChange={handleClickItem}
             />
           </div>
           <MarkerMap

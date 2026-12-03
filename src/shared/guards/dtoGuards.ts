@@ -274,7 +274,7 @@ export function isWorkDayNoteDTO(dto: unknown): dto is WorkDayNoteDTO {
 export function isUserDTO(dto: unknown): dto is UserDTO {
   return (
     isObjectRecord(dto) &&
-    'id_vendor' in dto &&
+    'id_user' in dto &&
     'cellphone' in dto &&
     'name' in dto &&
     'password' in dto &&

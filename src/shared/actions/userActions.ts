@@ -2,6 +2,7 @@
 
 // Infrastructure
 import { apiClient } from '@/infrastructure/datasources/BackendDatasource';
+import { UserDTO } from '@/shared/dtos/UserDTO';
 
 interface LoginRequestInterface {
 	cellphone: string;
@@ -25,5 +26,16 @@ export async function login(cellphone: string, password: string): Promise<string
     return access_token ? access_token : null;
   } catch {
     return null;
+  }
+}
+
+
+export async function getAllUsers():Promise<UserDTO[]>  {
+  try {
+    const users = await apiClient.get<UserDTO[]>('/users');
+    console.log(users.data)
+    return users.data;
+  } catch {
+    return [];
   }
 }

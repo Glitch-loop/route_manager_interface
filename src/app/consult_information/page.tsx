@@ -24,7 +24,6 @@ import {
 // Controllers
 import { getStoresByDate } from "@/controllers/WorkDayController";
 import { getAllVendors } from "@/controllers/VendorController";
-import { getAllRoutes } from "@/controllers/RoutesController";
 import {
   getRouteTransactionsFromWorkDay,
   getRouteTransactionOperationsFromWorkDay,
@@ -69,6 +68,7 @@ import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDate
 // Actions
 import { listRouteTransactionsWithinDateRange } from "@/shared/actions/transactionActions";
 import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
+import { UserDTO } from "@/shared/dtos/UserDTO";
 
 // Hooks
 import { useProducts } from "@/shared/hooks/products/useProducts";
@@ -86,6 +86,8 @@ import { consolidateWarehouseSupplyData, WarehouseSupplyMatrixData } from "@/app
 import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideIconButton";
 import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMenu";
 import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
+import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
+import { useUsers } from "@/shared/hooks/users/useUsers";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -139,11 +141,11 @@ export default function Page() {
     (IRoute & IDayGeneralInformation & IDay & IRouteDay) | undefined
   >();
   const [vendors, setVendors] = useState<IUser[]>([]);
-  const [selectedVendors, setSelectedVendors] = useState<IUser[]>([]);
+  const [selectedVendors, setSelectedVendors] = useState<UserDTO[]>([]);
   // const [routes, setRoutes] = useState<IRoute[]>([]);
 
   // States related to stores
-  const [stores, setStores] = useState<IStore[]>([]);
+  // const [stores, setStores] = useState<IStore[]>([]);
 
   // States related to route transactions
   const [routeTransactions, setRouteTransactions] = useState<
@@ -180,13 +182,6 @@ export default function Page() {
     IProductInventory[][] | undefined
   >(undefined);
 
-  // --Effects--
-  useEffect(() => {
-    console.log("")
-    retrieveInitialInformation();
-  }, []);
-
-
   // --Hooks--
   const { productsMap, isLoading } = useProducts();
   const { routes, routesMap } = useRoute();
@@ -201,12 +196,18 @@ export default function Page() {
     ["main-section", true]
   ]});
 
+  const {
+    routeMenuAnchor,
+    handleMenuAnchor,
+    checkedRouteDays,
+    handleUnselectItem,
+    handleClickItem,
+    getMenuAnchorState,
+  } = useRouteExpandMenu({
+    onNotifyParent: () => {}
+  });
 
-  // Auxiliar fucntions
-  const retrieveInitialInformation = async ():Promise<void> => {
-    console.log("Get all vendors: ", await getAllVendors())
-    setVendors(await getAllVendors())
-  }
+  const { users } = useUsers();
 
   // Handlers
   const handlerSearchWorkDays = async () => {
@@ -279,7 +280,7 @@ export default function Page() {
       }),
     );
 
-    setStores(informationOfStores);
+    // setStores(informationOfStores);
 
     // Setting up visuzalized by store and the type of operarion
     setNameOfStores(
@@ -451,6 +452,11 @@ export default function Page() {
   //   }
   // }
 
+  // -- Handlers --
+  const handleSelectVendor = (selectedUsers: UserDTO[]) => {
+    console.log(selectedUsers)
+    setSelectedVendors(selectedUsers)
+  }
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
         <div className="relative flex max-2-[400px] bg-red-400">
@@ -459,42 +465,33 @@ export default function Page() {
                 <div className="w-full flex flex-col items-center justify-center p-4">
                   <RangeDateSelection/>
                   <Button variant="contained">Aceptar</Button>
-                  {/* <RouteExpandMenu 
-                    routeList={routes}
-                    anchorEl={routeMenuAnchor}
-                    open={Boolean(routeMenuAnchor)}
-                    mapStores={mapStores}
-                    onClose={() => setRouteMenuAnchor(null)}
-                    onDaySelect={() => {}}
-                    onDaySelectCheckbox={handleRouteDaySelect}
-                    showDayCheckbox={true}
-                    checkedDays={checkedRouteDays}
-                    onCheckedDaysChange={setCheckedRouteDays}/> */}
                   <h3>Filtros</h3>
                   <div>
-                    <Button variant="contained">Seleccionar Rutas</Button>
+                    <Button 
+                      onClick={(e) => handleMenuAnchor(e.currentTarget)}
+                      variant="contained">
+                        Seleccionar Rutas
+                    </Button>
                     <RouteExpandMenu
                       routeList={routes}
                       anchorEl={routeMenuAnchor}
                       open={Boolean(routeMenuAnchor)}
                       mapStores={mapStores}
-                      onClose={() => setRouteMenuAnchor(null)}
-                      onDaySelect={() => {}}
-                      onDaySelectCheckbox={handleSelectRouteDay}
+                      onClose={() => handleMenuAnchor(null)}
                       showDayCheckbox={true}
                       checkedDays={checkedRouteDays}
-                      onCheckedDaysChange={setCheckedRouteDays}
+                      onCheckedDaysChange={handleClickItem}
                     />
                   </div>
                   <Autocomplete
                     multiple
                     className="w-64"
-                    options={vendors}
+                    options={users}
                     value={selectedVendors}
-                    onChange={(_, selected) => setSelectedVendors(selected)}
+                    onChange={(_, selected) => handleSelectVendor(selected)}
                     getOptionLabel={(vendor) => vendor.name}
-                    getOptionKey={(vendor) => vendor.id_vendor}
-                    isOptionEqualToValue={(option, value) => option.id_vendor === value.id_vendor}
+                    getOptionKey={(vendor) => vendor.id_user}
+                    isOptionEqualToValue={(option, value) => option.id_user === value.id_user}
                     renderInput={(params) => <TextField {...params} label="Vendedores" />}
                   />
                 </div>

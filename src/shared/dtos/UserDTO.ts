@@ -1,5 +1,5 @@
 export interface UserDTO {
-    id_vendor: string;
+    id_user: string;
     cellphone: string|null;
     name: string;
     password: string|null;

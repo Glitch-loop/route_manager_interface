@@ -32,11 +32,10 @@ interface RoutesExpandMenuProps {
   open: boolean;
   onClose: () => void;
   mapStores?: Map<string, LocationDTO>; // Optional map of store ID to StoreDTO for quick access
-  onDaySelect?: (routesDaySelected: string) => void;
-  onDaySelectCheckbox?: (routesDaySelected: string, selected: boolean) => void;
+  onDaySelectCheckbox?: (checkedDays: Record<string, boolean>) => void;
   showDayCheckbox?: boolean;
   checkedDays?: Record<string, boolean>; // Controlled state for checked days
-  onCheckedDaysChange?: (checkedDays: Record<string, boolean>) => void; // Callback when checked days change
+  onCheckedDaysChange: (routesDaySelected: string) => void; // Callback when checked days change
 }
 
 export default function RouteExpandMenu({
@@ -45,8 +44,6 @@ export default function RouteExpandMenu({
   open,
   onClose,
   mapStores,
-  onDaySelect,
-  onDaySelectCheckbox,
   showDayCheckbox = false,
   checkedDays = {},
   onCheckedDaysChange,
@@ -159,21 +156,7 @@ export default function RouteExpandMenu({
 
   const handleCheckboxChange = (dayId: string, event: React.MouseEvent) => {
     event.stopPropagation();
-
-    const newCheckedState = !checkedDays[dayId];
-    const newCheckedDays = {
-      ...checkedDays,
-      [dayId]: newCheckedState,
-    };
-
-    // Notify parent of state change
-    if (onCheckedDaysChange) {
-      onCheckedDaysChange(newCheckedDays);
-    }
-
-    if (onDaySelectCheckbox !== undefined) {
-      onDaySelectCheckbox(dayId, newCheckedState);
-    }
+    onCheckedDaysChange(dayId);
   };
 
   const handleSubmenuEnter = () => {
@@ -195,26 +178,11 @@ export default function RouteExpandMenu({
 
   const handleDayClick = (dayId: string) => {    
     if (showDayCheckbox) {
-      const newCheckedState = !checkedDays[dayId];
-      const newCheckedDays = {
-        ...checkedDays,
-        [dayId]: newCheckedState,
-      };
-
-
-      // Notify parent of state change
-      if (onCheckedDaysChange) {
-        onCheckedDaysChange(newCheckedDays);
-      }
-
-      if (onDaySelectCheckbox !== undefined) {
-        onDaySelectCheckbox(dayId, newCheckedState);
-      }
+      onCheckedDaysChange(dayId);
     } else {
       if (activeRoute && onDaySelect) {
         onDaySelect(dayId);
       }
-
       handleClose();
     }
   };
