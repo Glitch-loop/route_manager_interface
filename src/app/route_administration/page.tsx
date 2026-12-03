@@ -11,8 +11,7 @@ import {
   Dialog,
   IconButton,
   List,
-  ListItem,
-  Tooltip,
+  ListItem
 } from "@mui/material";
 
 // Dtos
@@ -45,7 +44,6 @@ import MarkerInfoWindowClickComponent from "@/app/route_administration/component
 // Types
 import { StorePositionInRouteType } from "@/shared/types/types";
 import { coordinates } from "@/shared/components/MarkerMap/types/types";
-import { DraggableRouteDayStore } from "@/app/route_administration/types/types";
 
 // Constants
 import { RANGE_OPTIONS } from "@/app/route_administration/constants/constants";
@@ -54,27 +52,20 @@ import { RANGE_OPTIONS } from "@/app/route_administration/constants/constants";
 import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 
 // Hooks
+import { useMarker } from "@/shared/hooks/markers/useMarker";
+import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
 import { useRouteDayLocationMap } from "@/shared/hooks/route-day-location-map/useRouteDayLocationMap";
-import { RouteDayEffect } from "@/shared/hooks/route-day-location-map/types/types";
 
 // Utils
 import {
   createMapStoresInRouteDay,
   getRouteDayFromRoutesList,
 } from "@/shared/utils/routes/utils";
-import {
-  capitalizeFirstLetter,
-  capitalizeFirstLetterOfEachWord,
-} from "@/shared/utils/strings/utils";
 import { generateUUIDv4 } from "@/utils/generalUtils";
-import { findStoresAround } from "@/shared/utils/clients/utils";
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
+import { findStoresAround } from "@/shared/utils/clients/utils";
 import { generateRandomColor } from "@/shared/utils/styles/utils";
-import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
-import { useMarker } from "@/shared/hooks/markers/useMarker";
-
-
-
+import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";
 
 export default function Page() {
   // Collapse menu states
@@ -106,7 +97,6 @@ export default function Page() {
   const [pendingUnselectRouteDayId, setPendingUnselectRouteDayId] = useState<string | null>(null);
 
   // State for the map
-  const [selectedRouteDayStore, setSelectedRouteDayStore] = useState<string | null>(null);
   const [includeDeactiveStores, setIncludeDeactiveStores] = useState<boolean>(false);
   const [selectedRange, setSelectedRange] = useState<number>(RANGE_OPTIONS[3].value,);
   const [selectedCoordinate, setSelectedCoordinate] = useState<coordinates | null>(null);
@@ -501,14 +491,6 @@ export default function Page() {
     else handleSetMarkerType("searchbar-hovered-coord", [ store ]);
   };
 
-  const handleSelectRouteDayStore = (idRouteDayStore: string) => {
-    if (selectedRouteDayStore === idRouteDayStore) {
-      setSelectedRouteDayStore(null);
-    } else {
-      setSelectedRouteDayStore(idRouteDayStore);
-    }
-  };
-
   const handleToggleBottomPanel = () => {
     if (bottomPanelOpen) {
       setBottomPanelOpen(false);
@@ -791,7 +773,7 @@ export default function Page() {
           <MarkerMap
             markers={[...markers, ...routeDayLocationMarkers]}
             idMarkerSelected={selectedLocation}
-            setIdMarkerSelected={setSelectedRouteDayStore}
+            setIdMarkerSelected={() => {}}
             onCoordSelected={handleCoordSelected}
             isSelecting={isSelectingStoreCoordinate || searchByCoords}
           />

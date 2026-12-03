@@ -1,7 +1,7 @@
 "use client";
 
 // Librareis
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 
 // Interfaces
@@ -45,7 +45,15 @@ import TableSearchVisualization from "@/components/workday/TableSearchVisualizat
 import SummarizeOfTheDay from "@/components/route_tranactions/SummarizeOfTheDay";
 import SummarizeDayComission from "@/components/route_tranactions/SummarizeDayComission";
 import SummarizeRouteTransacionsOfTheDay from "@/components/route_tranactions/SummarizeRouteTransacionsOfTheDay";
-import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
+import { 
+  Accordion, 
+  AccordionDetails, 
+  AccordionSummary,
+  Autocomplete,
+  Button,
+  Collapse,
+  TextField
+} from "@mui/material";
 
 // Utils
 import { convertProductToProductInventoryInterface } from "@/utils/inventoryUtils";
@@ -73,7 +81,13 @@ import { listDayOpertions } from "@/shared/actions/dayOperationActions";
 import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
 import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO";
 import { useRoute } from "@/shared/hooks/routes/useRoute";
+import { useCollapseComponents } from "@/shared/hooks/user-interface/useCollapseComponents";
 import { consolidateWarehouseSupplyData, WarehouseSupplyMatrixData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
+import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideIconButton";
+import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMenu";
+
+
+type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
 function getRouteName(idRoute: string, routes: IRoute[]): string {
   console.log(routes);
@@ -107,10 +121,19 @@ function getVendorName(idVendor: string, vendors: IUser[]): string {
   return vendorName;
 }
 
-function ConsultInformation() {
+export default function Page() {
   // Hooks
   const { productsMap, isLoading } = useProducts();
   const { routes, routesMap } = useRoute();
+  const { 
+    handleSetCollpaseSection,
+    handleGetCollapseSection
+  } = useCollapseComponents<sectionNameType>({
+    initialCollapseComponents: [
+    ["search-section", true],
+    ["side-info-section", true],
+    ["main-section", true]
+  ]});
 
   // Related to route transactions
   const [startDateSelected, setStartDateSelected] = useState<Dayjs | null>(null);
@@ -127,6 +150,7 @@ function ConsultInformation() {
     (IRoute & IDayGeneralInformation & IDay & IRouteDay) | undefined
   >();
   const [vendors, setVendors] = useState<IUser[]>([]);
+  const [selectedVendors, setSelectedVendors] = useState<IUser[]>([]);
   // const [routes, setRoutes] = useState<IRoute[]>([]);
 
   // States related to stores
@@ -167,6 +191,19 @@ function ConsultInformation() {
     IProductInventory[][] | undefined
   >(undefined);
 
+  // Use effect
+  useEffect(() => {
+    console.log("")
+    retrieveInitialInformation();
+  }, []);
+
+  // Auxiliar fucntions
+  const retrieveInitialInformation = async ():Promise<void> => {
+    console.log("Get all vendors: ", await getAllVendors())
+    setVendors(await getAllVendors())
+  }
+
+  // Handlers
   const handlerSearchWorkDays = async () => {
     if (initialDate === null) {
       return;
@@ -410,8 +447,50 @@ function ConsultInformation() {
   // }
 
   return (
-    <div className="w-full h-full flex flex-col items-start">
-      <span className="text-style-h0 ml-3">Consulta de información</span>
+    <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
+        <div className="relative flex max-2-[400px] bg-red-400">
+          <Collapse in={ handleGetCollapseSection("search-section") } orientation="horizontal">
+            <div className="flex flex-col h-full">
+                <div className="w-full flex flex-col items-center justify-center p-4">
+                  <RangeDateSelection/>
+                  <Button variant="contained">Aceptar</Button>
+                  {/* <RouteExpandMenu 
+                    routeList={routes}
+                    anchorEl={routeMenuAnchor}
+                    open={Boolean(routeMenuAnchor)}
+                    mapStores={mapStores}
+                    onClose={() => setRouteMenuAnchor(null)}
+                    onDaySelect={() => {}}
+                    onDaySelectCheckbox={handleRouteDaySelect}
+                    showDayCheckbox={true}
+                    checkedDays={checkedRouteDays}
+                    onCheckedDaysChange={setCheckedRouteDays}/> */}
+                  <h3>Filtros</h3>
+                  <Button variant="contained">Seleccionar Rutas</Button>
+                  <Autocomplete
+                    multiple
+                    className="w-64"
+                    options={vendors}
+                    value={selectedVendors}
+                    onChange={(_, selected) => setSelectedVendors(selected)}
+                    getOptionLabel={(vendor) => vendor.name}
+                    getOptionKey={(vendor) => vendor.id_vendor}
+                    isOptionEqualToValue={(option, value) => option.id_vendor === value.id_vendor}
+                    renderInput={(params) => <TextField {...params} label="Vendedores" />}
+                  />
+                </div>
+            </div>
+          </Collapse>
+        <div className="absolute -right-10 top-1/4 -translate-y-1/2 z-10 bg-white rounded-full">
+          <ShowHideIconButton 
+            horizontalHidding={true}
+            tooltipTitle={"Actualizar información de la tienda"}
+            onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("search-section", !newState) }
+            leftDownInitialState={true}
+            placement="right" />
+        </div>
+      </div>
+      {/* <span className="text-style-h0 ml-3">Consulta de información</span>
       <RangeDateSelection
         initialDirection="before"
         initialSelectedRange="0week"
@@ -428,7 +507,7 @@ function ConsultInformation() {
           handlerPress={() => handleGenerateConsolidatedReport("inventory_operations")}
           label="Generar reporte inventarios finales (regreso) consolidado"
         />
-      </div>
+      </div> */}
       {/* <div>
         <ButtonWithNotification
           handlerPress={() => handleGenerateSupplyConsolidatedReport() }
@@ -436,7 +515,7 @@ function ConsultInformation() {
         />
       </div> */}
       {/* Parameters to consult the days */}
-      <div className="w-full h-60 flex flex-row justify-start ml-3">
+      {/* <div className="w-full h-60 flex flex-row justify-start ml-3">
         <div className="flex flex-row basis-4/12 justify-start">
           <DateRangePicker
             defaultDay={dayjs()}
@@ -465,10 +544,9 @@ function ConsultInformation() {
             </div>
           )}
         </div>
-      </div>
+      </div> */}
 
-      <div className="w-full h-full flex flex-col mt-24 overflow-y-hidden">
-        {/* Title of the day */}
+      {/* <div className="w-full h-full flex flex-col mt-24 overflow-y-hidden">
         {workday !== undefined && (
           <div className="flex flex-col ml-2">
             <span className="text-3xl font-bold">
@@ -484,7 +562,6 @@ function ConsultInformation() {
             <span className="text-xl">id ruta: {workday.id_work_day}</span>
           </div>
         )}
-        {/* Components that summarize the day */}
         <div className="w-3/5 my-3 ml-3 flex flex-col overflow-x-auto">
           <div className="flex flex-row">
             {workday !== undefined &&
@@ -522,7 +599,6 @@ function ConsultInformation() {
                 />
               )}
           </div>
-          {/* Summarize of comission of the day */}
           {productsInventory !== undefined &&
             routeTransactions !== undefined &&
             routeTransactionOperations !== undefined &&
@@ -549,7 +625,6 @@ function ConsultInformation() {
                 </Accordion>
               </div>
             )}
-          {/* Summarize of product of the day */}
           {productsInventory !== undefined &&
             inventoryOperations !== undefined &&
             inventoryOperationDescriptions !== undefined &&
@@ -643,8 +718,7 @@ function ConsultInformation() {
                 </Accordion>
               </div>
             )}
-          {/* Summaraize of route transactions */}
-          {routeTransactions &&
+           {routeTransactions &&
             routeTransactionOperations &&
             routeTransactionOperationDescriptions &&
             productsInventory && (
@@ -666,9 +740,7 @@ function ConsultInformation() {
               </div>
             )}
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }
-
-export default ConsultInformation;
