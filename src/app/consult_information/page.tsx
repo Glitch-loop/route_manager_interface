@@ -53,6 +53,7 @@ import {
   Collapse,
   TextField
 } from "@mui/material";
+import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionStateCard";
 
 // Utils
 import { convertProductToProductInventoryInterface } from "@/utils/inventoryUtils";
@@ -61,7 +62,7 @@ import TableInventoryOperationsVisualization from "@/components/inventory/TableI
 import TableInventoryVisualization from "@/components/inventory/TableInventoryVisualization";
 import { cast_string_to_timestamp_standard_format } from "@/utils/dateUtils";
 import DAYS_OPERATIONS from "@/utils/dayOperations";
-import { capitalizeFirstLetter } from "@/utils/generalUtils";
+import { capitalizeFirstLetter, capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
 import TableOfComissionOfTheDay from "@/components/comissions/TableOfComissionOfTheDay";
 import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
 
@@ -77,7 +78,8 @@ import DAY_OPERATIONS from "@/core/enums/DayOperations";
 import { ConsolidatedDayMatrixPDFDocument } from "@/app/consult_information/reports/consolidated_day_matrix/ConsolidatedDayMatrixPDFDocument";
 import { pdf } from "@react-pdf/renderer";
 import { DayOperationDTO } from "@/shared/dtos/DayOperationDTO";
-import { listDayOpertions } from "@/shared/actions/dayOperationActions";
+import { listDayOpertions, retrieveWorkDays } from "@/shared/actions/workShiftActions";
+import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
 import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
 import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO";
 import { useRoute } from "@/shared/hooks/routes/useRoute";
@@ -88,9 +90,17 @@ import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMe
 import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
 import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
 import { useUsers } from "@/shared/hooks/users/useUsers";
+import { getNameOfRouteDay } from "@/shared/utils/routes/utils";
+import { getUserInformation } from "@/shared/utils/users/utils";
+import { cast_string_to_date_hour_format } from "@/shared/utils/date/utils";
+
+import { workDayStatusType } from "@/app/consult_information/types/types";
+import AlertStatus from "@/app/consult_information/components/AlertStatus";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
+
+
 
 function getRouteName(idRoute: string, routes: IRoute[]): string {
   console.log(routes);
@@ -125,6 +135,12 @@ function getVendorName(idVendor: string, vendors: IUser[]): string {
 }
 
 export default function Page() {
+  // --Definitions--
+  const iconWorkDayStateMap: Map<workDayStatusType, React.ReactNode> = new Map<workDayStatusType, React.ReactNode>([
+    ["on-going", AlertStatus({alertType: "on-going"})],
+    ["with-problems", AlertStatus({alertType: "with-problems"})],
+  ]);
+
   // -- States --
   // Related to route transactions
   const [startDateSelected, setStartDateSelected] = useState<Dayjs | null>(null);
@@ -142,6 +158,9 @@ export default function Page() {
   >();
   const [vendors, setVendors] = useState<IUser[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<UserDTO[]>([]);
+  const [defaultWorkDays, setDefaultWorkDays] = useState<WorkDayInformationDTO[]>([]);
+  const [loadingWorkDays, setLoadingWorkDays] = useState(true);
+  const [workDaysError, setWorkDaysError] = useState<string | null>(null);
   // const [routes, setRoutes] = useState<IRoute[]>([]);
 
   // States related to stores
@@ -207,7 +226,34 @@ export default function Page() {
     onNotifyParent: () => {}
   });
 
-  const { users } = useUsers();
+  const { users, usersMap } = useUsers();
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadWorkDays() {
+      try {
+        const result = await retrieveWorkDays({ limit: 10 });
+        if (isMounted) {
+          setDefaultWorkDays(result);
+        }
+      } catch (error) {
+        console.error("Error al obtener los días de trabajo:", error);
+        if (isMounted) {
+          setWorkDaysError("No se pudieron cargar los días de trabajo.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoadingWorkDays(false);
+        }
+      }
+    }
+
+    loadWorkDays();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Handlers
   const handlerSearchWorkDays = async () => {
@@ -459,7 +505,7 @@ export default function Page() {
   }
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
-        <div className="relative flex max-2-[400px] bg-red-400">
+        <div className="relative flex max-2-[400px]">
           <Collapse in={ handleGetCollapseSection("search-section") } orientation="horizontal">
             <div className="flex flex-col h-full">
                 <div className="w-full flex flex-col items-center justify-center p-4">
@@ -494,6 +540,44 @@ export default function Page() {
                     isOptionEqualToValue={(option, value) => option.id_user === value.id_user}
                     renderInput={(params) => <TextField {...params} label="Vendedores" />}
                   />
+                </div>
+                <h3>Días de trabajo</h3>
+                <div className="min-h-0 overflow-y-auto px-4" aria-busy={loadingWorkDays}>
+                  {loadingWorkDays ? (
+                    <p>Cargando días de trabajo...</p>
+                  ) : workDaysError ? (
+                    <p role="alert">{workDaysError}</p>
+                  ) : defaultWorkDays.length === 0 ? (
+                    <p>No hay días de trabajo disponibles.</p>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {defaultWorkDays.map((day) => {
+                        const { start_date, finish_date, final_petty_cash } = day;
+                        const startDate = dayjs(start_date);
+                        const today = dayjs();
+                        let currentStatus: workDayStatusType | undefined;
+
+                        if (startDate.isSame(today, "day") && finish_date === null && final_petty_cash === null) {
+                          currentStatus = "on-going";
+                        } else if (startDate.isBefore(today, "day") && (finish_date === null || final_petty_cash === null)) {
+                          currentStatus = "with-problems";
+                        }
+                        
+                        return (      
+                        <ActionStateCard<workDayStatusType>
+                          key={day.id_work_day}
+                          idItem={day.id_work_day}
+                          cardName={capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, day.id_route_day)) + " - " +  cast_string_to_date_hour_format(day.start_date)}
+                          cardDetails={
+                            capitalizeFirstLetterOfEachWord(getUserInformation(day.id_user, "name", usersMap)) + " - " + getUserInformation(day.id_user, "cellphone", usersMap)
+                          }
+                          onSelect={(idItem: string) => {}}
+                          itemState={currentStatus}
+                          iconStateMap={iconWorkDayStateMap}
+                        />
+                      )})}
+                    </div>
+                  )}
                 </div>
             </div>
           </Collapse>

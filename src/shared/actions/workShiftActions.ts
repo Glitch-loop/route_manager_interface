@@ -8,6 +8,7 @@ import { RawWorkDayOperationHistoricApiResponse } from "@/shared/raw-api-respons
 import { apiClient } from '@/infrastructure/datasources/BackendDatasource';
 
 import { rawApiResponseToDTOMapper } from "@/shared/mappers/rawApiResponseToDTOMapper";
+import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
 
 interface ListDayOperationsOptions {
   limit?: number;
@@ -21,12 +22,21 @@ interface ListDayOperationsOptions {
   id_work_day?: string[];
 }
 
+interface ListWorkDaysOptions {
+  limit?: number;
+  nextItem?: string;
+  start_date_start_work_day?: string[],  
+  end_date_end_work_day?: string[],
+  final_pretty_cash?: number[],
+  id_route_day?: string[],
+  id_vendor?: string[],
+  id_pay_stub?: string[]
+}
+
 export async function listDayOpertions(options?: ListDayOperationsOptions): Promise<DayOperationDTO[]> {
   try {
     const dayOperationsResponse: RawWorkDayOperationHistoricApiResponse[] = await recursiveListDayOperations(options);
-
     return dayOperationsResponse.map((dayOperation) => rawApiResponseToDTOMapper.toDTO(dayOperation));
-
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Failed to retrieve day operations: ${message}`);
@@ -106,3 +116,46 @@ export async function recursiveListDayOperations(options?: ListDayOperationsOpti
     throw new Error(`Failed to list day operations: ${message}`);
   }
 }
+
+export async function retrieveWorkDays(options?: ListWorkDaysOptions):Promise<WorkDayInformationDTO[]>  {
+  try {
+    const searchParams = new URLSearchParams();
+    searchParams.set('limit', String(options?.limit ?? 200));
+
+    if (options?.nextItem) {
+      searchParams.set('next_item', options.nextItem);
+    }
+
+    if (options?.start_date_start_work_day?.length) {
+      searchParams.set('start_date_start_work_day', options.start_date_start_work_day.join(','));
+    }
+
+    if (options?.end_date_end_work_day?.length) {
+      searchParams.set('end_date_end_work_day', options.end_date_end_work_day.join(','));
+    }
+
+    if (options?.final_pretty_cash?.length) {
+      searchParams.set('final_pretty_cash', options.final_pretty_cash.join(','));
+    }
+
+    if (options?.id_route_day?.length) {
+      searchParams.set('id_route_day', options.id_route_day.join(','));
+    }
+
+    if (options?.id_vendor?.length) {
+      searchParams.set('id_vendor', options.id_vendor.join(','));
+    }
+
+    if (options?.id_pay_stub?.length) {
+      searchParams.set('id_pay_stub', options.id_pay_stub.join(','));
+    }
+
+    const urlToRequest = `/business-operation-route/work-days?${searchParams.toString()}`;
+    const response = await apiClient.get<WorkDayInformationDTO[]>(urlToRequest);
+    return response.data;
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to retrieve work days: ${message}`);
+  }
+}
+
