@@ -1,9 +1,6 @@
 // Libraries
 import React from "react";
 
-// Components
-import { ChevronRight } from "@mui/icons-material";
-
 type ActionStateCardProp<T> = {
   idItem: string;
   cardName: string;
