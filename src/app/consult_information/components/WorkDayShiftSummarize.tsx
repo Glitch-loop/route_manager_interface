@@ -1,0 +1,89 @@
+import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import { DayOperationDTO } from "@/shared/dtos/DayOperationDTO";
+import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
+import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
+import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
+import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
+import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
+
+type WorkDayShiftSummarizeProps = {
+  workDayShift: WorkDayInformationDTO;
+  workDayOperation: DayOperationDTO[];
+  workDayTransactions: RouteTransactionDTO[];
+};
+
+export default function WorkDayShiftSummarize({
+  workDayShift,
+  workDayOperation,
+  workDayTransactions,
+}: WorkDayShiftSummarizeProps) {
+  const operations = workDayOperation.filter((operation) => operation.id_work_day === workDayShift.id_work_day);
+  const transactions = workDayTransactions.filter(
+    (transaction) => transaction.id_work_day === workDayShift.id_work_day && transaction.state === TRANSACTION_STATUS_ENUM.ACTIVE
+  );
+
+  const plannedLocations = new Set(
+    operations
+      .filter((operation) => operation.id_operation_type === DAY_OPERATIONS_ENUM.route_client_attention && operation.id_location !== null)
+      .map((operation) => operation.id_location)
+  );
+  const visitedLocations = new Set(
+    operations
+      .filter((operation) => operation.id_operation_type === DAY_OPERATIONS_ENUM.client_visited && operation.id_location !== null && plannedLocations.has(operation.id_location))
+      .map((operation) => operation.id_location)
+  );
+  const sellingLocations = new Set(
+    transactions
+      .filter((transaction) => transaction.transaction_description.some(
+        (description) => description.id_transaction_operation_type === DAY_OPERATIONS.sales
+      ))
+      .map((transaction) => transaction.id_location)
+  );
+  const plannedSellingLocations = [...sellingLocations].filter((location) => plannedLocations.has(location));
+  const prospectCount = operations.filter((operation) => operation.id_operation_type === DAY_OPERATIONS_ENUM.prospect_registration).length;
+  const confirmedCount = operations.filter((operation) => operation.id_operation_type === DAY_OPERATIONS_ENUM.new_client_confirmation).length;
+  const totalSales = transactions.reduce(
+    (total, transaction) => total + calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS.sales, transaction),
+    0
+  );
+  const totalReturns = transactions.reduce(
+    (total, transaction) => total + calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS.product_devolution, transaction),
+    0
+  );
+  const percentage = (count: number) => plannedLocations.size === 0
+    ? "—"
+    : `${Math.round((count / plannedLocations.size) * 100)}%`;
+
+  return (
+    <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+      <div>
+        <p className="text-lg font-bold">{visitedLocations.size} / {plannedLocations.size} · {percentage(visitedLocations.size)}</p>
+        <p className="text-sm">Clientes planificados visitados</p>
+      </div>
+      <div>
+        <p className="text-lg font-bold">{plannedSellingLocations.length} / {plannedLocations.size} · {percentage(plannedSellingLocations.length)}</p>
+        <p className="text-sm">Clientes planificados con venta</p>
+      </div>
+      <div>
+        <p className="text-lg font-bold">{sellingLocations.size}</p>
+        <p className="text-sm">Clientes con ventas</p>
+      </div>
+      <div>
+        <p className="text-lg font-bold">{prospectCount}</p>
+        <p className="text-sm">Prospectos registrados</p>
+      </div>
+      <div>
+        <p className="text-lg font-bold">{confirmedCount}</p>
+        <p className="text-sm">Clientes confirmados</p>
+      </div>
+      <div>
+        <p className="text-lg font-bold">${totalSales.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+        <p className="text-sm">Total de ventas</p>
+      </div>
+      <div>
+        <p className="text-lg font-bold">${totalReturns.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+        <p className="text-sm">Total de devoluciones</p>
+      </div>
+    </div>
+  );
+}

@@ -104,6 +104,7 @@ import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import useTransactions from "@/shared/hooks/transactions/useTransactions";
 import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
 import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
+import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayShiftSummarize";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -158,10 +159,9 @@ export default function Page() {
   const [finalDate, setFinalDate] = useState<Dayjs | null>(null);
 
   // States related to the workday
-  const [workDays, setWorkDays] 
-    = useState<(IRoute & IDayGeneralInformation & IDay & IRouteDay)[]>([]);
-  const [workday, setWorkday] 
-    = useState<(IRoute & IDayGeneralInformation & IDay & IRouteDay) | undefined>();
+  // const [workDays, setWorkDays] 
+  //   = useState<(IRoute & IDayGeneralInformation & IDay & IRouteDay)[]>([]);
+  const [workDay, setWorkDay] = useState<WorkDayInformationDTO|undefined>(undefined);
   const [vendors, setVendors] = useState<IUser[]>([]);
   const [dayOperationsList, setDayOperationsList] = useState<DayOperationDTO[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<UserDTO[]>([]);
@@ -238,7 +238,7 @@ export default function Page() {
 
   const { users, usersMap } = useUsers();
 
-  const { transactionsMap, fetchTransactions } = useTransactions();
+  const { transactionsMap, transactions, fetchTransactions } = useTransactions();
 
   useEffect(() => {
     let isMounted = true;
@@ -277,12 +277,12 @@ export default function Page() {
       return;
     }
 
-    setWorkDays(
-      await getStoresByDate(
-        initialDate.format("YYYY/MM/DD"),
-        finalDate.add(1, "day").format("YYYY/MM/DD"),
-      ),
-    );
+    // setWorkDays(
+    //   await getStoresByDate(
+    //     initialDate.format("YYYY/MM/DD"),
+    //     finalDate.add(1, "day").format("YYYY/MM/DD"),
+    //   ),
+    // );
     setVendors(await getAllVendors());
     // setRoutes(await getAllRoutes());
   };
@@ -406,6 +406,8 @@ export default function Page() {
 
   // Handle of work days
   const handleSelectWorkDay = async (idWorkDaySelected: string) => {
+    const workDayFound:WorkDayInformationDTO|undefined = defaultWorkDays.find((workDay) => {return workDay.id_work_day === idWorkDaySelected})
+    setWorkDay(workDayFound);
     const dayOperationsList:DayOperationDTO[] =  await listDayOpertions({
       id_work_day: [ idWorkDaySelected ]
     });
@@ -525,6 +527,21 @@ export default function Page() {
               <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
               <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
             </ButtonGroup>
+            { workDay &&
+              (
+                <>
+                  <div className="text-xl font-bold italic">
+                    {capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, workDay.id_route_day))}
+                  </div>
+                  <WorkDayShiftSummarize 
+                    workDayShift={workDay}
+                    workDayOperation={dayOperationsList}
+                    workDayTransactions={transactions}
+                    />
+                </>
+
+              )
+            }
             <div className="flex flex-col gap-2">
               { dayOperationsList.map((dayOperation) => {
                 let description: string = "";
