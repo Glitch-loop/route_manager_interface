@@ -414,7 +414,7 @@ export default function Page() {
   
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
-      <div className="relative flex h-full max-2-[400px]">
+      <div className="relative flex h-full max-w-[400px]">
         <Collapse
           in={ handleGetCollapseSection("search-section") }
           orientation="horizontal"
@@ -509,7 +509,7 @@ export default function Page() {
             placement="right" />
         </div>
       </div>
-      <div className="relative flex h-full max-2-[100px] ">
+      <div className="relative flex h-full max-w-[400px] ">
         <Collapse
           in={ handleGetCollapseSection("side-info-section") }
           orientation="horizontal"

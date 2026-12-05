@@ -110,7 +110,7 @@ export default function Page() {
 
   const [vendors] = useState<UserDTO[]>([
     {
-      id_vendor: "1",
+      id_user: "1",
       cellphone: "1234567890",
       name: "Jhon Doe",
       password: null,
