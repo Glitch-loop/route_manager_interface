@@ -8,6 +8,7 @@ type ActionStateCardProp<T> = {
   onSelect: (idWorkDay: string) => void;
   itemState?: T;
   iconStateMap?: Map<T, React.ReactNode>;
+  cardColor?: string;
 }
 
 function getIconState<T>(currentState: T, iconState:Map<T, React.ReactNode>):React.ReactNode|null {
@@ -22,13 +23,16 @@ export default function ActionStateCard<T>({
   cardDetails,
   onSelect,
   itemState,
-  iconStateMap
+  iconStateMap,
+  cardColor
 }: ActionStateCardProp<T>) {
   return (
     <div
       onClick={() => onSelect(idItem)} 
-      className="relative w-full items-center justify-between flex flex-row p-2 text-black bg-system-primary-background rounded-lg shadow-md transition duration-200 hover:bg-system-third-background hover:shadow-lg motion-safe:hover:-translate-y-1 cursor-pointer">
-      <div className={"flex flex-col"}>
+      className="relative w-full items-center justify-between flex flex-col text-black bg-system-primary-background rounded-lg shadow-md transition duration-200 hover:bg-system-third-background hover:shadow-lg motion-safe:hover:-translate-y-1 cursor-pointer ">
+      { cardColor &&
+        <div className={`flex h-3 w-full ${cardColor} rounded-t-lg`} />
+      }
         <div className={"flex flex-row"}>
           <h2 className={"text-lg font-bold"}>{cardName}</h2>
           { itemState && iconStateMap &&
@@ -38,7 +42,6 @@ export default function ActionStateCard<T>({
           }
         </div>
         <p className="flex text-sm ">{cardDetails}</p>
-      </div>
     </div>
   );
 }

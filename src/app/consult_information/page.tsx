@@ -50,7 +50,9 @@ import {
   AccordionSummary,
   Autocomplete,
   Button,
+  ButtonGroup,
   Collapse,
+  Divider,
   TextField
 } from "@mui/material";
 import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionStateCard";
@@ -96,6 +98,9 @@ import { cast_string_to_date_hour_format } from "@/shared/utils/date/utils";
 
 import { workDayStatusType } from "@/app/consult_information/types/types";
 import AlertStatus from "@/app/consult_information/components/AlertStatus";
+import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOperationComponentsAttributes";
+import { LocationDTO } from "@/shared/dtos/LocationDTO";
+import { getAddressOfStore } from "@/shared/utils/stores/utils";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -150,13 +155,12 @@ export default function Page() {
   const [finalDate, setFinalDate] = useState<Dayjs | null>(null);
 
   // States related to the workday
-  const [workDays, setWorkDays] = useState<
-    (IRoute & IDayGeneralInformation & IDay & IRouteDay)[]
-  >([]);
-  const [workday, setWorkday] = useState<
-    (IRoute & IDayGeneralInformation & IDay & IRouteDay) | undefined
-  >();
+  const [workDays, setWorkDays] 
+    = useState<(IRoute & IDayGeneralInformation & IDay & IRouteDay)[]>([]);
+  const [workday, setWorkday] 
+    = useState<(IRoute & IDayGeneralInformation & IDay & IRouteDay) | undefined>();
   const [vendors, setVendors] = useState<IUser[]>([]);
+  const [dayOperationsList, setDayOperationsList] = useState<DayOperationDTO[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<UserDTO[]>([]);
   const [defaultWorkDays, setDefaultWorkDays] = useState<WorkDayInformationDTO[]>([]);
   const [loadingWorkDays, setLoadingWorkDays] = useState(true);
@@ -200,6 +204,9 @@ export default function Page() {
   const [productDevolutionByStore, setProductDevolutionByStore] = useState<
     IProductInventory[][] | undefined
   >(undefined);
+
+  // States related to actions
+  const [workDayMenuSection, setWorkDayMenuSection] = useState<"workDayActions"|"workDayOperations">("workDayActions");
 
   // --Hooks--
   const { productsMap, isLoading } = useProducts();
@@ -273,119 +280,6 @@ export default function Page() {
     );
     setVendors(await getAllVendors());
     // setRoutes(await getAllRoutes());
-  };
-
-  const handlerSelectWorkDay = async (
-    workDay: IRoute & IDayGeneralInformation & IDay & IRouteDay,
-  ) => {
-    // Getting information related to product inventory
-    const products: IProduct[] = await getAllConceptOfProducts(false);
-    setProductsInventory(convertProductToProductInventoryInterface(products));
-
-    // Getting information related to transactions
-    const routeTransactions: IRouteTransaction[] =
-      await getRouteTransactionsFromWorkDay(workDay);
-    const routeTransactionOperations: IRouteTransactionOperation[] =
-      await getRouteTransactionOperationsFromWorkDay(routeTransactions);
-    const routeTransactionOperationDescriptions: IRouteTransactionOperationDescription[] =
-      await getRouteTransactionOperationDescriptionsFromWorkDay(
-        routeTransactionOperations,
-      );
-
-    setWorkday(workDay);
-    setRouteTransactions(routeTransactions);
-    setRouteTransactionOperations(routeTransactionOperations);
-    setRouteTransactionOperationDescriptions(
-      routeTransactionOperationDescriptions,
-    );
-
-    // Getting information related to inventory operation
-    const inventoryOperations: IInventoryOperation[] =
-      await getInventoryOperationsOfWorkDay(workDay);
-    const inventoryOperationDescriptions: IInventoryOperationDescription[] =
-      await getInventoryOperationDescriptionsOfWorkDay(inventoryOperations);
-
-    setInventoryOperations(inventoryOperations);
-    setInventoryOperationDescriptions(inventoryOperationDescriptions);
-
-    // Getting ingotmation related to stores
-    const storesOfTheDay: Set<string> = new Set<string>();
-
-    // Getting all the stores of the day
-    routeTransactions.forEach((routeTransaction: IRouteTransaction) => {
-      const { id_store } = routeTransaction;
-
-      if (storesOfTheDay.has(id_store) === false) {
-        storesOfTheDay.add(id_store);
-      }
-    });
-
-    const informationOfStores: IStore[] = await getInformationOfStores(
-      [...storesOfTheDay.entries()].map((item) => {
-        return item[0];
-      }),
-    );
-
-    // setStores(informationOfStores);
-
-    // Setting up visuzalized by store and the type of operarion
-    setNameOfStores(
-      informationOfStores.map((currentStore) => {
-        return currentStore.store_name;
-      }),
-    );
-
-    // Reposition concept
-    const responseInventoryByStoreAndDevolutionOperation: (IStore & {
-      productInventory: IProductInventory[];
-    })[] = await getTotalInventoriesOfAllStoresByIdOperationType(
-      DAYS_OPERATIONS.product_devolution,
-      informationOfStores,
-      routeTransactions,
-      routeTransactionOperations,
-      routeTransactionOperationDescriptions,
-    );
-    setProductDevolutionByStore(
-      responseInventoryByStoreAndDevolutionOperation.map((currentInventory) => {
-        const { productInventory } = currentInventory;
-        return productInventory;
-      }),
-    );
-
-    // Reposition concept
-    const responseInventoryByStoreAndRepositionOperation: (IStore & {
-      productInventory: IProductInventory[];
-    })[] = await getTotalInventoriesOfAllStoresByIdOperationType(
-      DAYS_OPERATIONS.product_reposition,
-      informationOfStores,
-      routeTransactions,
-      routeTransactionOperations,
-      routeTransactionOperationDescriptions,
-    );
-    setProductRepositionByStore(
-      responseInventoryByStoreAndRepositionOperation.map((currentInventory) => {
-        const { productInventory } = currentInventory;
-        return productInventory;
-      }),
-    );
-
-    // Selling concept
-    const responseInventoryByStoreAndSaleOperation: (IStore & {
-      productInventory: IProductInventory[];
-    })[] = await getTotalInventoriesOfAllStoresByIdOperationType(
-      DAYS_OPERATIONS.sales,
-      informationOfStores,
-      routeTransactions,
-      routeTransactionOperations,
-      routeTransactionOperationDescriptions,
-    );
-
-    setProductSoldByStore(
-      responseInventoryByStoreAndSaleOperation.map((currentInventory) => {
-        const { productInventory } = currentInventory;
-        return productInventory;
-      }),
-    );
   };
 
   // Generate consolidated report
@@ -499,93 +393,167 @@ export default function Page() {
   // }
 
   // -- Handlers --
+  // Handle of users
   const handleSelectVendor = (selectedUsers: UserDTO[]) => {
     console.log(selectedUsers)
     setSelectedVendors(selectedUsers)
   }
+
+  // Handle of work days
+  const handleSelectWorkDay = async (idWorkDaySelected: string) => {
+    const dayOperationsList:DayOperationDTO[] =  await listDayOpertions({
+      id_work_day: [ idWorkDaySelected ]
+    });
+    setDayOperationsList(
+      [...dayOperationsList].sort((dayOpA, dayOpB) =>
+        new Date(dayOpA.created_at).getTime() - new Date(dayOpB.created_at).getTime()
+      )
+    );
+  }
+
+  
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
-        <div className="relative flex max-2-[400px]">
-          <Collapse in={ handleGetCollapseSection("search-section") } orientation="horizontal">
-            <div className="flex flex-col h-full">
-                <div className="w-full flex flex-col items-center justify-center p-4">
-                  <RangeDateSelection/>
-                  <Button variant="contained">Aceptar</Button>
-                  <h3>Filtros</h3>
-                  <div>
-                    <Button 
-                      onClick={(e) => handleMenuAnchor(e.currentTarget)}
-                      variant="contained">
-                        Seleccionar Rutas
-                    </Button>
-                    <RouteExpandMenu
-                      routeList={routes}
-                      anchorEl={routeMenuAnchor}
-                      open={Boolean(routeMenuAnchor)}
-                      mapStores={mapStores}
-                      onClose={() => handleMenuAnchor(null)}
-                      showDayCheckbox={true}
-                      checkedDays={checkedRouteDays}
-                      onCheckedDaysChange={handleClickItem}
-                    />
-                  </div>
-                  <Autocomplete
-                    multiple
-                    className="w-64"
-                    options={users}
-                    value={selectedVendors}
-                    onChange={(_, selected) => handleSelectVendor(selected)}
-                    getOptionLabel={(vendor) => vendor.name}
-                    getOptionKey={(vendor) => vendor.id_user}
-                    isOptionEqualToValue={(option, value) => option.id_user === value.id_user}
-                    renderInput={(params) => <TextField {...params} label="Vendedores" />}
+      <div className="relative flex h-full max-2-[400px]">
+        <Collapse
+          in={ handleGetCollapseSection("search-section") }
+          orientation="horizontal"
+          sx={{ height: "100%", "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner": { height: "100%" } }}
+        >
+          <div className="flex flex-col h-full overflow-y-auto">
+            <div className="w-full flex flex-col items-center justify-center gap-2 px-4 py-2">
+              <div className="gap-2 flex flex-col items-center">
+                <h3 className="text-lg font-bold">Rango fecha de busqueda</h3>
+                <RangeDateSelection/>
+                <h3 className="text-lg font-bold">Filtros</h3>
+                <div>
+                  <Button 
+                    onClick={(e) => handleMenuAnchor(e.currentTarget)}
+                    variant="contained">
+                      Seleccionar Rutas
+                  </Button>
+                  <RouteExpandMenu
+                    routeList={routes}
+                    anchorEl={routeMenuAnchor}
+                    open={Boolean(routeMenuAnchor)}
+                    mapStores={mapStores}
+                    onClose={() => handleMenuAnchor(null)}
+                    showDayCheckbox={true}
+                    checkedDays={checkedRouteDays}
+                    onCheckedDaysChange={handleClickItem}
                   />
                 </div>
-                <h3>Días de trabajo</h3>
-                <div className="min-h-0 overflow-y-auto px-4" aria-busy={loadingWorkDays}>
-                  {loadingWorkDays ? (
-                    <p>Cargando días de trabajo...</p>
-                  ) : workDaysError ? (
-                    <p role="alert">{workDaysError}</p>
-                  ) : defaultWorkDays.length === 0 ? (
-                    <p>No hay días de trabajo disponibles.</p>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      {defaultWorkDays.map((day) => {
-                        const { start_date, finish_date, final_petty_cash } = day;
-                        const startDate = dayjs(start_date);
-                        const today = dayjs();
-                        let currentStatus: workDayStatusType | undefined;
+                <Autocomplete
+                  multiple
+                  className="w-64"
+                  options={users}
+                  value={selectedVendors}
+                  onChange={(_, selected) => handleSelectVendor(selected)}
+                  getOptionLabel={(vendor) => vendor.name}
+                  getOptionKey={(vendor) => vendor.id_user}
+                  isOptionEqualToValue={(option, value) => option.id_user === value.id_user}
+                  renderInput={(params) => <TextField {...params} label="Vendedores" />}
+                />                                    
+                <Button variant="contained">Buscar</Button>
+              </div>
+              
+                <Divider variant="middle" flexItem className="bg-black"/>
 
-                        if (startDate.isSame(today, "day") && finish_date === null && final_petty_cash === null) {
-                          currentStatus = "on-going";
-                        } else if (startDate.isBefore(today, "day") && (finish_date === null || final_petty_cash === null)) {
-                          currentStatus = "with-problems";
-                        }
-                        
-                        return (      
-                        <ActionStateCard<workDayStatusType>
-                          key={day.id_work_day}
-                          idItem={day.id_work_day}
-                          cardName={capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, day.id_route_day)) + " - " +  cast_string_to_date_hour_format(day.start_date)}
-                          cardDetails={
-                            capitalizeFirstLetterOfEachWord(getUserInformation(day.id_user, "name", usersMap)) + " - " + getUserInformation(day.id_user, "cellphone", usersMap)
-                          }
-                          onSelect={(idItem: string) => {}}
-                          itemState={currentStatus}
-                          iconStateMap={iconWorkDayStateMap}
-                        />
-                      )})}
-                    </div>
-                  )}
-                </div>
             </div>
-          </Collapse>
-        <div className="absolute -right-10 top-1/4 -translate-y-1/2 z-10 bg-white rounded-full">
+            <h3 className="text-center font-bold text-xl">Días de trabajo</h3>
+            <div className="min-h-0 overflow-y-auto px-4" aria-busy={loadingWorkDays}>
+              {loadingWorkDays ? (
+                <p>Cargando días de trabajo...</p>
+              ) : workDaysError ? (
+                <p role="alert">{workDaysError}</p>
+              ) : defaultWorkDays.length === 0 ? (
+                <p>No hay días de trabajo disponibles.</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {defaultWorkDays.map((day) => {
+                    const { start_date, finish_date, final_petty_cash } = day;
+                    const startDate = dayjs(start_date);
+                    const today = dayjs();
+                    let currentStatus: workDayStatusType | undefined;
+
+                    if (startDate.isSame(today, "day") && finish_date === null && final_petty_cash === null) {
+                      currentStatus = "on-going";
+                    } else if (startDate.isBefore(today, "day") && (finish_date === null || final_petty_cash === null)) {
+                      currentStatus = "with-problems";
+                    }
+                    
+                    return (      
+                      <ActionStateCard<workDayStatusType>
+                        key={day.id_work_day}
+                        idItem={day.id_work_day}
+                        cardName={capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, day.id_route_day)) + " - " +  cast_string_to_date_hour_format(day.start_date)}
+                        cardDetails={
+                          capitalizeFirstLetterOfEachWord(getUserInformation(day.id_user, "name", usersMap)) + " - " + getUserInformation(day.id_user, "cellphone", usersMap)
+                        }
+                        onSelect={handleSelectWorkDay}
+                        itemState={currentStatus}
+                        iconStateMap={iconWorkDayStateMap}
+                      />
+                  )})}
+                </div>
+              )}
+            </div>
+          </div>
+        </Collapse>
+        <div className="absolute -right-8 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full">
           <ShowHideIconButton 
             horizontalHidding={true}
             tooltipTitle={"Actualizar información de la tienda"}
             onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("search-section", !newState) }
+            leftDownInitialState={true}
+            placement="right" />
+        </div>
+      </div>
+      <div className="relative flex h-full max-2-[100px] ">
+        <Collapse
+          in={ handleGetCollapseSection("side-info-section") }
+          orientation="horizontal"
+          sx={{ height: "100%", "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner": { height: "100%" } }}>
+          <div className="flex flex-col h-full overflow-y-auto p-3">
+            <ButtonGroup variant="text">
+              <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
+              <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
+            </ButtonGroup>
+            <div className="flex flex-col gap-2">
+              { dayOperationsList.map((dayOperation) => {
+                let description: string = "";
+                const { id_day_operation, id_operation_type, created_at, id_location, id_route_transaction } = dayOperation;
+                const { day_operation_name, day_operation_color } = DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[id_operation_type];
+                
+                if(id_location !== null) {
+                  const location:LocationDTO|undefined = mapStores.get(id_location);
+                  if (location) {
+                    const { location_name } = location;
+                    description += location_name + " - " + getAddressOfStore(location);
+                  }
+                }
+                
+                return (
+                <ActionStateCard<null>
+                  key={id_day_operation}
+                  idItem={id_day_operation}
+                  cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}`}
+                  cardDetails={capitalizeFirstLetterOfEachWord(description)}
+                  onSelect={(id:string) => {}}
+                  itemState={null}
+                  iconStateMap={new Map()}
+                  cardColor={day_operation_color}
+                />
+              )})
+              }
+            </div>
+          </div>
+        </Collapse>
+        <div className="absolute -right-8 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full">
+          <ShowHideIconButton 
+            horizontalHidding={true}
+            tooltipTitle={"Actualizar información de la tienda"}
+            onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("side-info-section", !newState) }
             leftDownInitialState={true}
             placement="right" />
         </div>
