@@ -40,6 +40,7 @@ import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideI
 import ColumnsContainer from "@/app/route_administration/components/SortableContainer/ColumnsContainer";
 import MarkerInfoWindowHoverComponent from "@/app/route_administration/components/RouteMap/MarkerInfoWindowHoverComponent";
 import MarkerInfoWindowClickComponent from "@/app/route_administration/components/RouteMap/MarkerInfoWindowClickComponent";
+import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
 
 // Types
 import { StorePositionInRouteType } from "@/shared/types/types";
@@ -66,7 +67,6 @@ import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { findStoresAround } from "@/shared/utils/clients/utils";
 import { generateRandomColor } from "@/shared/utils/styles/utils";
 import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";
-import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
 
 export default function Page() {
   // Collapse menu states
