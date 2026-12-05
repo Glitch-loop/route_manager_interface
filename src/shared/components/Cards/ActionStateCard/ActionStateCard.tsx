@@ -34,7 +34,7 @@ export default function ActionStateCard<T>({
         <div className={`flex h-3 w-full ${cardColor} rounded-t-lg`} />
       }
         <div className={"flex flex-row"}>
-          <h2 className={"text-lg font-bold"}>{cardName}</h2>
+          <h2 className={"text-lg font-bold whitespace-pre-line"}>{cardName}</h2>
           { itemState && iconStateMap &&
             <div className="flex basis-1/12">
               {getIconState(itemState, iconStateMap)}

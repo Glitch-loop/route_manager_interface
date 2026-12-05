@@ -73,7 +73,7 @@ export const DAY_OPERATIONS_COMPONENTS_ATTRIBUTES:Record<DAY_OPERATIONS_ENUM, Da
   },
   [DAY_OPERATIONS_ENUM.route_client_attention]: {
     day_operation_name: "atención a cliente de ruta",
-    day_operation_color: ""
+    day_operation_color: "bg-gray-500"
   },
   [DAY_OPERATIONS_ENUM.attend_client_petition]: {
     day_operation_name: "atención a petición de cliente",

@@ -18,6 +18,21 @@ interface RetrieveTransactionsRequest {
 	id_transactions: string[]
 }
 
+interface ListTransactionsRequest {
+  limit?: number;
+  next_item?: string;
+  cfdi?: string;
+  received_amount?: string;
+  transaction_status?: number[];
+  fromDate?: string;
+  toDate?: string;
+  id_location?: string[];
+  id_client?:string[];
+  id_work_day?: string[];
+  id_payment_method?: string[];
+  id_payment_schema?: string[];
+}
+
 export async function insertRouteTransaction(route_transaction: RouteTransactionDTO, is_synced: boolean): Promise<void> { 
   /*
     Note (06-25-26)
@@ -47,33 +62,20 @@ export async function deleteRouteTransactions(route_transactions: RouteTransacti
 };
 
 export async function listRouteTransactions(
-  transaction_status?: number,
-  storesId?: string[],
-  fromDate?: Date, 
-  toDate?: Date,
-  limit?: number,
-  nextItem?: string,
+  options?: ListTransactionsRequest
 ): Promise<BackendResponseInterface<RouteTransactionDTO[]>> { 
   try {
     const searchParams = new URLSearchParams();
 
-    if (transaction_status !== undefined) {
-      searchParams.set('transaction_status', String(transaction_status));
-    }
+    searchParams.set('limit', String(options?.limit ?? 100));
 
-    if (fromDate && toDate) {
-      searchParams.set('fromDate', fromDate.toISOString());
-      searchParams.set('toDate', toDate.toISOString());
-    }
-
-    if (storesId && storesId.length > 0) {
-      searchParams.set('id_location', storesId.join(','));
-    }
-
-    searchParams.set('limit', String(limit ?? 100));
-
-    if (nextItem) {
-      searchParams.set('next_item', nextItem);
+    if (options) {
+      for (const [key, value] of Object.entries(options)) {
+        if (key === 'limit' || value === undefined || (Array.isArray(value) && value.length === 0)) {
+          continue;
+        }
+        searchParams.set(key, Array.isArray(value) ? value.join(',') : String(value));
+      }
     }
 
     const url = `/sellings/transactions?${searchParams.toString()}`;
@@ -86,14 +88,11 @@ export async function listRouteTransactions(
       message: response.message,
       data: routeTransactionServerModel.map((transaction) => rawApiResponseToDTOMapper.toDTO(transaction)),
       meta: response.meta
-    } as BackendResponseInterface<RouteTransactionDTO[]>;
+    };
 
   } catch(error: unknown) {
-    console.error('Something went wrong during route transaction retrieving by store: ' + error)
-    return {
-      message: 'Error during retrieving transactions',
-      data: [],
-    };
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to retrieve route transactions: ${message}`);
   }
 };
 
@@ -105,14 +104,14 @@ async function listAllRouteTransactionsByStore(
   limit = 100,
   nextItem?: string,
 ): Promise<RouteTransactionDTO[]> {
-  const response = await listRouteTransactions(
-    transactionStatus,
-    [storeId],
-    startDate,
-    endDate,
+  const response = await listRouteTransactions({
+    transaction_status: [transactionStatus],
+    id_location: [storeId],
+    fromDate: startDate.toISOString(),
+    toDate: endDate.toISOString(),
     limit,
-    nextItem,
-  );
+    next_item: nextItem,
+  });
 
   const currentItems = response.data.filter(
     (transaction) => transaction.id_location === storeId,
@@ -141,14 +140,13 @@ async function listAllRouteTransactionsWithinDateRange(
   limit = 100,
   nextItem?: string,
 ): Promise<RouteTransactionDTO[]> {
-  const response = await listRouteTransactions(
-    transactionStatus,
-    undefined,
-    startDate,
-    endDate,
+  const response = await listRouteTransactions({
+    transaction_status: [transactionStatus],
+    fromDate: startDate.toISOString(),
+    toDate: endDate.toISOString(),
     limit,
-    nextItem,
-  );
+    next_item: nextItem,
+  });
 
   const currentItems = response.data;
 

@@ -72,6 +72,23 @@ export function calculateTotalStoreOfTransactionDescriptionConcept(
   return total;
 }
 
+export function calculateTotalAmountOfTransactionDescriptionFromTransaction(
+  transactionDescriptionOperation: DAY_OPERATIONS,
+  routeTransaction: RouteTransactionDTO
+):number {
+  let total: number = 0;
+  const { transaction_description } = routeTransaction;
+
+  for (const desc of transaction_description) {
+    const { price_at_moment, quantity, id_transaction_operation_type} = desc;
+    if (transactionDescriptionOperation === id_transaction_operation_type) {
+      total += price_at_moment * quantity
+    } 
+  }
+
+  return total
+}
+
 /**
  * Calculates the grat total sales of a store based on its transactions.
  * `Great total` means the addition of the sum of the sales for each store.

@@ -150,9 +150,7 @@ export async function retrieveStore(id_stores: string[]): Promise<LocationDTO[]>
 
 export async function listStores(): Promise<LocationDTO[]> {
   try {
-    console.log("List all stores")
     const locationsResponse:RawLocationApiResponse[] = await recursiveListStore(undefined);
-    console.log(locationsResponse)
 
     const rawLocationTypesById = await fetchRawLocationTypesById();
 

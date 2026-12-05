@@ -101,6 +101,9 @@ import AlertStatus from "@/app/consult_information/components/AlertStatus";
 import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOperationComponentsAttributes";
 import { LocationDTO } from "@/shared/dtos/LocationDTO";
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
+import useTransactions from "@/shared/hooks/transactions/useTransactions";
+import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
+import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -234,6 +237,8 @@ export default function Page() {
   });
 
   const { users, usersMap } = useUsers();
+
+  const { transactionsMap, fetchTransactions } = useTransactions();
 
   useEffect(() => {
     let isMounted = true;
@@ -409,6 +414,7 @@ export default function Page() {
         new Date(dayOpA.created_at).getTime() - new Date(dayOpB.created_at).getTime()
       )
     );
+    fetchTransactions({id_work_day: [ idWorkDaySelected ]});
   }
 
   
@@ -514,7 +520,7 @@ export default function Page() {
           in={ handleGetCollapseSection("side-info-section") }
           orientation="horizontal"
           sx={{ height: "100%", "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner": { height: "100%" } }}>
-          <div className="flex flex-col h-full overflow-y-auto p-3">
+          <div className="flex flex-col h-full items-center overflow-y-auto p-3">
             <ButtonGroup variant="text">
               <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
               <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
@@ -522,22 +528,44 @@ export default function Page() {
             <div className="flex flex-col gap-2">
               { dayOperationsList.map((dayOperation) => {
                 let description: string = "";
+                let totalSelling: string|null = "";
+                let idLocationOfOperationDay: string = "";
                 const { id_day_operation, id_operation_type, created_at, id_location, id_route_transaction } = dayOperation;
                 const { day_operation_name, day_operation_color } = DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[id_operation_type];
                 
-                if(id_location !== null) {
-                  const location:LocationDTO|undefined = mapStores.get(id_location);
+                if (id_route_transaction) {
+                  const transaction = transactionsMap.get(id_route_transaction);
+                  if (transaction) {
+                    const { id_location } = transaction;
+                    idLocationOfOperationDay = id_location;
+                    totalSelling += "Venta: "
+                    totalSelling += 
+                      formatNumberAsAccountingCurrency(
+                        calculateTotalAmountOfTransactionDescriptionFromTransaction(
+                          DAY_OPERATIONS.sales,
+                          transaction
+                        )
+                    );
+                  }
+                }
+
+                if (id_location !== null) {
+                  idLocationOfOperationDay = id_location;
+                }
+
+                if(idLocationOfOperationDay !== null) {
+                  const location:LocationDTO|undefined = mapStores.get(idLocationOfOperationDay);
                   if (location) {
                     const { location_name } = location;
                     description += location_name + " - " + getAddressOfStore(location);
                   }
                 }
-                
+
                 return (
                 <ActionStateCard<null>
                   key={id_day_operation}
                   idItem={id_day_operation}
-                  cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}`}
+                  cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}\n${totalSelling}`}
                   cardDetails={capitalizeFirstLetterOfEachWord(description)}
                   onSelect={(id:string) => {}}
                   itemState={null}
