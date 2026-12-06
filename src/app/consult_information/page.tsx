@@ -645,12 +645,12 @@ export default function Page() {
           <ShowHideIconButton 
             horizontalHidding={true}
             tooltipTitle={"Actualizar información de la tienda"}
-            onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("search-section", !newState) }
+            onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("search-section", newState) }
             leftDownInitialState={true}
             placement="right" />
         </div>
       </div>
-      <div className="relative flex h-full max-w-[400px] ">
+      <div className="relative flex h-full">
         <Collapse
           in={ handleGetCollapseSection("side-info-section") }
           orientation="horizontal"
@@ -661,7 +661,7 @@ export default function Page() {
             }
           }}
           sx={{ height: "100%", "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner": { height: "100%" } }}>
-          <div ref={operationsPanelRef} className="flex flex-col h-full items-center overflow-y-auto p-3">
+          <div ref={operationsPanelRef} className="flex flex-col h-full items-center overflow-y-auto p-3  min-w-[400px]">
             <ButtonGroup variant="text">
               <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
               <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
@@ -781,7 +781,7 @@ export default function Page() {
           <ShowHideIconButton 
             horizontalHidding={true}
             tooltipTitle={"Actualizar información de la tienda"}
-            onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("side-info-section", !newState) }
+            onChangeButtonState={(newState: boolean) => handleSetCollpaseSection("side-info-section", newState) }
             leftDownInitialState={true}
             placement="right" />
         </div>
