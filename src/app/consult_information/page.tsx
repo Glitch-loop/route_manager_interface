@@ -188,6 +188,8 @@ export default function Page() {
   const operationsPanelRef = useRef<HTMLDivElement | null>(null);
   const operationCardRefs = useRef(new Map<string, HTMLDivElement>());
   const pendingMarkerScroll = useRef<string | null>(null);
+  const markerHighlightObserver = useRef<IntersectionObserver | null>(null);
+  const markerHighlightAnimation = useRef<Animation | null>(null);
   // const [routes, setRoutes] = useState<IRoute[]>([]);
 
   // States related to stores
@@ -258,6 +260,15 @@ export default function Page() {
   const { transactionsMap, transactions, fetchTransactions } = useTransactions();
   const { markers, handleCreateMarker, handleDeleteMarker} = useGenericMarker();
   
+
+  useEffect(() => {
+    const observerRef = markerHighlightObserver;
+    const animationRef = markerHighlightAnimation;
+    return () => {
+      observerRef.current?.disconnect();
+      animationRef.current?.cancel();
+    };
+  }, []);
 
   useEffect(() => {
     const markerGroup = "day-operations";
@@ -495,11 +506,31 @@ export default function Page() {
   }
 
   const scrollToDayOperation = (idDayOperation: string) => {
+    markerHighlightObserver.current?.disconnect();
+    markerHighlightObserver.current = null;
+    markerHighlightAnimation.current?.cancel();
+    markerHighlightAnimation.current = null;
+
     const panel = operationsPanelRef.current;
     const card = operationCardRefs.current.get(idDayOperation);
     if (!panel || !card) {
       console.warn("No se encontró la operación seleccionada:", idDayOperation);
       return;
+    }
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && markerHighlightObserver.current === observer) {
+          observer.disconnect();
+          markerHighlightObserver.current = null;
+          markerHighlightAnimation.current = card.animate(
+            [{ filter: "brightness(1)" }, { filter: "brightness(0.8)" }, { filter: "brightness(1)" }],
+            { duration: 1000, iterations: 2 },
+          );
+        }
+      }, { root: panel });
+      markerHighlightObserver.current = observer;
+      observer.observe(card);
     }
 
     const top = panel.scrollTop + card.getBoundingClientRect().top - panel.getBoundingClientRect().top
@@ -726,16 +757,20 @@ export default function Page() {
                       <span>Tiempo entre operaciones: {timeDifferenceBetweenDayOpFormat}</span>
                     </div>
                   }
-                  <ActionStateCard<null>
-                    key={id_day_operation}
-                    idItem={id_day_operation}
-                    cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}\n${totalSelling}`}
-                    cardDetails={capitalizeFirstLetterOfEachWord(description)}
-                    onSelect={handleSelectDayOperation}
-                    itemState={null}
-                    iconStateMap={new Map()}
-                    cardColor={day_operation_color}
-                  />
+                  <div className={
+                    id_day_operation === selectedMarker ?
+                    "outline outline-2 rounded-lg" : ""}>
+                    <ActionStateCard<null>
+                      key={id_day_operation}
+                      idItem={id_day_operation}
+                      cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}\n${totalSelling}`}
+                      cardDetails={capitalizeFirstLetterOfEachWord(description)}
+                      onSelect={handleSelectDayOperation}
+                      itemState={null}
+                      iconStateMap={new Map()}
+                      cardColor={day_operation_color}
+                    />
+                  </div>
                 </div>
               )})
               }
