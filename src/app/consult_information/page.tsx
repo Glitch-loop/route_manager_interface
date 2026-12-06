@@ -105,6 +105,9 @@ import useTransactions from "@/shared/hooks/transactions/useTransactions";
 import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
 import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
 import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayShiftSummarize";
+import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
+import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
+import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -224,7 +227,6 @@ export default function Page() {
     ["side-info-section", true],
     ["main-section", true]
   ]});
-
   const {
     routeMenuAnchor,
     handleMenuAnchor,
@@ -235,10 +237,61 @@ export default function Page() {
   } = useRouteExpandMenu({
     onNotifyParent: () => {}
   });
-
   const { users, usersMap } = useUsers();
-
   const { transactionsMap, transactions, fetchTransactions } = useTransactions();
+  const { markers, handleCreateMarker, handleDeleteMarker} = useGenericMarker();
+  
+
+  useEffect(() => {
+    const markerGroup = "day-operations";
+    handleDeleteMarker(markerGroup, "id-group");
+
+    dayOperationsList.forEach((operation) => {
+      if (operation.id_work_day !== workDay?.id_work_day) return;
+      const { latitude, longitude, id_day_operation, id_operation_type, created_at, id_location, id_route_transaction } = operation;
+      
+      const { day_operation_name, day_operation_hex_color } = DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[id_operation_type];
+      console.log("Create new marker: ", day_operation_name)
+
+      if (!latitude?.trim() || !longitude?.trim() || id_route_transaction === null) return;
+
+      console.log("It has COORDS")
+      const lat = Number(latitude);
+      const lng = Number(longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        console.warn("Coordenadas inválidas para la operación:", id_day_operation);
+        return;
+      }
+
+
+      const transaction = id_route_transaction ? transactionsMap.get(id_route_transaction) : undefined;
+      const locationId = id_location ?? transaction?.id_location;
+      const location = locationId ? mapStores.get(locationId) : undefined;
+      const sale = transaction
+        ? `\nVenta: ${formatNumberAsAccountingCurrency(calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS.sales, transaction))}`
+        : "";
+      const details = location
+        ? capitalizeFirstLetterOfEachWord(`${location.location_name} - ${getAddressOfStore(location)}`)
+        : "";
+
+      handleCreateMarker(
+        id_day_operation,
+        day_operation_hex_color,
+        markerGroup,
+        String(lat),
+        String(lng),
+        () => null,
+        () => (
+          <MarkerClickComponent
+            operationName={capitalizeFirstLetterOfEachWord(day_operation_name)}
+            title={`${cast_string_to_date_hour_format(created_at)}${sale}`}
+            details={details}
+          />
+        ),
+        id_day_operation,
+      );
+    });
+  }, [dayOperationsList, workDay?.id_work_day, transactionsMap, mapStores, handleCreateMarker, handleDeleteMarker]);
 
   useEffect(() => {
     let isMounted = true;
@@ -406,6 +459,8 @@ export default function Page() {
 
   // Handle of work days
   const handleSelectWorkDay = async (idWorkDaySelected: string) => {
+    // Retrieving information
+    handleDeleteMarker("day-operations", "id-group");
     const workDayFound:WorkDayInformationDTO|undefined = defaultWorkDays.find((workDay) => {return workDay.id_work_day === idWorkDaySelected})
     setWorkDay(workDayFound);
     const dayOperationsList:DayOperationDTO[] =  await listDayOpertions({
@@ -417,6 +472,7 @@ export default function Page() {
       )
     );
     fetchTransactions({id_work_day: [ idWorkDaySelected ]});
+    console.log(dayOperationsList)
   }
 
   
@@ -602,6 +658,15 @@ export default function Page() {
             leftDownInitialState={true}
             placement="right" />
         </div>
+      </div>
+      <div className="w-full h-full">
+        <MarkerMap 
+          markers={markers} 
+          idMarkerSelected={null} 
+          setIdMarkerSelected={() => {}}
+          onCoordSelected={() => {}}
+          // isSelecting
+        />
       </div>
       {/* <span className="text-style-h0 ml-3">Consulta de información</span>
       <RangeDateSelection
