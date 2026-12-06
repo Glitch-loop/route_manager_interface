@@ -34,7 +34,8 @@ interface MarkerMapProps {
   idMarkerSelected: string | null;
   setIdMarkerSelected: (id: string | null) => void;
   onCoordSelected: (clickCoordinates: coordinates | IMapMarker | null) => void;
-  isSelecting?: boolean | undefined, 
+  isSelecting?: boolean | undefined;
+  children?: React.ReactNode;
 }
 
 interface MapContentProps {
@@ -147,16 +148,16 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
             enterDelay={300}
             arrow>          
           <IconButton
-              onClick={() => setShowCallout(!showCallout)}
-              sx={{
-                  backgroundColor: '#F39C12',
-                  color: 'white',
-                  '&:hover': {
-                      backgroundColor: '#ea950c',
-                  },
-                  width: 48,
-                  height: 48,
-              }}>
+            onClick={() => setShowCallout(!showCallout)}
+            sx={{
+                backgroundColor: '#F39C12',
+                color: 'white',
+                '&:hover': {
+                    backgroundColor: '#ea950c',
+                },
+                width: 48,
+                height: 48,
+            }}>
               {showCallout ? <ChatSharp /> : <SpeakerNotesOff />}
           </IconButton>
         </Tooltip>
@@ -222,7 +223,8 @@ export default function MarkerMap({
   idMarkerSelected, 
   setIdMarkerSelected, 
   onCoordSelected,
-  isSelecting
+  isSelecting,
+  children
 }: MarkerMapProps) {
 
   const [selectedCoordinate, setSelectedCoordinate] = useState<coordinates | null>(null);
@@ -254,7 +256,8 @@ export default function MarkerMap({
   }
 
   return (
-    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}>
+    <APIProvider
+      apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}>
       <Map 
         id={MAP_ID}
         mapId={GOOGLE_MAPS_ID}
@@ -262,6 +265,7 @@ export default function MarkerMap({
         defaultCenter={markers.length ? { lat: parseFloat(markers[0].latitude), lng: parseFloat(markers[0].longitude) } : defaultCenter}
         defaultZoom={13}
         onClick={handleCoordSelected}
+        
       >
         <MapContent 
           markers={markers} 
@@ -283,7 +287,7 @@ export default function MarkerMap({
               glyphColor={generateMarkerCenterColor("#dc3d35")} />
           </AdvancedMarker>
         }
-        
+      { children }
       </Map>
     </APIProvider>
   );

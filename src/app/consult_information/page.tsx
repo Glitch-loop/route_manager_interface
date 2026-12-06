@@ -53,7 +53,9 @@ import {
   ButtonGroup,
   Collapse,
   Divider,
-  TextField
+  IconButton,
+  TextField,
+  Tooltip
 } from "@mui/material";
 import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionStateCard";
 
@@ -108,6 +110,8 @@ import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayS
 import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
 import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
 import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
+import TooltipIconButton from "@/shared/components/IconButton/TooltipIconButton";
+import { Close, FormatListBulleted } from "@mui/icons-material";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -475,7 +479,12 @@ export default function Page() {
     console.log(dayOperationsList)
   }
 
-  
+  // Map handlers
+  const handleClickSelectionDayOperations = (newState: boolean):void => {
+
+  }
+
+
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
       <div className="relative flex h-full max-w-[400px]">
@@ -666,7 +675,41 @@ export default function Page() {
           setIdMarkerSelected={() => {}}
           onCoordSelected={() => {}}
           // isSelecting
-        />
+        >
+          <div className="absolute top-14 left-3">
+
+            <TooltipIconButton
+              tooltipTitle={"Seleccionar día de trabajo a ver"}
+              tooltipTitleCalloutShowed={"Seleccionar día de trabajo a ver"}
+              tooltipProps={
+                {
+                  placement:"right",
+                  enterDelay:300,
+                  arrow:true
+                }
+              }
+              hexColorButton="#2563eb"
+              hoverhHexColorButton="#1d4ed8"
+              iconTextColorButton={'white'}
+              onShowCallout={handleClickSelectionDayOperations}
+              icon={<Close />}
+              iconCallout={<FormatListBulleted />}
+              calloutShowed={false}
+            />
+
+          </div>
+
+          <Tooltip
+            title={"Seleccionar dia de trabajos a ver."}
+            placement="right"
+            enterDelay={300}
+            arrow>
+              <IconButton
+                onClick={() => {}}>
+
+              </IconButton>
+          </Tooltip>
+        </MarkerMap>
       </div>
       {/* <span className="text-style-h0 ml-3">Consulta de información</span>
       <RangeDateSelection
