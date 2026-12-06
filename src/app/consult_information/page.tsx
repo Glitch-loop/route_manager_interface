@@ -110,12 +110,22 @@ import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayS
 import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
 import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
 import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
-import TooltipIconButton from "@/shared/components/IconButton/TooltipIconButton";
-import { Close, FormatListBulleted } from "@mui/icons-material";
+import ExpandMenu from "@/shared/components/ExpandMenu/ExpandMenu";
+import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
+import { FormatListBulleted } from "@mui/icons-material";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
+const markerOperationTypes = [
+  DAY_OPERATIONS_ENUM.route_transaction,
+  DAY_OPERATIONS_ENUM.prospect_registration,
+  DAY_OPERATIONS_ENUM.new_client_confirmation,
+  DAY_OPERATIONS_ENUM.attention_out_of_route,
+  DAY_OPERATIONS_ENUM.route_client_attention,
+  DAY_OPERATIONS_ENUM.attend_client_petition,
+  DAY_OPERATIONS_ENUM.client_visited,
+];
 
 
 function getRouteName(idRoute: string, routes: IRoute[]): string {
@@ -171,6 +181,10 @@ export default function Page() {
   const [workDay, setWorkDay] = useState<WorkDayInformationDTO|undefined>(undefined);
   const [vendors, setVendors] = useState<IUser[]>([]);
   const [dayOperationsList, setDayOperationsList] = useState<DayOperationDTO[]>([]);
+  const [markerFilterAnchor, setMarkerFilterAnchor] = useState<HTMLDivElement | null>(null);
+  const [selectedMarkerTypes, setSelectedMarkerTypes] = useState<Set<string>>(
+    () => new Set(markerOperationTypes)
+  );
   const [selectedVendors, setSelectedVendors] = useState<UserDTO[]>([]);
   const [defaultWorkDays, setDefaultWorkDays] = useState<WorkDayInformationDTO[]>([]);
   const [loadingWorkDays, setLoadingWorkDays] = useState(true);
@@ -251,13 +265,13 @@ export default function Page() {
     handleDeleteMarker(markerGroup, "id-group");
 
     dayOperationsList.forEach((operation) => {
-      if (operation.id_work_day !== workDay?.id_work_day) return;
+      if (operation.id_work_day !== workDay?.id_work_day || !selectedMarkerTypes.has(operation.id_operation_type)) return;
       const { latitude, longitude, id_day_operation, id_operation_type, created_at, id_location, id_route_transaction } = operation;
       
       const { day_operation_name, day_operation_hex_color } = DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[id_operation_type];
       console.log("Create new marker: ", day_operation_name)
 
-      if (!latitude?.trim() || !longitude?.trim() || id_route_transaction === null) return;
+      if (!latitude?.trim() || !longitude?.trim()) return;
 
       console.log("It has COORDS")
       const lat = Number(latitude);
@@ -295,7 +309,7 @@ export default function Page() {
         id_day_operation,
       );
     });
-  }, [dayOperationsList, workDay?.id_work_day, transactionsMap, mapStores, handleCreateMarker, handleDeleteMarker]);
+  }, [dayOperationsList, workDay?.id_work_day, transactionsMap, mapStores, selectedMarkerTypes, handleCreateMarker, handleDeleteMarker]);
 
   useEffect(() => {
     let isMounted = true;
@@ -478,12 +492,6 @@ export default function Page() {
     fetchTransactions({id_work_day: [ idWorkDaySelected ]});
     console.log(dayOperationsList)
   }
-
-  // Map handlers
-  const handleClickSelectionDayOperations = (newState: boolean):void => {
-
-  }
-
 
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
@@ -676,39 +684,34 @@ export default function Page() {
           onCoordSelected={() => {}}
           // isSelecting
         >
-          <div className="absolute top-14 left-3">
-
-            <TooltipIconButton
-              tooltipTitle={"Seleccionar día de trabajo a ver"}
-              tooltipTitleCalloutShowed={"Seleccionar día de trabajo a ver"}
-              tooltipProps={
-                {
-                  placement:"right",
-                  enterDelay:300,
-                  arrow:true
-                }
-              }
-              hexColorButton="#2563eb"
-              hoverhHexColorButton="#1d4ed8"
-              iconTextColorButton={'white'}
-              onShowCallout={handleClickSelectionDayOperations}
-              icon={<Close />}
-              iconCallout={<FormatListBulleted />}
-              calloutShowed={false}
+          <div ref={setMarkerFilterAnchor} className="absolute top-14 left-3">
+            <IconButton
+              aria-label="Filtrar operaciones en el mapa"
+              sx={{
+                backgroundColor: "#2563eb",
+                color: "white",
+                "&:hover": { backgroundColor: "#1d4ed8" },
+                width: 48,
+                height: 48,
+              }}
+            >
+              <FormatListBulleted />
+            </IconButton>
+            <ExpandMenu
+              anchorEl={markerFilterAnchor}
+              items={markerOperationTypes.map((type) => ({
+                idItem: type,
+                itemName: capitalizeFirstLetterOfEachWord(DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[type].day_operation_name),
+                selecteditem: selectedMarkerTypes.has(type),
+              }))}
+              onSelectItem={(id) => setSelectedMarkerTypes((previous) => new Set(previous).add(id))}
+              onUnselectItem={(id) => setSelectedMarkerTypes((previous) => {
+                const next = new Set(previous);
+                next.delete(id);
+                return next;
+              })}
             />
-
           </div>
-
-          <Tooltip
-            title={"Seleccionar dia de trabajos a ver."}
-            placement="right"
-            enterDelay={300}
-            arrow>
-              <IconButton
-                onClick={() => {}}>
-
-              </IconButton>
-          </Tooltip>
         </MarkerMap>
       </div>
       {/* <span className="text-style-h0 ml-3">Consulta de información</span>
