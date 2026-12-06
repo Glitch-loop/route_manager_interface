@@ -1,7 +1,7 @@
 "use client";
 
 // Librareis
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 
 // Interfaces
@@ -53,7 +53,6 @@ import {
   ButtonGroup,
   Collapse,
   Divider,
-  IconButton,
   TextField,
   Tooltip
 } from "@mui/material";
@@ -96,7 +95,7 @@ import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRo
 import { useUsers } from "@/shared/hooks/users/useUsers";
 import { getNameOfRouteDay } from "@/shared/utils/routes/utils";
 import { getUserInformation } from "@/shared/utils/users/utils";
-import { cast_string_to_date_hour_format } from "@/shared/utils/date/utils";
+import { cast_string_to_date_hour_format, differenceBetweenDatesInSeconds, differenceBetweenDatesWithFormat, getColorDependingOnTheDifferenceOfDates } from "@/shared/utils/date/utils";
 
 import { workDayStatusType } from "@/app/consult_information/types/types";
 import AlertStatus from "@/app/consult_information/components/AlertStatus";
@@ -110,9 +109,8 @@ import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayS
 import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
 import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
 import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
-import ExpandMenu from "@/shared/components/ExpandMenu/ExpandMenu";
+import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
-import { FormatListBulleted } from "@mui/icons-material";
 
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
@@ -129,8 +127,6 @@ const markerOperationTypes = [
 
 
 function getRouteName(idRoute: string, routes: IRoute[]): string {
-  console.log(routes);
-  console.log(idRoute);
   let routeName: string = "";
   const index: number = routes.findIndex((route) => {
     return route.id_route === idRoute;
@@ -181,7 +177,6 @@ export default function Page() {
   const [workDay, setWorkDay] = useState<WorkDayInformationDTO|undefined>(undefined);
   const [vendors, setVendors] = useState<IUser[]>([]);
   const [dayOperationsList, setDayOperationsList] = useState<DayOperationDTO[]>([]);
-  const [markerFilterAnchor, setMarkerFilterAnchor] = useState<HTMLDivElement | null>(null);
   const [selectedMarkerTypes, setSelectedMarkerTypes] = useState<Set<string>>(
     () => new Set(markerOperationTypes)
   );
@@ -189,6 +184,10 @@ export default function Page() {
   const [defaultWorkDays, setDefaultWorkDays] = useState<WorkDayInformationDTO[]>([]);
   const [loadingWorkDays, setLoadingWorkDays] = useState(true);
   const [workDaysError, setWorkDaysError] = useState<string | null>(null);
+  const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
+  const operationsPanelRef = useRef<HTMLDivElement | null>(null);
+  const operationCardRefs = useRef(new Map<string, HTMLDivElement>());
+  const pendingMarkerScroll = useRef<string | null>(null);
   // const [routes, setRoutes] = useState<IRoute[]>([]);
 
   // States related to stores
@@ -269,11 +268,9 @@ export default function Page() {
       const { latitude, longitude, id_day_operation, id_operation_type, created_at, id_location, id_route_transaction } = operation;
       
       const { day_operation_name, day_operation_hex_color } = DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[id_operation_type];
-      console.log("Create new marker: ", day_operation_name)
-
+      
       if (!latitude?.trim() || !longitude?.trim()) return;
 
-      console.log("It has COORDS")
       const lat = Number(latitude);
       const lng = Number(longitude);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
@@ -493,6 +490,40 @@ export default function Page() {
     console.log(dayOperationsList)
   }
 
+  const handleSelectDayOperation = (idDayOperationselected: string) => {
+    setSelectedMarker(idDayOperationselected);
+  }
+
+  const scrollToDayOperation = (idDayOperation: string) => {
+    const panel = operationsPanelRef.current;
+    const card = operationCardRefs.current.get(idDayOperation);
+    if (!panel || !card) {
+      console.warn("No se encontró la operación seleccionada:", idDayOperation);
+      return;
+    }
+
+    const top = panel.scrollTop + card.getBoundingClientRect().top - panel.getBoundingClientRect().top
+      - (panel.clientHeight - card.clientHeight) / 2;
+    panel.scrollTo({ top, behavior: "smooth" });
+  };
+
+  const handleMarkerSelected = (idMarkerSelected: string | null) => {
+    setSelectedMarker(idMarkerSelected);
+    if (idMarkerSelected === null) {
+      pendingMarkerScroll.current = null;
+      return;
+    }
+    if (!handleGetCollapseSection("side-info-section") || pendingMarkerScroll.current !== null) {
+      pendingMarkerScroll.current = idMarkerSelected;
+      if (!handleGetCollapseSection("side-info-section")) {
+        handleSetCollpaseSection("side-info-section", true);
+      }
+    } else {
+      scrollToDayOperation(idMarkerSelected);
+    }
+  };
+
+
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
       <div className="relative flex h-full max-w-[400px]">
@@ -537,9 +568,7 @@ export default function Page() {
                 />                                    
                 <Button variant="contained">Buscar</Button>
               </div>
-              
-                <Divider variant="middle" flexItem className="bg-black"/>
-
+              <Divider variant="middle" flexItem className="bg-black"/>
             </div>
             <h3 className="text-center font-bold text-xl">Días de trabajo</h3>
             <div className="min-h-0 overflow-y-auto px-4" aria-busy={loadingWorkDays}>
@@ -594,12 +623,32 @@ export default function Page() {
         <Collapse
           in={ handleGetCollapseSection("side-info-section") }
           orientation="horizontal"
+          onEntered={() => {
+            if (pendingMarkerScroll.current !== null) {
+              scrollToDayOperation(pendingMarkerScroll.current);
+              pendingMarkerScroll.current = null;
+            }
+          }}
           sx={{ height: "100%", "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner": { height: "100%" } }}>
-          <div className="flex flex-col h-full items-center overflow-y-auto p-3">
+          <div ref={operationsPanelRef} className="flex flex-col h-full items-center overflow-y-auto p-3">
             <ButtonGroup variant="text">
               <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
               <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
             </ButtonGroup>
+            <CheckboxPicker
+              mode="inline"
+              items={markerOperationTypes.map((type) => ({
+                idItem: type,
+                itemName: capitalizeFirstLetterOfEachWord(DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[type].day_operation_name),
+                selecteditem: selectedMarkerTypes.has(type),
+              }))}
+              onSelectItem={(id) => setSelectedMarkerTypes((previous) => new Set(previous).add(id))}
+              onUnselectItem={(id) => setSelectedMarkerTypes((previous) => {
+                const next = new Set(previous);
+                next.delete(id);
+                return next;
+              })}
+            />
             { workDay &&
               (
                 <>
@@ -616,13 +665,26 @@ export default function Page() {
               )
             }
             <div className="flex flex-col gap-2">
-              { dayOperationsList.map((dayOperation) => {
+              { dayOperationsList
+                .filter((dayOp) => { return selectedMarkerTypes.has(dayOp.id_operation_type) })
+                .map((dayOperation, index, arr) => {
                 let description: string = "";
                 let totalSelling: string|null = "";
                 let idLocationOfOperationDay: string = "";
+                let timeDifferenceBetweenDayOpFormat: string | undefined;
+                let timeDifferenceBetweenDayOp: number | undefined;
+
                 const { id_day_operation, id_operation_type, created_at, id_location, id_route_transaction } = dayOperation;
                 const { day_operation_name, day_operation_color } = DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[id_operation_type];
                 
+                if (index > 0) {
+                  const prevDayOperation: DayOperationDTO|undefined = arr.at(index - 1);
+                  if (prevDayOperation) {
+                    timeDifferenceBetweenDayOp = differenceBetweenDatesInSeconds(created_at, prevDayOperation.created_at);
+                    timeDifferenceBetweenDayOpFormat = differenceBetweenDatesWithFormat(created_at, prevDayOperation.created_at);
+                  }
+                }
+
                 if (id_route_transaction) {
                   const transaction = transactionsMap.get(id_route_transaction);
                   if (transaction) {
@@ -638,7 +700,7 @@ export default function Page() {
                     );
                   }
                 }
-
+                
                 if (id_location !== null) {
                   idLocationOfOperationDay = id_location;
                 }
@@ -652,16 +714,29 @@ export default function Page() {
                 }
 
                 return (
-                <ActionStateCard<null>
+                <div 
                   key={id_day_operation}
-                  idItem={id_day_operation}
-                  cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}\n${totalSelling}`}
-                  cardDetails={capitalizeFirstLetterOfEachWord(description)}
-                  onSelect={(id:string) => {}}
-                  itemState={null}
-                  iconStateMap={new Map()}
-                  cardColor={day_operation_color}
-                />
+                  ref={(element) => {
+                    if (element) operationCardRefs.current.set(id_day_operation, element);
+                    else operationCardRefs.current.delete(id_day_operation);
+                  }}
+                  className="relative flex flex-col gap-1 cursor-default">
+                  { timeDifferenceBetweenDayOp !== undefined && timeDifferenceBetweenDayOpFormat !== undefined &&
+                    <div className="flex justify-center rounded-lg" style={{ backgroundColor: getColorDependingOnTheDifferenceOfDates(timeDifferenceBetweenDayOp) }}>
+                      <span>Tiempo entre operaciones: {timeDifferenceBetweenDayOpFormat}</span>
+                    </div>
+                  }
+                  <ActionStateCard<null>
+                    key={id_day_operation}
+                    idItem={id_day_operation}
+                    cardName={`${capitalizeFirstLetterOfEachWord(day_operation_name)} - ${cast_string_to_date_hour_format(created_at)}\n${totalSelling}`}
+                    cardDetails={capitalizeFirstLetterOfEachWord(description)}
+                    onSelect={handleSelectDayOperation}
+                    itemState={null}
+                    iconStateMap={new Map()}
+                    cardColor={day_operation_color}
+                  />
+                </div>
               )})
               }
             </div>
@@ -679,40 +754,11 @@ export default function Page() {
       <div className="w-full h-full">
         <MarkerMap 
           markers={markers} 
-          idMarkerSelected={null} 
-          setIdMarkerSelected={() => {}}
+          idMarkerSelected={selectedMarker} 
+          setIdMarkerSelected={handleMarkerSelected}
           onCoordSelected={() => {}}
           // isSelecting
-        >
-          <div ref={setMarkerFilterAnchor} className="absolute top-14 left-3">
-            <IconButton
-              aria-label="Filtrar operaciones en el mapa"
-              sx={{
-                backgroundColor: "#2563eb",
-                color: "white",
-                "&:hover": { backgroundColor: "#1d4ed8" },
-                width: 48,
-                height: 48,
-              }}
-            >
-              <FormatListBulleted />
-            </IconButton>
-            <ExpandMenu
-              anchorEl={markerFilterAnchor}
-              items={markerOperationTypes.map((type) => ({
-                idItem: type,
-                itemName: capitalizeFirstLetterOfEachWord(DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[type].day_operation_name),
-                selecteditem: selectedMarkerTypes.has(type),
-              }))}
-              onSelectItem={(id) => setSelectedMarkerTypes((previous) => new Set(previous).add(id))}
-              onUnselectItem={(id) => setSelectedMarkerTypes((previous) => {
-                const next = new Set(previous);
-                next.delete(id);
-                return next;
-              })}
-            />
-          </div>
-        </MarkerMap>
+        />
       </div>
       {/* <span className="text-style-h0 ml-3">Consulta de información</span>
       <RangeDateSelection

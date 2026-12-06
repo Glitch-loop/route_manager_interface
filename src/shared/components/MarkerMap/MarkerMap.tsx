@@ -93,6 +93,7 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
 
     // Set clicked marker to show callout
     setClickedMarker(marker);
+    setIdMarkerSelected(marker.id_marker);
 
     // Center map on clicked marker
     if (map) {
@@ -162,7 +163,9 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
           </IconButton>
         </Tooltip>
       </div>
-      {markers.map((marker) => (
+      {markers.filter((marker) =>
+        marker.id_marker !== idMarkerSelected || marker.id_marker !== clickedMarker?.id_marker
+      ).map((marker) => (
         <AdvancedMarker
           key={marker.id_marker}
           position={{ lat: parseFloat(marker.latitude), lng: parseFloat(marker.longitude) }}
