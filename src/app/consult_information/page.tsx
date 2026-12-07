@@ -185,6 +185,8 @@ export default function Page() {
   const [loadingWorkDays, setLoadingWorkDays] = useState(true);
   const [workDaysError, setWorkDaysError] = useState<string | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
+  
+  // -- Refs --
   const operationsPanelRef = useRef<HTMLDivElement | null>(null);
   const operationCardRefs = useRef(new Map<string, HTMLDivElement>());
   const pendingMarkerScroll = useRef<string | null>(null);
@@ -554,6 +556,29 @@ export default function Page() {
     }
   };
 
+  const handleRetriveWorkDays = async (): Promise<void> => {  
+    console.log("Retreving from: ", startDateSelected, " to ", endDateSelected)
+    if (startDateSelected !== null && endDateSelected !== null) {
+      if (!startDateSelected.isValid() || !endDateSelected.isValid() || startDateSelected.isAfter(endDateSelected, "day")) {
+        console.error("El rango de fechas seleccionado no es válido.");
+        return;
+      }
+
+      const workDays:WorkDayInformationDTO[] = await retrieveWorkDays(
+        {
+          start_date_start_work_day:  startDateSelected.toISOString(),
+          end_date_end_work_day:  endDateSelected.toISOString()
+        }
+      );
+
+      setDefaultWorkDays(workDays)
+    }
+  }
+
+  const handleChangeRangedate = (fromDate: Dayjs, toDate: Dayjs) => {
+    setStartDateSelected(fromDate);
+    setEndDateSelected(toDate);
+  }
 
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
@@ -567,7 +592,9 @@ export default function Page() {
             <div className="w-full flex flex-col items-center justify-center gap-2 px-4 py-2">
               <div className="gap-2 flex flex-col items-center">
                 <h3 className="text-lg font-bold">Rango fecha de busqueda</h3>
-                <RangeDateSelection/>
+                <RangeDateSelection
+                  onRangeChange={handleChangeRangedate}
+                />
                 <h3 className="text-lg font-bold">Filtros</h3>
                 <div>
                   <Button 
@@ -597,7 +624,9 @@ export default function Page() {
                   isOptionEqualToValue={(option, value) => option.id_user === value.id_user}
                   renderInput={(params) => <TextField {...params} label="Vendedores" />}
                 />                                    
-                <Button variant="contained">Buscar</Button>
+                <Button 
+                  onClick={handleRetriveWorkDays}
+                  variant="contained">Buscar</Button>
               </div>
               <Divider variant="middle" flexItem className="bg-black"/>
             </div>
@@ -666,34 +695,33 @@ export default function Page() {
               <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
               <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
             </ButtonGroup>
-            <CheckboxPicker
-              mode="inline"
-              items={markerOperationTypes.map((type) => ({
-                idItem: type,
-                itemName: capitalizeFirstLetterOfEachWord(DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[type].day_operation_name),
-                selecteditem: selectedMarkerTypes.has(type),
-              }))}
-              onSelectItem={(id) => setSelectedMarkerTypes((previous) => new Set(previous).add(id))}
-              onUnselectItem={(id) => setSelectedMarkerTypes((previous) => {
-                const next = new Set(previous);
-                next.delete(id);
-                return next;
-              })}
-            />
             { workDay &&
-              (
-                <>
-                  <div className="text-xl font-bold italic">
-                    {capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, workDay.id_route_day))}
-                  </div>
-                  <WorkDayShiftSummarize 
-                    workDayShift={workDay}
-                    workDayOperation={dayOperationsList}
-                    workDayTransactions={transactions}
-                    />
-                </>
-
-              )
+              <div className="sticky top-0 z-10 w-full bg-system-secondary-background text-center text-xl font-bold italic">
+                {capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, workDay.id_route_day))}
+              </div>
+            }
+            { workDay &&              
+              <WorkDayShiftSummarize 
+                workDayShift={workDay}
+                workDayOperation={dayOperationsList}
+                workDayTransactions={transactions}
+                />
+            }
+            { workDay &&
+              <CheckboxPicker
+                mode="inline"
+                items={markerOperationTypes.map((type) => ({
+                  idItem: type,
+                  itemName: capitalizeFirstLetterOfEachWord(DAY_OPERATIONS_COMPONENTS_ATTRIBUTES[type].day_operation_name),
+                  selecteditem: selectedMarkerTypes.has(type),
+                }))}
+                onSelectItem={(id) => setSelectedMarkerTypes((previous) => new Set(previous).add(id))}
+                onUnselectItem={(id) => setSelectedMarkerTypes((previous) => {
+                  const next = new Set(previous);
+                  next.delete(id);
+                  return next;
+                })}
+              />
             }
             <div className="flex flex-col gap-2">
               { dayOperationsList

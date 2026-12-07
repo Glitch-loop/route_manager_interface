@@ -4,7 +4,9 @@ import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
+import { differenceBetweenDatesWithFormat } from "@/shared/utils/date/utils";
 import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
+import dayjs, { Dayjs } from "dayjs";
 
 type WorkDayShiftSummarizeProps = {
   workDayShift: WorkDayInformationDTO;
@@ -50,9 +52,26 @@ export default function WorkDayShiftSummarize({
     (total, transaction) => total + calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS.product_devolution, transaction),
     0
   );
+
   const percentage = (count: number) => plannedLocations.size === 0
     ? "—"
     : `${Math.round((count / plannedLocations.size) * 100)}%`;
+
+  const { minDate, maxDate } = operations.reduce<{ minDate: number | null; maxDate: number | null }>(
+    (range, operation) => {
+      const timestamp = dayjs(operation.created_at).valueOf();
+      if (!Number.isFinite(timestamp)) {
+        console.warn("Fecha de operación inválida:", operation.created_at);
+        return range;
+      }
+      return {
+        minDate: range.minDate === null ? timestamp : Math.min(range.minDate, timestamp),
+        maxDate: range.maxDate === null ? timestamp : Math.max(range.maxDate, timestamp),
+      };
+    },
+    { minDate: null, maxDate: null }
+  );
+
 
   return (
     <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
@@ -84,6 +103,25 @@ export default function WorkDayShiftSummarize({
         <p className="text-lg font-bold">${totalReturns.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         <p className="text-sm">Total de devoluciones</p>
       </div>
+      { minDate && maxDate &&
+        <div>
+          <p className="text-lg font-bold">{differenceBetweenDatesWithFormat(dayjs(minDate).toISOString(), dayjs(maxDate).toISOString())}</p>
+          <p className="text-sm">Duración de ruta</p>
+        </div>
+      }
+      { minDate &&
+        <div>
+          <p className="text-lg font-bold">{dayjs(minDate).format('hh:mm:ss')}</p>
+          <p className="text-sm">Primera operación</p>
+        </div>
+      }
+      { maxDate &&
+        <div>
+          <p className="text-lg font-bold">{dayjs(maxDate).format('hh:mm:ss')}</p>
+          <p className="text-sm">Última operación</p>
+        </div>
+      }
+
     </div>
   );
 }

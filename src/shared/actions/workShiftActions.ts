@@ -25,8 +25,8 @@ interface ListDayOperationsOptions {
 interface ListWorkDaysOptions {
   limit?: number;
   nextItem?: string;
-  start_date_start_work_day?: string[],  
-  end_date_end_work_day?: string[],
+  start_date_start_work_day?: string,  
+  end_date_end_work_day?: string,
   final_pretty_cash?: number[],
   id_route_day?: string[],
   id_vendor?: string[],
@@ -126,12 +126,12 @@ export async function retrieveWorkDays(options?: ListWorkDaysOptions):Promise<Wo
       searchParams.set('next_item', options.nextItem);
     }
 
-    if (options?.start_date_start_work_day?.length) {
-      searchParams.set('start_date_start_work_day', options.start_date_start_work_day.join(','));
+    if (options?.start_date_start_work_day) {
+      searchParams.set('start_date_start_work_day', options.start_date_start_work_day);
     }
 
-    if (options?.end_date_end_work_day?.length) {
-      searchParams.set('end_date_end_work_day', options.end_date_end_work_day.join(','));
+    if (options?.end_date_end_work_day) {
+      searchParams.set('end_date_end_work_day', options.end_date_end_work_day);
     }
 
     if (options?.final_pretty_cash?.length) {
