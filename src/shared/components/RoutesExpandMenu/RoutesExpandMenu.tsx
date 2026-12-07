@@ -176,15 +176,18 @@ export default function RouteExpandMenu({
     }, 150);
   };
 
-  const handleDayClick = (dayId: string) => {    
-    if (showDayCheckbox) {
-      onCheckedDaysChange(dayId);
-    } else {
-      if (activeRoute && onDaySelect) {
-        onDaySelect(dayId);
-      }
-      handleClose();
-    }
+  const handleDayClick = (dayId: string) => {
+    console.log("idClicked")
+    onCheckedDaysChange(dayId);
+    // if (showDayCheckbox) {
+    //   console.log("Already clicked")
+    // } else {
+    //   console.log("first click")
+    //   if (activeRoute && onDaySelect) {
+    //     onDaySelect(dayId);
+    //   }
+    //   handleClose();
+    // }
   };
 
   const getTooltipText = (stores: RouteDayLocationDTO[]) => {

@@ -181,7 +181,7 @@ export default function Page() {
     handleClickItem,
     getMenuAnchorState,
   } = useRouteExpandMenu({
-    onNotifyParent: () => {}
+    onNotifyParent: (idRouteDay: string, state: boolean) => { handleRouteDaySelect(idRouteDay, state) }
   });
 
   // --Use effects--

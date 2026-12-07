@@ -29,7 +29,7 @@ export default function useRouteExpandMenu({
       }
 
       onNotifyParent(routeDayId, newCheckedDayState[routeDayId]);
-
+      console.log("New state: ", newCheckedDayState)
       return newCheckedDayState;
     });
   }
