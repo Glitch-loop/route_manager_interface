@@ -1,5 +1,5 @@
 // Libraries
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 type UseRouteExpandMenuParams = {
   onNotifyParent: (routeDayId: string, state: boolean) => void;
@@ -11,6 +11,7 @@ export default function useRouteExpandMenu({
   const [routeMenuAnchor, setRouteMenuAnchor] = useState<HTMLElement | null>(null);
   const [checkedRouteDays, setCheckedRouteDays] 
     = useState<Record<string, boolean>>({});
+  const checkedRouteDaysRef = useRef<Record<string, boolean>>({});
 
   const handleMenuAnchor = (element: HTMLElement|null):void => {
     setRouteMenuAnchor(element);
@@ -19,37 +20,24 @@ export default function useRouteExpandMenu({
   const getMenuAnchorState = ():boolean => { return Boolean(routeMenuAnchor); }
 
   const handleClickItem = (routeDayId: string): void => {
-    setCheckedRouteDays((prev) => {
-      const newCheckedDayState = { ...prev };
-      const newState = newCheckedDayState[routeDayId];
-      if (newState === undefined) {
-        newCheckedDayState[routeDayId] = true;
-      } else {
-        newCheckedDayState[routeDayId] = !newState;
-      }
-
-      onNotifyParent(routeDayId, newCheckedDayState[routeDayId]);
-      console.log("New state: ", newCheckedDayState)
-      return newCheckedDayState;
-    });
+    const newState = !checkedRouteDaysRef.current[routeDayId];
+    const newCheckedDays = { ...checkedRouteDaysRef.current, [routeDayId]: newState };
+    checkedRouteDaysRef.current = newCheckedDays;
+    setCheckedRouteDays(newCheckedDays);
+    onNotifyParent(routeDayId, newState);
   }
 
   const handleSelectItem = (routeDayId: string): void => {
-    setCheckedRouteDays((prev) => {
-      const newCheckedDays = { ...prev };
-      newCheckedDays[routeDayId] = true;
-      onNotifyParent(routeDayId, newCheckedDays[routeDayId]);
-      return newCheckedDays;
-    });
+    const newCheckedDays = { ...checkedRouteDaysRef.current, [routeDayId]: true };
+    checkedRouteDaysRef.current = newCheckedDays;
+    setCheckedRouteDays(newCheckedDays);
   } 
 
   const handleUnselectItem = (routeDayId: string):void => {
-    setCheckedRouteDays((prev) => {
-      const newCheckedDays = { ...prev };
-      delete newCheckedDays[routeDayId];
-      onNotifyParent(routeDayId, false);
-      return newCheckedDays;
-    });
+    const newCheckedDays = { ...checkedRouteDaysRef.current };
+    delete newCheckedDays[routeDayId];
+    checkedRouteDaysRef.current = newCheckedDays;
+    setCheckedRouteDays(newCheckedDays);
   }
 
   const handleCleanSelection = (): void => {
@@ -62,13 +50,16 @@ export default function useRouteExpandMenu({
 
   // Auxiliar function
   const applyOverAllSelection = (state: boolean): void => {
-    setCheckedRouteDays((prev) => {
-      for (const [idRouteDay] of Object.entries(prev)) {
-        prev[idRouteDay] = state;
-        onNotifyParent(idRouteDay, state);
-      }
-      return { ...prev };
-    });
+    const ids = Object.keys(checkedRouteDaysRef.current);
+    const newCheckedDays = { ...checkedRouteDaysRef.current };
+    for (const idRouteDay of ids) {
+      newCheckedDays[idRouteDay] = state;
+    }
+    checkedRouteDaysRef.current = newCheckedDays;
+    setCheckedRouteDays(newCheckedDays);
+    for (const idRouteDay of ids) {
+      onNotifyParent(idRouteDay, state);
+    }
   }
 
   return {

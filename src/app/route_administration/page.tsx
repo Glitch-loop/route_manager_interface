@@ -177,6 +177,7 @@ export default function Page() {
     routeMenuAnchor,
     handleMenuAnchor,
     checkedRouteDays,
+    handleSelectItem,
     handleUnselectItem,
     handleClickItem,
     getMenuAnchorState,
@@ -369,7 +370,7 @@ export default function Page() {
 
   const handleCancelUnselectRouteDay = () => {
     // Revert the checkbox state since user cancelled
-    if (pendingUnselectRouteDayId) handleUnselectItem(pendingUnselectRouteDayId);
+    if (pendingUnselectRouteDayId) handleSelectItem(pendingUnselectRouteDayId);
     setPendingUnselectRouteDayId(null);
   };
 

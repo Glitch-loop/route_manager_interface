@@ -69,6 +69,7 @@ import { ConsolidatedRouteDayPDFDocument } from "@/app/analytics/reports/consold
 import { useRouteDayLocationMap } from "@/shared/hooks/route-day-location-map/useRouteDayLocationMap";
 import { useProducts } from "@/shared/hooks/products/useProducts";
 import { useMarker } from "@/shared/hooks/markers/useMarker";
+import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
 
 
 function createMapHoverComponent(store: LocationDTO): React.ReactNode {
@@ -284,9 +285,6 @@ export default function Page() {
   const [bottomPanelOpen, setBottomPanelOpen] = useState(true);
   const [bottomPanelExpanded, setBottomPanelExpanded] = useState(false);
   const [topPanelOpen, setTopPanelOpen] = useState(false);
-  const [routeMenuAnchor, setRouteMenuAnchor] = useState<HTMLElement | null>(
-    null,
-  );
 
   // Application states
   const [mapStoresInRouteDay, setMapStoresInRouteDay] = useState<
@@ -300,9 +298,6 @@ export default function Page() {
   const [selectedRouteDay, setSelectedRouteDay] = useState<RouteDayDTO[]>([]); // Keep track of routes that are being modified to apply special effects on map markers. <route day id, DraggableRouteDayStore>
 
   // States related to expand menu.
-  const [checkedRouteDays, setCheckedRouteDays] = useState<
-    Record<string, boolean>
-  >({});
   const [pendingUnselectRouteDayId, setPendingUnselectRouteDayId] = useState<
     string | null
   >(null);
@@ -319,7 +314,7 @@ export default function Page() {
  
   const [vendors] = useState<UserDTO[]>([
     {
-      id_vendor: "1",
+      id_user: "1",
       cellphone: "1234567890",
       name: "Jhon Doe",
       password: null,
@@ -348,7 +343,6 @@ export default function Page() {
     onHoverMarkerComponent: (location: LocationDTO): React.ReactNode => { return createMapHoverComponent(location); },
     onClickMarkerComponent: (location: LocationDTO): React.ReactNode => { return createMapClickComponent(location, mapStoresInRouteDay, mapRouteTransactionByStore, productsMap); }
   });
-
   const {
     searchByCoords,
     selectedCoordinate,
@@ -362,11 +356,23 @@ export default function Page() {
   } = useMarker({
     searchingByCoords: false,
     hideSearchingByCoordsResult: false,
-    existingMarkers: routeDayLocationMarkers,
+    existingMarkers: [],
     onHoverMarkerComponent: (location: LocationDTO): React.ReactNode => { return createMapHoverComponent(location); },
     onClickMarkerComponent: (location: LocationDTO): React.ReactNode => { return createMapClickComponent(location, mapStoresInRouteDay, mapRouteTransactionByStore, productsMap); }
   });
 
+  const {
+    routeMenuAnchor,
+    handleMenuAnchor,
+    checkedRouteDays,
+    handleUnselectItem,
+    handleClickItem,
+    getMenuAnchorState,
+  } = useRouteExpandMenu({
+    onNotifyParent: (idRouteDay: string, state: boolean) => { handleSelectRouteDay(idRouteDay, state) }
+  });
+
+  // -- Use effect --
   useEffect(() => {
     const mapStoresInRouteDay = createMapStoresInRouteDay(routes);
     setMapStoresInRouteDay(mapStoresInRouteDay);
@@ -385,6 +391,7 @@ export default function Page() {
 
   // Handlers - Route day menu selection
   const handleSelectRouteDay = (routeDayId: string, state: boolean) => {
+    console.log("A day was selected")
     const routeDayFound: RouteDayDTO | null = getRouteDayFromRoutesList(
       routes,
       routeDayId,
@@ -416,11 +423,7 @@ export default function Page() {
       .filter((routeDay) => routeDay.id_route_day !== routeDayId));
 
     // Remove from checkedRouteDays
-    setCheckedRouteDays((prev) => {
-      const newCheckedDays = { ...prev };
-      delete newCheckedDays[routeDayId];
-      return newCheckedDays;
-    });
+    handleUnselectItem(routeDayId);
 
     // Remove effects
     handleRemoveRouteDayEffects(routeDayId);
@@ -574,31 +577,33 @@ export default function Page() {
   }
 
     // Map handlers
-  const handleCoordSelected = (selectedCoords: coordinates | IMapMarker) => {
-    if ("Lat" in selectedCoords && "Lng" in selectedCoords) {
-      // coordinates object
-      if (searchByCoords) {
-        const foundStores = findStoresAround(
-          selectedCoords,
-          stores,
-          selectedRange,
-        );
-        handleStoresFoundByCoords(foundStores);
-        setTotalStoresFoundBySearchRange(foundStores.length);
-      }
-      handleSelectCoordinates(selectedCoords);
-    } else {
-      // IMarker object
-      const { id_group, id_marker } = selectedCoords as IMapMarker;
-
-      if (id_group === "pivot-coord-search") {
-        handleStoresFoundByCoords([]);
-        handleSelectCoordinates(null);
-        setTotalStoresFoundBySearchRange(0);
+  const handleCoordSelected = (selectedCoords: coordinates | IMapMarker | null) => {
+    if (selectedCoords !== null) {
+      if ("Lat" in selectedCoords && "Lng" in selectedCoords) {
+        // coordinates object
+        if (searchByCoords) {
+          const foundStores = findStoresAround(
+            selectedCoords,
+            stores,
+            selectedRange,
+          );
+          handleStoresFoundByCoords(foundStores);
+          setTotalStoresFoundBySearchRange(foundStores.length);
+        }
+        handleSelectCoordinates(selectedCoords);
       } else {
-        if (effectRouteDay.has(id_group)) {
-          const routeDayEffect = effectRouteDay.get(id_group);
-          handleUpdateRouteDayEffects(id_group, {...routeDayEffect!, selectedLocation: id_marker});
+        // IMarker object
+        const { id_group, id_marker } = selectedCoords as IMapMarker;
+  
+        if (id_group === "pivot-coord-search") {
+          handleStoresFoundByCoords([]);
+          handleSelectCoordinates(null);
+          setTotalStoresFoundBySearchRange(0);
+        } else {
+          if (effectRouteDay.has(id_group)) {
+            const routeDayEffect = effectRouteDay.get(id_group);
+            handleUpdateRouteDayEffects(id_group, {...routeDayEffect!, selectedLocation: id_marker});
+          }
         }
       }
     }
@@ -651,7 +656,7 @@ export default function Page() {
           {/* Button that displays the menu */}
           <div className="absolute left-48 top-2 z-10">
             <IconButton
-              onClick={(e) => setRouteMenuAnchor(e.currentTarget)}
+              onClick={(e) => handleMenuAnchor(e.currentTarget)}
               sx={{
                 backgroundColor: "#1976d2",
                 color: "white",
@@ -669,16 +674,15 @@ export default function Page() {
               anchorEl={routeMenuAnchor}
               open={Boolean(routeMenuAnchor)}
               mapStores={mapStores}
-              onClose={() => setRouteMenuAnchor(null)}
-              onDaySelect={() => {}}
-              onDaySelectCheckbox={handleSelectRouteDay}
+              onClose={() => handleMenuAnchor(null)}
+              // onDaySelectCheckbox={handleSelectRouteDay}
               showDayCheckbox={true}
               checkedDays={checkedRouteDays}
-              onCheckedDaysChange={setCheckedRouteDays}
+              onCheckedDaysChange={handleClickItem}
             />
           </div>
           <MarkerMap
-            markers={markers}
+            markers={[...markers, ...routeDayLocationMarkers]}
             idMarkerSelected={selectedLocation}
             setIdMarkerSelected={handleUnselectMarker}
             onCoordSelected={handleCoordSelected}

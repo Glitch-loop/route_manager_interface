@@ -866,6 +866,7 @@ export default function Page() {
         </div>
       </div>
       <div className="w-full h-full">
+        
         <MarkerMap 
           markers={markers} 
           idMarkerSelected={selectedMarker} 

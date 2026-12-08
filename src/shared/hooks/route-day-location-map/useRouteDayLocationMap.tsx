@@ -68,9 +68,9 @@ export function useRouteDayLocationMap({
     const markers: IMapMarker[] = [];
     let routeDays:RouteDayDTO[] = [];
     
-    if (Array.isArray(routeDaysToDisplay)) routeDays = [...routeDays];
+    if (Array.isArray(routeDaysToDisplay)) routeDays = [...routeDaysToDisplay];
     else routeDays = Array.from(routeDaysToDisplay.values());
-    
+
     routeDays.forEach((routeDay: RouteDayDTO) => {
       const { id_route_day, locations } = routeDay;
       
