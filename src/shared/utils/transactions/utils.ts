@@ -1,9 +1,7 @@
-// Enums
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
-
 // Dtos
 import { RouteDayLocationDTO } from "@/shared/dtos/RouteDayLocationDTO";
 import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
+import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
 
 /**
@@ -33,7 +31,7 @@ export function calculateStoreTotalSales(
       for (const description of transaction.transaction_description) {
         // Only count sales operations
         if (
-          description.id_transaction_operation_type === DAY_OPERATIONS.sales
+          description.id_transaction_operation_type === DAY_OPERATIONS_ENUM.sales
         ) {
           total += description.price_at_moment * description.quantity;
         }
@@ -45,7 +43,7 @@ export function calculateStoreTotalSales(
 
 export function calculateTotalStoreOfTransactionDescriptionConcept(
   storeId: string,
-  transactionDescriptionOperation: DAY_OPERATIONS,
+  transactionDescriptionOperation: DAY_OPERATIONS_ENUM,
   routeTransactionsMap: Map<string, RouteTransactionDTO[]>,
   includeCancelled: boolean = false
 ) {
@@ -73,7 +71,7 @@ export function calculateTotalStoreOfTransactionDescriptionConcept(
 }
 
 export function calculateTotalAmountOfTransactionDescriptionFromTransaction(
-  transactionDescriptionOperation: DAY_OPERATIONS,
+  transactionDescriptionOperation: DAY_OPERATIONS_ENUM,
   routeTransaction: RouteTransactionDTO
 ):number {
   let total: number = 0;

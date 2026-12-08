@@ -2,30 +2,26 @@
 import React from 'react';
 
 // Interfaces
-import { IAccountabilityItem, IProductInventory, IRouteTransaction } from '../../../interfaces/interfaces';
+import { IAccountabilityItem } from '../../../interfaces/interfaces';
+import { RouteTransactionDTO } from '@/shared/dtos/RouteTransactionDTO';
+import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from '@/shared/utils/transactions/utils';
 
 // Utils
-import { getProductDevolutionBalance, getPaymentMethod, calculateChange, formatToCurrency } from '@/utils/saleFunctionUtils';
-import PAYMENT_METHODS from '../../../utils/paymentMethod';
+import { calculateChange, formatToCurrency } from '@/utils/saleFunctionUtils';
 import AccountabilityTypeSummarizeProcess from '@/components/general/AccountabilityTypeSummarizeProcess';
+import { DAY_OPERATIONS_ENUM } from '@/shared/enums/dayOperationsEnum';
 
 const TotalsSummarize = ({
   routeTransaction,
-  productsDevolution,
-  productsReposition,
-  productsSale,
   }:{
-  routeTransaction?:IRouteTransaction
-  productsDevolution:IProductInventory[],
-  productsReposition:IProductInventory[],
-  productsSale:IProductInventory[]
+  routeTransaction:RouteTransactionDTO
   }) => {
-  const subtotalProductDevolution:number = getProductDevolutionBalance(productsDevolution,[]);
-  const subtotalProductReposition:number = getProductDevolutionBalance(productsReposition,[]);
-  const subtotalSaleProduct:number = getProductDevolutionBalance(productsSale,[]);
+  const subtotalProductDevolution = calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.product_devolution, routeTransaction);
+  const subtotalProductReposition = calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.product_reposition, routeTransaction);
+  const subtotalSaleProduct = calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.sales, routeTransaction);
   let productDevolutionBalance:number = 0;
   let greatTotal:number = 0;
-  let cashReceived:number = 0;
+  const cashReceived = routeTransaction.cash_received;
 
   const greatTotalNumber = (subtotalSaleProduct + subtotalProductReposition - subtotalProductDevolution);
 
@@ -35,17 +31,10 @@ const TotalsSummarize = ({
   // Getting great total of the operation
   greatTotal = subtotalSaleProduct + subtotalProductReposition - subtotalProductDevolution
 
-  if (routeTransaction === undefined) {
-    /* Do nothing */
-  } else {
-    cashReceived = routeTransaction.cash_received;
-  }
-
-  const cambioRecibido:number = calculateChange(greatTotalNumber, routeTransaction!.cash_received)
+  const cambioRecibido:number = calculateChange(greatTotalNumber, cashReceived)
 
   // Related to payment method
-  const paymentMethodlabel:string = "Metodo de pago " + (
-    routeTransaction ? `(${getPaymentMethod(routeTransaction,PAYMENT_METHODS).payment_method_name}):` : ":") 
+  const paymentMethodlabel:string = `Metodo de pago (${routeTransaction.payment_method.payment_method_name}):`;
 
   // Making the page to display
   const contentOftheOperation:IAccountabilityItem[] = [
@@ -127,11 +116,9 @@ const TotalsSummarize = ({
         contentOfSummariaze={contentOftheOperation}
       />
       {/* Payment method */}
-      { routeTransaction !== undefined &&
-          <AccountabilityTypeSummarizeProcess 
+      <AccountabilityTypeSummarizeProcess
           titleOfSummarize=''
           contentOfSummariaze={contentOfTheChangeOfTheOperation}/>
-      }
     </div>
   );
 };

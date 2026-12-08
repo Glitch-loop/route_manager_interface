@@ -1,17 +1,13 @@
 // Libraries
-import React, { useState } from 'react';
+import React from 'react';
 
-// Interfaces
-import {
-  IProductInventory,
-  IRouteTransaction,
-  IRouteTransactionOperation,
-  IRouteTransactionOperationDescription,
-} from '../../interfaces/interfaces';
+// DTOs
+import { ProductDTO } from '@/shared/dtos/ProductDTO';
+import { RouteTransactionDTO } from '@/shared/dtos/RouteTransactionDTO';
 
 // Utils
-import DAYS_OPERATIONS from '@/utils/dayOperations';
-
+import { DAY_OPERATIONS_ENUM } from '@/shared/enums/dayOperationsEnum';
+import { TRANSACTION_STATUS_ENUM } from '@/shared/enums/routeStatusEnum';
 
 // Components
 import SectionTitle from './route_transaction_format_elements/SectionTitle';
@@ -19,98 +15,33 @@ import TotalsSummarize from '@/components/route_tranactions/route_transaction_fo
 import ProductTableRouteTransaction from '@/components/route_tranactions/route_transaction_format_elements/ProductTableRouteTransaction';
 
 // Controllers
-import { 
-    convertRouteTransactionOperationDescriptionToProductInventoryInterface,
-    convertOperationDescriptionToProductInventoryInterface
- } from '@/utils/inventoryUtils';
-import { cast_string_to_date_hour_format } from '@/utils/dateUtils';
+import { cast_string_to_date_hour_format } from '@/shared/utils/date/utils';
 
-
-function getConceptTransactionOperation(idTransactionOperationType:string,
-  routeTransactionOperations:IRouteTransactionOperation[]):string {
-    let idTransactionOperation = '';
-
-    /*
-      Find the operation been all the operations of the transaction according with the
-      operation type.
-
-      Remember that at the moment (10-13-24), there are only 3 types of operation that a
-      transaction can have:
-        - Devolution
-        - Reposition
-        - Sale
-    */
-    const foundTransactionOperation = routeTransactionOperations
-      .find(transactionOperation => {
-          return transactionOperation.id_route_transaction_operation_type ===
-          idTransactionOperationType; });
-
-    if (foundTransactionOperation === undefined) {
-      /* Do nothing */
-    } else {
-      idTransactionOperation = foundTransactionOperation.id_route_transaction_operation;
-    }
-
-    return idTransactionOperation;
-  }
-
-
+type RouteTransactionFormat = {
+  routeTransaction:RouteTransactionDTO,
+  productsInventory:Map<string, ProductDTO> 
+}
 
 const RouteTransactionFormat = ({
   routeTransaction,
-  routeTransactionOperations,
-  routeTransactionOperationDescriptions,
   productsInventory
-}:{
-  routeTransaction:IRouteTransaction,
-  routeTransactionOperations:IRouteTransactionOperation[],
-  routeTransactionOperationDescriptions: Map<string,IRouteTransactionOperationDescription[]>,
-  productsInventory:IProductInventory[]
-}) => {
+}: RouteTransactionFormat) => {
 
-  /*
-    Declaring states to store the movements for each operations.
-    At the moment there are only 3 type of operations that a transaction can contain.
-
-    In the declaration of each state, first it is gotten the specific id of the operation according to the type of the state;
-    In the first state it is asked for the ID of the operation of the type operation devolution.
-
-    Once the ID is gotten, it is used to get the "description" (or movements) of the operation, this consulting to the map that contains
-    all the movements of all the operation of the trasnaction.
-
-    Once it was retrieved the movements for the specific operation, it is converted to the interface that it comes to the IproductIvnetory
-    interface.
-
-  */
-  const [currentTransaction, setCurrentTransaction] = useState<IRouteTransaction>(routeTransaction);
-
-  // Variables for displaying information
-  const productsDevolution:IProductInventory[] =
-    convertOperationDescriptionToProductInventoryInterface(
-      routeTransactionOperationDescriptions
-      .get(getConceptTransactionOperation(DAYS_OPERATIONS.product_devolution, routeTransactionOperations)), 
-      productsInventory);
-
-  const productsReposition:IProductInventory[] =
-    convertOperationDescriptionToProductInventoryInterface(
-      routeTransactionOperationDescriptions
-      .get(getConceptTransactionOperation(DAYS_OPERATIONS.product_reposition, routeTransactionOperations)), 
-      productsInventory);
-
-  const productsSale:IProductInventory[] =
-    convertOperationDescriptionToProductInventoryInterface(
-      routeTransactionOperationDescriptions
-      .get(getConceptTransactionOperation(DAYS_OPERATIONS.sales, routeTransactionOperations)),
-      productsInventory);
+  const { transaction_description } = routeTransaction;
+  const productsDevolution = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.product_devolution);
+  const productsReposition = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.product_reposition);
+  const productsSale = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.sales);
+  const productsSample = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.sample);
+  const isActive = routeTransaction.state === TRANSACTION_STATUS_ENUM.ACTIVE;
 
   return (
     <div className={`flex flex-row justify-center pt-7`}>
-      <div className={`${currentTransaction.state ? 'bg-slate-300' : 'bg-slate-200'} 
+      <div className={`${isActive ? 'bg-slate-300' : 'bg-slate-200'} 
         border p-2 flex flex-col justify-center items-center rounded-md`}>
         <div className={`w-full flex flex-col`}>
           <SectionTitle
-            title={`Transacción - ${cast_string_to_date_hour_format(routeTransaction.date)}`}
-            caption={currentTransaction.state ? '' : '(Cancelada)'}
+            title={`Transacción - ${cast_string_to_date_hour_format(routeTransaction.created_at)}`}
+            caption={isActive ? '' : '(Cancelada)'}
             titlePositionStyle={'text-center w-full items-center justify-center'}/>
           {/* Product devolution section */}
           <SectionTitle
@@ -120,6 +51,7 @@ const RouteTransactionFormat = ({
           />
           <ProductTableRouteTransaction
             arrayProducts={productsDevolution}
+            productsInventory={productsInventory}
             totalSectionCaptionMessage={'Valor total de devolución: '}/>
           <div className="w-full flex flex-row justify-center items-center">
               <div className="w-11/12 bg-black py-px my-1"/>
@@ -132,6 +64,7 @@ const RouteTransactionFormat = ({
             />
           <ProductTableRouteTransaction
             arrayProducts={productsReposition}
+            productsInventory={productsInventory}
             totalSectionCaptionMessage={'Valor total de reposición: '}/>
           <div className="w-full flex flex-row justify-center items-center">
               <div className="w-11/12 bg-black py-px my-1"/>
@@ -144,16 +77,26 @@ const RouteTransactionFormat = ({
             />
           <ProductTableRouteTransaction
             arrayProducts={productsSale}
+            productsInventory={productsInventory}
                 totalSectionCaptionMessage={'Total venta: '}/>
+          <div className="w-full flex flex-row justify-center items-center">
+              <div className="w-11/12 bg-black py-px my-1"/>
+          </div>
+          <SectionTitle
+            title={'Cortesía'}
+            caption={''}
+            titlePositionStyle={'text-center w-full flex flex-row items-center justify-center'}
+          />
+          <ProductTableRouteTransaction
+            arrayProducts={productsSample}
+            productsInventory={productsInventory}
+            totalSectionCaptionMessage={'Valor total de cortesía: '}/>
           <div className="w-full flex flex-row justify-center items-center">
               <div className="w-11/12 bg-black py-px my-1"/>
           </div>
           {/* Totals sections */}
           <TotalsSummarize
-              routeTransaction={currentTransaction}
-              productsDevolution={productsDevolution}
-              productsReposition={productsReposition}
-              productsSale={productsSale}
+              routeTransaction={routeTransaction}
           />
         </div>
       </div>

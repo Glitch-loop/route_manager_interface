@@ -239,6 +239,7 @@ export default function Page() {
 
   // States related to actions
   const [workDayMenuSection, setWorkDayMenuSection] = useState<"workDayActions"|"workDayOperations">("workDayActions");
+  const [workDayMainSection, setWorkDayMainSection] = useState<"workDayMap"|"workDayDetails">("workDayDetails");
 
   // --Hooks--
   const { productsMap, isLoading } = useProducts();
@@ -865,15 +866,29 @@ export default function Page() {
             placement="right" />
         </div>
       </div>
-      <div className="w-full h-full">
-        
-        <MarkerMap 
-          markers={markers} 
-          idMarkerSelected={selectedMarker} 
-          setIdMarkerSelected={handleMarkerSelected}
-          onCoordSelected={() => {}}
-          // isSelecting
-        />
+      <div className="w-full h-full flex flex-col items-center gap-y-1">
+          <ButtonGroup variant="text">
+            <Button onClick={() => setWorkDayMainSection("workDayDetails")}>Tablas</Button>
+            <Button onClick={() => setWorkDayMainSection("workDayMap")}>Mapa</Button>
+          </ButtonGroup>
+        { workDayMainSection === "workDayDetails" &&
+          <div className="overflow-y-auto h-full">
+            <SummarizeRouteTransacionsOfTheDay
+              products={productsMap}
+              locations={mapStores}
+              routeTransactions={transactions}
+              />
+          </div>  
+        }
+        { workDayMainSection === "workDayMap" &&
+          <MarkerMap 
+            markers={markers} 
+            idMarkerSelected={selectedMarker} 
+            setIdMarkerSelected={handleMarkerSelected}
+            onCoordSelected={() => {}}
+            // isSelecting
+          />
+        }
       </div>
       {/* <span className="text-style-h0 ml-3">Consulta de información</span>
       <RangeDateSelection

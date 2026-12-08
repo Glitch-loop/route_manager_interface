@@ -1,26 +1,20 @@
 // Libraries
 import React from 'react';
 
-// Interfaces and utils
-import { IProductInventory } from '../../../interfaces/interfaces';
-import { getProductDevolutionBalanceWithoutNegativeNumber } from '@/utils/saleFunctionUtils';
+import { ProductDTO } from '@/shared/dtos/ProductDTO';
+import { RouteTransactionDescriptionDTO } from '@/shared/dtos/RouteTransactionDescriptionDTO';
 
 // Components
 import SubtotalLine from '@/components/route_tranactions/route_transaction_format_elements/SubtotalLine';
 
-/*
-  Although this component is more related to "transaction summrizing",
-  it was decided to use the IProductInventory interface because it is more used than
-  the transaction interfaces (so, in this way, it is expected that with this decisition
-  this component be more reusable).
-*/
-
 const ProductTableRouteTransaction = ({
     arrayProducts,
+    productsInventory,
     totalSectionCaptionMessage = 'Total: ',
     emptyMovementCaption = 'Ningún movimiento en la operación',
   }:{
-    arrayProducts:IProductInventory[],
+    arrayProducts:RouteTransactionDescriptionDTO[],
+    productsInventory:Map<string, ProductDTO>,
     totalSectionCaptionMessage?:string,
     emptyMovementCaption?: string,
   }) => {
@@ -37,14 +31,14 @@ const ProductTableRouteTransaction = ({
         <span className={styleHeader}>Valor</span>
       </div>
       { arrayProducts.length > 0 ? (
-        arrayProducts.map(product => {
+        arrayProducts.map(description => {
         return (
-          <div key={product.id_product} className={`w-full my-1 flex flex-row items-center justify-center`}>
-            <span className={styleRow}>{product.product_name}</span>
-            <span className={styleRow}>${product.price}</span>
-            <span className={styleRow}>{product.amount}</span>
+          <div key={description.id_route_transaction_description} className={`w-full my-1 flex flex-row items-center justify-center`}>
+            <span className={styleRow}>{productsInventory.get(description.id_product)?.product_name ?? `Producto no encontrado (${description.id_product})`}</span>
+            <span className={styleRow}>${description.price_at_moment}</span>
+            <span className={styleRow}>{description.quantity}</span>
             <span className={styleRow}>
-              ${product.amount * product.price}
+              ${description.quantity * description.price_at_moment}
             </span>
           </div>
         );})
@@ -57,8 +51,7 @@ const ProductTableRouteTransaction = ({
       { arrayProducts.length > 0 &&
         <SubtotalLine
           description={totalSectionCaptionMessage}
-          total={getProductDevolutionBalanceWithoutNegativeNumber(arrayProducts,
-                  []).toString()}
+          total={Math.abs(arrayProducts.reduce((total, description) => total + description.price_at_moment * description.quantity, 0)).toString()}
           fontclassName={'font-bold italic span-base'}/>
       }
     </div>

@@ -1,4 +1,4 @@
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
 export interface RouteTransactionDescriptionDTO {
     id_route_transaction_description: string,
@@ -6,7 +6,7 @@ export interface RouteTransactionDescriptionDTO {
     cost_at_moment: number;
     quantity: number;
     created_at: Date;
-    id_transaction_operation_type: DAY_OPERATIONS,
+    id_transaction_operation_type: DAY_OPERATIONS_ENUM,
     id_route_transaction: string,
     id_product: string,
 }
