@@ -13,6 +13,9 @@ import { apiClient } from '@/infrastructure/datasources/BackendDatasource';
 // Mapper
 import { rawApiResponseToDTOMapper } from '@/shared/mappers/rawApiResponseToDTOMapper';
 import { BackendResponseInterface } from '@/infrastructure/interfaces/BackendResponseInterface';
+import RouteTransactionServerModel from '@/shared/models/server-models/RouteTransactionServerModel';
+import RouteTransactionDescriptionServerModel from '@/shared/models/server-models/RouteTransactionDescriptionServerModel';
+import { ROUTE_TRANSACTION_STATE } from '@/shared/enums/RouteTransactionState';
 
 interface RetrieveTransactionsRequest {
 	id_transactions: string[]
@@ -223,3 +226,34 @@ export async function listRouteTransactionDescriptions(): Promise<RouteTransacti
   */
   return []; 
 };
+
+export async function upsertRouteTransactions(transactions: RouteTransactionServerModel[]): Promise<void> {
+  if (!transactions || transactions.length === 0) return;
+  try {
+    for (const transaction of transactions) {
+      const { state, id_transaction } = transaction;
+
+      if (state === ROUTE_TRANSACTION_STATE.CANCELLED) { // Route transaction cancelled.
+        const transactionToVerify: RouteTransactionDTO[] = await retrieveRouteTransactionById([ id_transaction ]);
+        if (transactionToVerify.length === 0) { 
+          /* This case represents a route transaction that has not been registered and than needs to be cancelled. */
+          await apiClient.post<unknown, RouteTransactionServerModel>(
+            '/sellings/transactions',
+            transaction
+          );
+        }
+
+        await apiClient.patch<unknown, undefined>(
+          `/sellings/transactions/${id_transaction}/cancel`,
+        );
+      } else {
+        await apiClient.post<unknown, RouteTransactionServerModel>(
+          '/sellings/transactions',
+          transaction
+        );
+      }
+    }
+  } catch (error: any) {
+    throw new Error(`Failed to upsert route transactions: ${error.message}`);
+  }
+}

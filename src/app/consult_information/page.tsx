@@ -3,6 +3,7 @@
 // Librareis
 import { useEffect, useRef, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
+import { toast } from "react-toastify";
 
 // Interfaces
 import {
@@ -111,12 +112,16 @@ import MarkerClickComponent from "@/app/consult_information/components/MarkerCli
 import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
 import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
-
+import useReplicate from "@/shared/hooks/replication/useReplicate";
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
 const markerOperationTypes = [
   DAY_OPERATIONS_ENUM.route_transaction,
+  DAY_OPERATIONS.product_devolution_inventory,
+  DAY_OPERATIONS.start_shift_inventory,
+  DAY_OPERATIONS.end_shift_inventory,
+  DAY_OPERATIONS.restock_inventory,
   DAY_OPERATIONS_ENUM.prospect_registration,
   DAY_OPERATIONS_ENUM.new_client_confirmation,
   DAY_OPERATIONS_ENUM.attention_out_of_route,
@@ -261,7 +266,9 @@ export default function Page() {
   const { users, usersMap } = useUsers();
   const { transactionsMap, transactions, fetchTransactions } = useTransactions();
   const { markers, handleCreateMarker, handleDeleteMarker} = useGenericMarker();
-  
+  const {
+    replicateWorkDayShift
+  } = useReplicate();
 
   useEffect(() => {
     const observerRef = markerHighlightObserver;
@@ -558,16 +565,23 @@ export default function Page() {
 
   const handleRetriveWorkDays = async (): Promise<void> => {  
     console.log("Retreving from: ", startDateSelected, " to ", endDateSelected)
+    let idVendors: string[]|undefined = undefined;
     if (startDateSelected !== null && endDateSelected !== null) {
       if (!startDateSelected.isValid() || !endDateSelected.isValid() || startDateSelected.isAfter(endDateSelected, "day")) {
         console.error("El rango de fechas seleccionado no es válido.");
         return;
       }
+      
+      if (selectedVendors.length > 0) {
+        idVendors = selectedVendors.map((vendor) => { return vendor.id_user; })
+        console.log("ID vendors to search", idVendors)
+      }
 
       const workDays:WorkDayInformationDTO[] = await retrieveWorkDays(
         {
           start_date_start_work_day:  startDateSelected.toISOString(),
-          end_date_end_work_day:  endDateSelected.toISOString()
+          end_date_end_work_day:  endDateSelected.toISOString(),
+          id_vendor: idVendors
         }
       );
 
@@ -580,6 +594,12 @@ export default function Page() {
     setEndDateSelected(toDate);
   }
 
+  const handleReplicateWorkDayShift = async (csvText: string) => {
+    console.log("Reading csv")
+    await replicateWorkDayShift(csvText);
+  }
+
+
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
       <div className="relative flex h-full max-w-[400px]">
@@ -591,6 +611,37 @@ export default function Page() {
           <div className="flex flex-col h-full overflow-y-auto">
             <div className="w-full flex flex-col items-center justify-center gap-2 px-4 py-2">
               <div className="gap-2 flex flex-col items-center">
+                <Button
+                  component="label"
+                  variant="contained"
+                  tabIndex={-1}
+                  sx={{ "&:focus-within": { outline: "2px solid currentColor" } }}>
+                    Sincronizar dia de trabajo
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
+                      onChange={async (event) => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = ""; // Allows selecting the same file again.
+                        if (!file) return;
+
+                        if (!file.name.toLowerCase().endsWith(".csv")) {
+                          toast.error("Selecciona un archivo CSV.");
+                          return;
+                        }
+
+                        try {
+                          const csvText = await file.text();
+                          await handleReplicateWorkDayShift(csvText);
+                          toast.info("Archivo procesado. La sincronización aún no está implementada.");
+                        } catch (error) {
+                          console.error(error);
+                          toast.error("No se pudo procesar el archivo.");
+                        }
+                      }}
+                    />
+                </Button>
                 <h3 className="text-lg font-bold">Rango fecha de busqueda</h3>
                 <RangeDateSelection
                   onRangeChange={handleChangeRangedate}

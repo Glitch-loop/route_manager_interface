@@ -11,6 +11,7 @@ import { rawApiResponseToDTOMapper } from "@/shared/mappers/rawApiResponseToDTOM
 import { RawLocationTypeApiResponse } from "@/shared/raw-api-responses/rawLocationTypeApiResponse";
 import { LocationTypeDTO } from "@/shared/dtos/LocationTypeDTO";
 import { LocationDeactivationType } from "@/shared/enums/locationDeactivationTypeEnum";
+import StoreServerModel from "@/shared/models/server-models/StoreServerModel";
 
 interface RetrieveLocationsByIdsRequestInterface {
   id_locations: string[];
@@ -35,6 +36,23 @@ interface CreateLocationRequestInterface {
 
 interface UpdateLocationRequestInterface extends CreateLocationRequestInterface {
   status_location: number;
+}
+
+interface LocationStoreRequestInterface {
+  id_location: string;
+  street: string;
+  ext_number: string;
+  colony: string;
+  postal_code: string;
+  address_reference: string | undefined;
+  location_name: string;
+  latitude: string;
+  longitude: string;
+  id_creator: string;
+  id_client: string | undefined;
+  id_location_type: string;
+  created_at: string;
+  updated_at: string;
 }
 
 async function fetchRawLocationTypesById(): Promise<Map<string, RawLocationTypeApiResponse>> {
@@ -169,48 +187,49 @@ export async function  deleteStores(stores: LocationDTO[]): Promise<void> {
   return;
 }
 
-// export async function  upsertStores(stores: StoreServerModel[]): Promise<void> {
-//   if (!stores || stores.length === 0) return;
 
-//   try {
-//     // Upsert is handled as insert, per the current backend contract.
-//     for (const store of stores) {
+export async function upsertStores(stores: StoreServerModel[]): Promise<void> {
+  if (!stores || stores.length === 0) return;
 
-//       /*
-//         Note for the correct request for this endpoint (14-07-26) (PATCH)
+  try {
+    // Upsert is handled as insert, per the current backend contract.
+    for (const store of stores) {
 
-//         - To indicate there is not address reference, it has to be set as undefined.
-//         - If not possible to indicate to which client a location belongs let the interfaces as null.
+      /*
+        Note for the correct request for this endpoint (14-07-26) (PATCH)
+
+        - To indicate there is not address reference, it has to be set as undefined.
+        - If not possible to indicate to which client a location belongs let the interfaces as null.
       
         
-//       */
-//       const body: LocationStoreRequestInterface = {
-//           id_location: store.id_location,
-//           street: store.street,
-//           ext_number: store.ext_number === null ? '' : store.ext_number,
-//           colony: store.colony,
-//           postal_code: store.postal_code,
-//           address_reference: store.address_reference === null ? undefined : store.address_reference,
-//           location_name: store.location_name === null ? 'Nombre no disponible durnate sincronizacion' :  store.location_name,
-//           latitude: store.latitude,
-//           longitude: store.longitude,
-//           id_creator: store.id_creator,
-//           id_client: store.id_client === '' ? undefined : store.id_client,
-//           id_location_type: store.id_location_type,
-//           created_at: store.created_at,
-//           updated_at: store.updated_at,
-//         }
+      */
+      const body: LocationStoreRequestInterface = {
+          id_location: store.id_location,
+          street: store.street,
+          ext_number: store.ext_number === null ? '' : store.ext_number,
+          colony: store.colony,
+          postal_code: store.postal_code,
+          address_reference: store.address_reference === null ? undefined : store.address_reference,
+          location_name: store.location_name === null ? 'Nombre no disponible durnate sincronizacion' :  store.location_name,
+          latitude: store.latitude,
+          longitude: store.longitude,
+          id_creator: store.id_creator,
+          id_client: store.id_client === '' ? undefined : store.id_client,
+          id_location_type: store.id_location_type,
+          created_at: store.created_at,
+          updated_at: store.updated_at,
+        }
 
-//       await this.dataSource.post<unknown, LocationStoreRequestInterface>(
-//         '/clients/locations',
-//         body
-//       );
-//     }
+      await apiClient.post<unknown, LocationStoreRequestInterface>(
+        '/clients/locations',
+        body
+      );
+    }
 
-//   } catch (error: any) {
-//     throw new Error(`Failed to upsert stores: ${error.message}`);
-//   }
-// }
+  } catch (error: any) {
+    throw new Error(`Failed to upsert stores: ${error.message}`);
+  }
+}
 
 export async function recursiveListStore(initialNextItem?: string): Promise<RawLocationApiResponse[]> {
   const allStores: RawLocationApiResponse[] = [];

@@ -1,138 +1,78 @@
 
+// Actions
+import { upsertStores } from "@/shared/actions/locationActions";
+import { upsertRouteTransactions } from "@/shared/actions/transactionActions";
+import { isStoreServerModel } from "@/shared/guards/server-models/isStoreServerModel";
+import { upsertInventoryOperations } from "@/shared/actions/inventoryOperationActions";
+import { upsertDayOperations, upsertWorkdayInformations } from "@/shared/actions/workShiftActions";
+import { isDayOperationServerModel } from "@/shared/guards/server-models/isDayOperationServerModel";
+import { isRouteTransactionServerModel } from "@/shared/guards/server-models/isRouteTransactionServerModel";
+import { isWorkDayInformationServerModel } from "@/shared/guards/server-models/isWorkDayInformationServerModel";
+import { isInventoryOperationServerModel } from "@/shared/guards/server-models/isInventoryOperationServerModel";
 
+// Models
+import StoreServerModel from "@/shared/models/server-models/StoreServerModel";
+import DayOperationServerModel from "@/shared/models/server-models/DayOperationServerModel";
+import RouteTransactionServerModel from "@/shared/models/server-models/RouteTransactionServerModel";
+import InventoryOperationServerModel from "@/shared/models/server-models/InventoryOperationServerModel";
+import WorkDayInformationServerModel from "@/shared/models/server-models/WorkdayInformationServerModel";
+
+// Utils
+import { parseBackupCsv } from "./parseBackupCsv";
 
 export default function useReplicate() {
-  const replicateWorkDayShift = () => {
-
-  }
-
-
-  const executePhase1 = async():Promise<boolean> => {
-    try {
-      // Workdays 
-      const pendingWorkDays = await this.syncWorkdayInfoRepo.listPendingWorkdayInformationToSync();
-      console.log(`Pending starting work days to sync: ${pendingWorkDays.length}`);
-
-      if (pendingWorkDays.length > 0) {
-        const startWorkDays = pendingWorkDays
-          .filter((workDay) => { return workDay.finish_date === null && workDay.final_petty_cash === null; });
-        await this.serverWorkdayRepo.upsertWorkdayInformations(startWorkDays);
-        await this.syncWorkdayInfoRepo.markWorkdayInformationAsSynced(startWorkDays.map(w => w.id_work_day));
-      }
-
-      // Stores
-      const pendingStores = await this.syncStoreRepo.listPendingStoreToSync();
-      const storesToSync = pendingStores.map((store) => this.mapperLocalServerModel.toServerModel(store));
-      console.log(`Pending stores to sync: ${pendingStores.length}`);
-
-      if (pendingStores.length > 0) {
-        console.log("PENDING STORES TO BE SYNCED")
-        console.log(storesToSync)
-        await this.serverStoreRepo.upsertStores(storesToSync);
-        await this.syncStoreRepo.markStoreAsSynced(pendingStores.map(s => s.id_store));
-      }
-
-      console.log("Phase 1 finishing: ", true)
-      return true;
-    } catch (error) {
-      console.error("Phase 1 error: ", error);
-      return false;
-      // Do not mark as synced on failure; let future session retry
-    }
-  }
-
-  const  executePhase2 = async (currnetWorkDay: WorkDayInformation): Promise<boolean> => { 
-    try {
-      const pendingRouteTx = await this.syncRouteTxRepo.listPendingRouteTransactionToSync();
-      const pendingInvOps = await this.syncInventoryOpRepo.listPendingInventoryOperationToSync();
-
-      console.log(`Pending route transactions to sync: ${pendingRouteTx.length}`);
-      console.log(`Pending inventory operations to sync: ${pendingInvOps.length}`);
-
-      type PendingOperation =
-        | { type: "route-transaction"; date: string; data: RouteTransactionLocalModel }
-        | { type: "inventory-operation"; date: string; data: InventoryOperationLocalModel };
-
-      const operationsToSyncFIFO: PendingOperation[] = [
-        ...pendingRouteTx.map((routeTransaction) => ({
-          type: "route-transaction" as const,
-          date: routeTransaction.date,
-          data: routeTransaction,
-        })),
-        ...pendingInvOps.map((inventoryOperation) => ({
-          type: "inventory-operation" as const,
-          date: inventoryOperation.date,
-          data: inventoryOperation,
-        })),
-      ].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-      for (const operation of operationsToSyncFIFO) {
-        if (operation.type === "route-transaction") {
-          const routeTransactionToSync = this.mapperLocalServerModel.toServerModel(operation.data) as RouteTransactionServerModel;
-          await this.serverRouteTxRepo.upsertRouteTransactions([routeTransactionToSync]);
-          await this.syncRouteTxRepo.markRouteTransactionsAsSynced([operation.data]);
-          continue;
-        }
-
-        const inventoryOperationToSync = {
-          ...this.mapperLocalServerModel.toServerModel(operation.data),
-          id_user: currnetWorkDay.id_user,
-        } as InventoryOperationServerModel;
-
-        await this.serverInventoryRepo.upsertInventoryOperations([inventoryOperationToSync]);
-        await this.syncInventoryOpRepo.markInventoryOperationsAsSynced([operation.data.id_inventory_operation]);
-      }
-
-      return true;
-    } catch (error) {
-      console.error("Phase 2 error: ", error);
-      return false;
-    }
-  }
-  
-  const executePhase3 = async (currnetWorkDay: WorkDayInformation): Promise<boolean> => { 
-    try {
-      const pendingDayOperations = await this.syncDayOperationRepo.listPendingDayOperationToSync();
-
-      const dayOperationsToSync = pendingDayOperations.map((operation) => this.mapperLocalServerModel.toServerModel(operation));
-
-      console.log(`Pending day operations to sync: ${pendingDayOperations.length}`);
-
-      if (pendingDayOperations.length > 0) {
-        if(currnetWorkDay === undefined) throw new Error("It doesn't exist a workday for replicate the information");
-        await this.serverDayOperationRepo.upsertDayOperations(currnetWorkDay.id_work_day, dayOperationsToSync);
-        await this.syncDayOperationRepo.markDayOperationAsSynced(pendingDayOperations.map(o => o.id_day_operation));
-      }
-
-      return true;
-    } catch (error) {
-      console.error("Phase 3 error: ", error);
-      return false;
-    }
-  }
-
-  const executePhase4 = async():Promise<boolean> => {
-    try {
-      const pendingWorkDays = await this.syncWorkdayInfoRepo.listPendingWorkdayInformationToSync();
+  const replicateWorkDayShift = async (csvText: string) => {
+    const rowsToReplicate = parseBackupCsv(csvText); 
+    let idWorkDay:string|null = null;
+    console.log("rowsToReplicate: ", rowsToReplicate)
+    const storesToReplicate: StoreServerModel[] = []; 
+    const dayOperationToReplicate: DayOperationServerModel[] = []; 
+    const transactionToReplicate: RouteTransactionServerModel[] = []; 
+    const workDayInformationToReplicate: WorkDayInformationServerModel[] = []; 
+    const inventoryOperationToReplicate: InventoryOperationServerModel[] = []; 
       
-      console.log(`Pending finishing work days to sync: ${pendingWorkDays.length}`);
+    rowsToReplicate.forEach((row) => {
+      const { payload } = row;
+      if (isStoreServerModel(payload)) storesToReplicate.push(payload);
+      else if (isDayOperationServerModel(payload)) dayOperationToReplicate.push(payload);
+      else if (isWorkDayInformationServerModel(payload)) workDayInformationToReplicate.push(payload);
+      else if (isRouteTransactionServerModel(payload)) transactionToReplicate.push(payload);
+      else if (isInventoryOperationServerModel(payload)) inventoryOperationToReplicate.push(payload);
+    });
 
-      if (pendingWorkDays.length > 0) {
-        const endWorkDays = pendingWorkDays
-          .filter((workDay) => { return workDay.finish_date !== null && workDay.final_petty_cash !== null; });
-        await this.serverWorkdayRepo.upsertWorkdayInformations(endWorkDays);
-        console.log("End work days: ", endWorkDays.map(w => w.id_work_day))
-        await this.syncWorkdayInfoRepo.markWorkdayInformationAsSynced(endWorkDays.map(w => w.id_work_day));
-      }
+    console.log("Work day: ", workDayInformationToReplicate.length)
+    console.log("Stores to replicate: ", storesToReplicate.length)
+    console.log("Transacions to replicate: ", transactionToReplicate.length)
+    console.log("Inventory op to replicate: ", inventoryOperationToReplicate.length)
+    console.log("day op to replicate: ", dayOperationToReplicate.length)
+    console.log("Work day: ", workDayInformationToReplicate.length)
+    
 
-      return true;
-
-    } catch (error) {
-      console.error("Phase 4 error: ", error);
-      return false;
-      // Do not mark as synced on failure; let future session retry
+    // Syncing for start workday
+    if (workDayInformationToReplicate.length > 0) {
+      workDayInformationToReplicate.forEach((workDayInfo) => {
+        idWorkDay = workDayInfo.id_work_day;
+      });
+      await upsertWorkdayInformations(workDayInformationToReplicate);
     }
+
+    if (storesToReplicate.length > 0) await upsertStores(storesToReplicate);
+    if (transactionToReplicate.length > 0) await upsertRouteTransactions(transactionToReplicate);
+    if (inventoryOperationToReplicate.length > 0) await upsertInventoryOperations(inventoryOperationToReplicate);
+    if (dayOperationToReplicate.length > 0 && idWorkDay !== null) await upsertDayOperations(workDayInformationToReplicate[workDayInformationToReplicate.length - 1].id_work_day, dayOperationToReplicate);
+
+
+    // Syncing for end workday
+    if (workDayInformationToReplicate.length > 0) {
+      workDayInformationToReplicate.forEach((workDayInfo) => {
+        idWorkDay = workDayInfo.id_work_day;
+      });
+      await upsertWorkdayInformations(workDayInformationToReplicate);
+    }
+
+
   }
+
 
   return {
     replicateWorkDayShift

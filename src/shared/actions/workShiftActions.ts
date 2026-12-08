@@ -9,6 +9,8 @@ import { apiClient } from '@/infrastructure/datasources/BackendDatasource';
 
 import { rawApiResponseToDTOMapper } from "@/shared/mappers/rawApiResponseToDTOMapper";
 import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
+import WorkDayInformationServerModel from "@/shared/models/server-models/WorkdayInformationServerModel";
+import DayOperationServerModel from "@/shared/models/server-models/DayOperationServerModel";
 
 interface ListDayOperationsOptions {
   limit?: number;
@@ -31,6 +33,11 @@ interface ListWorkDaysOptions {
   id_route_day?: string[],
   id_vendor?: string[],
   id_pay_stub?: string[]
+}
+
+interface UpsertDayOperations {
+  id_work_day: string, 
+  operations: DayOperationServerModel[],
 }
 
 export async function listDayOpertions(options?: ListDayOperationsOptions): Promise<DayOperationDTO[]> {
@@ -159,3 +166,65 @@ export async function retrieveWorkDays(options?: ListWorkDaysOptions):Promise<Wo
   }
 }
 
+export async function retrieveWorkDayById(id_work_day: string[]): Promise<WorkDayInformationDTO[]> {
+  try {
+    const urlToRequest = `/business-operation-route/work-days/ids`;
+    const response = await apiClient
+      .post<WorkDayInformationDTO[],{id_work_days: string[]}>(urlToRequest, {id_work_days: id_work_day});
+    return response;
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    // throw new Error(`Failed to retrieve work days: ${message}`);
+    return [];
+  }
+}
+
+
+// Replication operations
+export async function upsertWorkdayInformations(informations: WorkDayInformationServerModel[], ): Promise<void> {
+  console.log("Insterting work day information")
+  if (!informations || informations.length === 0) return;
+  try {
+    const workdayToUpsert = informations[0];
+    const { id_work_day, final_petty_cash, finish_date } = workdayToUpsert;
+    console.log("Retrieve work days: ", id_work_day)
+    const workDayInformationServerModel = await retrieveWorkDayById([ id_work_day ])
+    console.log("retrieved work days: ", workDayInformationServerModel)
+    if(workDayInformationServerModel.length === 0) {
+      console.log("Start day")
+      // Probably: workday is being create but with another id
+      await apiClient.post<WorkDayInformationServerModel, WorkDayInformationServerModel>(
+        '/business-operation-route/work-days',
+        workdayToUpsert
+      );
+    } else {
+      if(final_petty_cash === null || finish_date === null) {
+        console.log("Finsih day")
+        await apiClient.patch<WorkDayInformationServerModel, WorkDayInformationServerModel>(
+          `/business-operation-route/work-days/${workdayToUpsert.id_work_day}`,
+          workdayToUpsert
+        );
+      }
+    }
+  } catch (error: any) {
+    throw new Error(`Failed to upsert workday information: ${error.message}`);
+  }
+}
+
+
+
+export async function upsertDayOperations(idWorkDay: string, operations: DayOperationServerModel[]): Promise<void> {
+  if (!operations || operations.length === 0) return;
+
+  try {
+    await apiClient.post<unknown, UpsertDayOperations>(
+      '/business-operation-route/work-days/operations',
+      {
+        id_work_day: idWorkDay, 
+        operations: operations
+      }
+    );
+  } catch (error: any) {
+    throw new Error(`Failed to upsert day operations: ${error.message}`);
+  }
+}
