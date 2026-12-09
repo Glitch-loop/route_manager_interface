@@ -21,7 +21,11 @@ import WorkDayInformationServerModel from "@/shared/models/server-models/Workday
 import { parseBackupCsv } from "./parseBackupCsv";
 
 export default function useReplicate() {
-  const replicateWorkDayShift = async (csvText: string) => {
+  const replicateWorkDayShift = async (
+    csvText: string, 
+    onNotifyParent: (message: string) => void 
+      = () => {}
+  ) => {
     const rowsToReplicate = parseBackupCsv(csvText); 
     let idWorkDay:string|null = null;
     console.log("rowsToReplicate: ", rowsToReplicate)
@@ -39,27 +43,45 @@ export default function useReplicate() {
       else if (isRouteTransactionServerModel(payload)) transactionToReplicate.push(payload);
       else if (isInventoryOperationServerModel(payload)) inventoryOperationToReplicate.push(payload);
     });
-
-    console.log("Work day: ", workDayInformationToReplicate.length)
-    console.log("Stores to replicate: ", storesToReplicate.length)
-    console.log("Transacions to replicate: ", transactionToReplicate.length)
-    console.log("Inventory op to replicate: ", inventoryOperationToReplicate.length)
-    console.log("day op to replicate: ", dayOperationToReplicate.length)
-    console.log("Work day: ", workDayInformationToReplicate.length)
     
+    onNotifyParent(`
+      Registros a sincronizar
+      - Dias de trabajo: ${workDayInformationToReplicate.length}
+      - Tiendas: ${storesToReplicate.length}
+      - Transacciones: ${transactionToReplicate.length}
+      - Operaciones de inventario: ${inventoryOperationToReplicate.length}
+      - Operaciones de dia: ${dayOperationToReplicate.length}
+    `)
 
     // Syncing for start workday
     if (workDayInformationToReplicate.length > 0) {
       workDayInformationToReplicate.forEach((workDayInfo) => {
         idWorkDay = workDayInfo.id_work_day;
       });
+      onNotifyParent("Sincronizando días de trabajo (en caso de crear inventario).");
       await upsertWorkdayInformations(workDayInformationToReplicate);
-    }
 
-    if (storesToReplicate.length > 0) await upsertStores(storesToReplicate);
-    if (transactionToReplicate.length > 0) await upsertRouteTransactions(transactionToReplicate);
-    if (inventoryOperationToReplicate.length > 0) await upsertInventoryOperations(inventoryOperationToReplicate);
-    if (dayOperationToReplicate.length > 0 && idWorkDay !== null) await upsertDayOperations(workDayInformationToReplicate[workDayInformationToReplicate.length - 1].id_work_day, dayOperationToReplicate);
+    }
+    
+    
+    if (storesToReplicate.length > 0) { 
+      onNotifyParent(`Sincronizando tiendas (${storesToReplicate.length}).`); 
+      await upsertStores(storesToReplicate); 
+    }
+    
+    if (transactionToReplicate.length > 0) { 
+      onNotifyParent(`Sincronizando transacciones (${transactionToReplicate.length}).`); 
+      await upsertRouteTransactions(transactionToReplicate); 
+    }
+    
+    if (inventoryOperationToReplicate.length > 0) {
+      onNotifyParent(`Sincronizando operaciones de inventario (${inventoryOperationToReplicate.length}).`); 
+      await upsertInventoryOperations(inventoryOperationToReplicate);
+    }
+    if (dayOperationToReplicate.length > 0 && idWorkDay !== null){ 
+      onNotifyParent(`Sincronizando operaciones de día de trabajo (${dayOperationToReplicate.length}).`);
+      await upsertDayOperations(workDayInformationToReplicate[workDayInformationToReplicate.length - 1].id_work_day, dayOperationToReplicate);
+    }
 
 
     // Syncing for end workday
@@ -67,6 +89,7 @@ export default function useReplicate() {
       workDayInformationToReplicate.forEach((workDayInfo) => {
         idWorkDay = workDayInfo.id_work_day;
       });
+      onNotifyParent("Sincronizando días de trabajo (en caso de finalizar inventario).");
       await upsertWorkdayInformations(workDayInformationToReplicate);
     }
 

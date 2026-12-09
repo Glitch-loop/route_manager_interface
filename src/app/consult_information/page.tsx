@@ -597,7 +597,10 @@ export default function Page() {
 
   const handleReplicateWorkDayShift = async (csvText: string) => {
     console.log("Reading csv")
-    await replicateWorkDayShift(csvText);
+    await replicateWorkDayShift(
+      csvText,
+      (message) => toast.info(message, { style: {whiteSpace: "pre-line"}})
+    );
   }
 
 
@@ -635,7 +638,7 @@ export default function Page() {
                         try {
                           const csvText = await file.text();
                           await handleReplicateWorkDayShift(csvText);
-                          toast.info("Archivo procesado. La sincronización aún no está implementada.");
+                          toast.success("Archivo procesado. El proceso de sincronización se a completado exitosamente.");
                         } catch (error) {
                           console.error(error);
                           toast.error("No se pudo procesar el archivo.");
@@ -697,7 +700,7 @@ export default function Page() {
                     const startDate = dayjs(start_date);
                     const today = dayjs();
                     let currentStatus: workDayStatusType | undefined;
-
+                    console.log("Currnet day: ", day)
                     if (startDate.isSame(today, "day") && finish_date === null && final_petty_cash === null) {
                       currentStatus = "on-going";
                     } else if (startDate.isBefore(today, "day") && (finish_date === null || final_petty_cash === null)) {
@@ -749,7 +752,10 @@ export default function Page() {
             </ButtonGroup>
             { workDay &&
               <div className="sticky top-0 z-10 w-full bg-system-secondary-background text-center text-xl font-bold italic">
-                {capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, workDay.id_route_day))}
+                <span>{`
+                  ${capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, workDay.id_route_day))} - 
+                  ${cast_string_to_date_hour_format(workDay.start_date)}`}
+                </span>
               </div>
             }
             { workDay &&              
@@ -805,7 +811,7 @@ export default function Page() {
                     totalSelling += 
                       formatNumberAsAccountingCurrency(
                         calculateTotalAmountOfTransactionDescriptionFromTransaction(
-                          DAY_OPERATIONS.sales,
+                          DAY_OPERATIONS_ENUM.sales,
                           transaction
                         )
                     );
@@ -867,10 +873,10 @@ export default function Page() {
         </div>
       </div>
       <div className="w-full h-full flex flex-col items-center gap-y-1">
-          <ButtonGroup variant="text">
-            <Button onClick={() => setWorkDayMainSection("workDayDetails")}>Tablas</Button>
-            <Button onClick={() => setWorkDayMainSection("workDayMap")}>Mapa</Button>
-          </ButtonGroup>
+        <ButtonGroup variant="text">
+          <Button onClick={() => setWorkDayMainSection("workDayDetails")}>Tablas</Button>
+          <Button onClick={() => setWorkDayMainSection("workDayMap")}>Mapa</Button>
+        </ButtonGroup>
         { workDayMainSection === "workDayDetails" &&
           <div className="overflow-y-auto h-full">
             <SummarizeRouteTransacionsOfTheDay

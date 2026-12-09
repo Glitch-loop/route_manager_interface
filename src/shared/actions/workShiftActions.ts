@@ -40,6 +40,11 @@ interface UpsertDayOperations {
   operations: DayOperationServerModel[],
 }
 
+interface FinishWorkDay {
+  finish_date: string;
+  final_petty_cash: number;
+}
+
 export async function listDayOpertions(options?: ListDayOperationsOptions): Promise<DayOperationDTO[]> {
   try {
     const dayOperationsResponse: RawWorkDayOperationHistoricApiResponse[] = await recursiveListDayOperations(options);
@@ -181,11 +186,12 @@ export async function retrieveWorkDayById(id_work_day: string[]): Promise<WorkDa
 
 
 // Replication operations
-export async function upsertWorkdayInformations(informations: WorkDayInformationServerModel[], ): Promise<void> {
+export async function upsertWorkdayInformations(informations: WorkDayInformationServerModel[]): Promise<void> {
   console.log("Insterting work day information")
   if (!informations || informations.length === 0) return;
   try {
     const workdayToUpsert = informations[0];
+    console.log("Work day to upsert: ", workdayToUpsert)
     const { id_work_day, final_petty_cash, finish_date } = workdayToUpsert;
     console.log("Retrieve work days: ", id_work_day)
     const workDayInformationServerModel = await retrieveWorkDayById([ id_work_day ])
@@ -198,12 +204,19 @@ export async function upsertWorkdayInformations(informations: WorkDayInformation
         workdayToUpsert
       );
     } else {
-      if(final_petty_cash === null || finish_date === null) {
+      if(workDayInformationServerModel.at(0)!.final_petty_cash === null 
+      || workDayInformationServerModel.at(0)!.finish_date === null) {
         console.log("Finsih day")
-        await apiClient.patch<WorkDayInformationServerModel, WorkDayInformationServerModel>(
+        if (finish_date !== null && final_petty_cash)
+        await apiClient.patch<WorkDayInformationServerModel, FinishWorkDay>(
           `/business-operation-route/work-days/${workdayToUpsert.id_work_day}`,
-          workdayToUpsert
+          {
+            finish_date: finish_date,
+            final_petty_cash: final_petty_cash
+          }
         );
+      } else {
+        console.log("Business operation finished successfully.")
       }
     }
   } catch (error: any) {
