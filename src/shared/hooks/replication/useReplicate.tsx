@@ -82,7 +82,6 @@ export default function useReplicate() {
       await upsertDayOperations(workDayInformationToReplicate[workDayInformationToReplicate.length - 1].id_work_day, dayOperationToReplicate);
     }
 
-
     // Syncing for end workday
     if (workDayInformationToReplicate.length > 0) {
       workDayInformationToReplicate.forEach((workDayInfo) => {

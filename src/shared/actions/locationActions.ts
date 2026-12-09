@@ -191,34 +191,37 @@ export async function  deleteStores(stores: LocationDTO[]): Promise<void> {
 export async function upsertStores(stores: StoreServerModel[]): Promise<void> {
   if (!stores || stores.length === 0) return;
 
-  try {
-    // Upsert is handled as insert, per the current backend contract.
-    for (const store of stores) {
+  const locationsToUpsert: Set<string> = new Set<string>(stores.map((location) => location.id_location));
+  const existingLocations = await retrieveStore([...locationsToUpsert]);
+  const existingLocationSet: Set<string> = new Set<string>(existingLocations.map((location) => location.id_location));
 
+  try {
+    for (const store of stores) {
+      
       /*
         Note for the correct request for this endpoint (14-07-26) (PATCH)
 
         - To indicate there is not address reference, it has to be set as undefined.
         - If not possible to indicate to which client a location belongs let the interfaces as null.
-      
-        
       */
+      if (existingLocationSet.has(store.id_location)) continue;
+
       const body: LocationStoreRequestInterface = {
-          id_location: store.id_location,
-          street: store.street,
-          ext_number: store.ext_number === null ? '' : store.ext_number,
-          colony: store.colony,
-          postal_code: store.postal_code,
-          address_reference: store.address_reference === null ? undefined : store.address_reference,
-          location_name: store.location_name === null ? 'Nombre no disponible durnate sincronizacion' :  store.location_name,
-          latitude: store.latitude,
-          longitude: store.longitude,
-          id_creator: store.id_creator,
-          id_client: store.id_client === '' ? undefined : store.id_client,
-          id_location_type: store.id_location_type,
-          created_at: store.created_at,
-          updated_at: store.updated_at,
-        }
+        id_location: store.id_location,
+        street: store.street,
+        ext_number: store.ext_number === null ? '' : store.ext_number,
+        colony: store.colony,
+        postal_code: store.postal_code,
+        address_reference: store.address_reference === null ? undefined : store.address_reference,
+        location_name: store.location_name === null ? 'Nombre no disponible durnate sincronizacion' :  store.location_name,
+        latitude: store.latitude,
+        longitude: store.longitude,
+        id_creator: store.id_creator,
+        id_client: store.id_client === '' ? undefined : store.id_client,
+        id_location_type: store.id_location_type,
+        created_at: store.created_at,
+        updated_at: store.updated_at,
+      }
 
       await apiClient.post<unknown, LocationStoreRequestInterface>(
         '/clients/locations',

@@ -1,7 +1,7 @@
 "use client";
 
 // Librareis
-import { useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { toast } from "react-toastify";
 
@@ -190,7 +190,10 @@ export default function Page() {
   const [loadingWorkDays, setLoadingWorkDays] = useState(true);
   const [workDaysError, setWorkDaysError] = useState<string | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
-  
+  const [ fileReplicationMessage, setFileReplicationMessage ] = useState<string|undefined>(undefined);
+  const [ fileErrorReplicationMessage, setFileErrorReplicationMessage ] = useState<string|undefined>(undefined);
+  const [ finishedSincronizationProcess, setFinishedSincronizationProcess ] = useState<boolean>(false);
+
   // -- Refs --
   const operationsPanelRef = useRef<HTMLDivElement | null>(null);
   const operationCardRefs = useRef(new Map<string, HTMLDivElement>());
@@ -595,14 +598,59 @@ export default function Page() {
     setEndDateSelected(toDate);
   }
 
-  const handleReplicateWorkDayShift = async (csvText: string) => {
-    console.log("Reading csv")
-    await replicateWorkDayShift(
-      csvText,
-      (message) => toast.info(message, { style: {whiteSpace: "pre-line"}})
+  const handleReplicateFiles = async (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) =>                         {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = ""; // Allows selecting the same file again.
+    if (files.length === 0) return;
+
+    const invalidFiles = files.filter(
+      (file) => !file.name.toLowerCase().endsWith(".csv")
     );
+    if (invalidFiles.length > 0) {
+      toast.error("Selecciona únicamente archivos CSV.");
+      return;
+    }
+
+    let processedCount = 0;
+    const failedFiles: string[] = [];
+
+    for (const file of files) {
+      try {
+        processedCount += 1;
+        setFileReplicationMessage(`Archivo actual: ${processedCount}/${files.length}`);
+        const csvText = await file.text();
+        await replicateWorkDayShift(
+          csvText,
+          (message) => toast.info(message, { style: {whiteSpace: "pre-line"}})
+        );
+      } catch (error) {
+        console.error(`No se pudo procesar ${file.name}.`, error);
+        setFileErrorReplicationMessage(`${file.name}\n`)
+        failedFiles.push(file.name);
+        setFinishedSincronizationProcess(true);
+      }
+    }
+
+    if (fileReplicationMessage !== undefined || fileErrorReplicationMessage !== undefined) setFinishedSincronizationProcess(true);
+
+    if (processedCount > 0) {
+      toast.success(
+        `${processedCount} archivo(s) procesado(s) exitosamente.`
+      );
+    }
+    if (failedFiles.length > 0) {
+      toast.error(
+        `No se pudieron procesar: ${failedFiles.join(", ")}.`
+      );
+    }
   }
 
+  const handleConfirmMessageReception = async () => {
+    setFileReplicationMessage(undefined)
+    setFileErrorReplicationMessage(undefined);
+    setFinishedSincronizationProcess(false);
+  }
+  
 
   return (
     <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
@@ -615,37 +663,34 @@ export default function Page() {
           <div className="flex flex-col h-full overflow-y-auto">
             <div className="w-full flex flex-col items-center justify-center gap-2 px-4 py-2">
               <div className="gap-2 flex flex-col items-center">
-                <Button
-                  component="label"
-                  variant="contained"
-                  tabIndex={-1}
-                  sx={{ "&:focus-within": { outline: "2px solid currentColor" } }}>
-                    Sincronizar dia de trabajo
-                    <input
-                      type="file"
-                      accept=".csv,text/csv"
-                      style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
-                      onChange={async (event) => {
-                        const file = event.currentTarget.files?.[0];
-                        event.currentTarget.value = ""; // Allows selecting the same file again.
-                        if (!file) return;
-
-                        if (!file.name.toLowerCase().endsWith(".csv")) {
-                          toast.error("Selecciona un archivo CSV.");
-                          return;
-                        }
-
-                        try {
-                          const csvText = await file.text();
-                          await handleReplicateWorkDayShift(csvText);
-                          toast.success("Archivo procesado. El proceso de sincronización se a completado exitosamente.");
-                        } catch (error) {
-                          console.error(error);
-                          toast.error("No se pudo procesar el archivo.");
-                        }
-                      }}
-                    />
-                </Button>
+                <div className="flex flex-col">
+                  <Button
+                    component="label"
+                    variant="contained"
+                    tabIndex={-1}
+                    sx={{ "&:focus-within": { outline: "2px solid currentColor" } }}>
+                      Sincronizar dia de trabajo
+                      <input
+                        type="file"
+                        accept=".csv,text/csv"
+                        multiple
+                        style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
+                        onChange={async (event) => handleReplicateFiles(event)}
+                      />
+                  </Button>
+                  { fileReplicationMessage &&
+                    <span className={"whitespace-pre-line text-center"}>{fileReplicationMessage}</span>
+                  }
+                  { fileErrorReplicationMessage &&
+                    <span className={"mt-2 whitespace-pre-line"}>Archivos con problemas durante la sincronización{'\n'}{fileErrorReplicationMessage}</span>
+                  }
+                  { ((fileReplicationMessage !== undefined || fileErrorReplicationMessage !== undefined) && finishedSincronizationProcess) &&
+                    <Button
+                      component="label"
+                      variant="contained"
+                      onClick={handleConfirmMessageReception}>Enterado</Button>
+                  }
+                </div>
                 <h3 className="text-lg font-bold">Rango fecha de busqueda</h3>
                 <RangeDateSelection
                   onRangeChange={handleChangeRangedate}

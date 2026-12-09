@@ -194,6 +194,8 @@ export async function upsertWorkdayInformations(informations: WorkDayInformation
     const workDayInformationServerModel = await retrieveWorkDayById([ id_work_day ]);
 
     if (isDayStarting) {
+      console.log("work day to insert: ", informations)
+      console.log("work day information server model: ", workDayInformationServerModel)
       if(workDayInformationServerModel.length === 0) {
         await apiClient.post<WorkDayInformationServerModel, WorkDayInformationServerModel>(
           '/business-operation-route/work-days',
