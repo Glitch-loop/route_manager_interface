@@ -186,27 +186,23 @@ export async function retrieveWorkDayById(id_work_day: string[]): Promise<WorkDa
 
 
 // Replication operations
-export async function upsertWorkdayInformations(informations: WorkDayInformationServerModel[]): Promise<void> {
-  console.log("Insterting work day information")
+export async function upsertWorkdayInformations(informations: WorkDayInformationServerModel[], isDayStarting: boolean): Promise<void> {
   if (!informations || informations.length === 0) return;
   try {
     const workdayToUpsert = informations[0];
-    console.log("Work day to upsert: ", workdayToUpsert)
     const { id_work_day, final_petty_cash, finish_date } = workdayToUpsert;
-    console.log("Retrieve work days: ", id_work_day)
-    const workDayInformationServerModel = await retrieveWorkDayById([ id_work_day ])
-    console.log("retrieved work days: ", workDayInformationServerModel)
-    if(workDayInformationServerModel.length === 0) {
-      console.log("Start day")
-      // Probably: workday is being create but with another id
-      await apiClient.post<WorkDayInformationServerModel, WorkDayInformationServerModel>(
-        '/business-operation-route/work-days',
-        workdayToUpsert
-      );
+    const workDayInformationServerModel = await retrieveWorkDayById([ id_work_day ]);
+
+    if (isDayStarting) {
+      if(workDayInformationServerModel.length === 0) {
+        await apiClient.post<WorkDayInformationServerModel, WorkDayInformationServerModel>(
+          '/business-operation-route/work-days',
+          workdayToUpsert
+        );
+      }
     } else {
       if(workDayInformationServerModel.at(0)!.final_petty_cash === null 
       || workDayInformationServerModel.at(0)!.finish_date === null) {
-        console.log("Finsih day")
         if (finish_date !== null && final_petty_cash)
         await apiClient.patch<WorkDayInformationServerModel, FinishWorkDay>(
           `/business-operation-route/work-days/${workdayToUpsert.id_work_day}`,
@@ -215,8 +211,6 @@ export async function upsertWorkdayInformations(informations: WorkDayInformation
             final_petty_cash: final_petty_cash
           }
         );
-      } else {
-        console.log("Business operation finished successfully.")
       }
     }
   } catch (error: any) {

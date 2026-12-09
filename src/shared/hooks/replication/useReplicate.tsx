@@ -28,7 +28,7 @@ export default function useReplicate() {
   ) => {
     const rowsToReplicate = parseBackupCsv(csvText); 
     let idWorkDay:string|null = null;
-    console.log("rowsToReplicate: ", rowsToReplicate)
+    
     const storesToReplicate: StoreServerModel[] = []; 
     const dayOperationToReplicate: DayOperationServerModel[] = []; 
     const transactionToReplicate: RouteTransactionServerModel[] = []; 
@@ -59,8 +59,7 @@ export default function useReplicate() {
         idWorkDay = workDayInfo.id_work_day;
       });
       onNotifyParent("Sincronizando días de trabajo (en caso de crear inventario).");
-      await upsertWorkdayInformations(workDayInformationToReplicate);
-
+      await upsertWorkdayInformations(workDayInformationToReplicate, true);
     }
     
     
@@ -90,12 +89,9 @@ export default function useReplicate() {
         idWorkDay = workDayInfo.id_work_day;
       });
       onNotifyParent("Sincronizando días de trabajo (en caso de finalizar inventario).");
-      await upsertWorkdayInformations(workDayInformationToReplicate);
+      await upsertWorkdayInformations(workDayInformationToReplicate, false);
     }
-
-
   }
-
 
   return {
     replicateWorkDayShift
