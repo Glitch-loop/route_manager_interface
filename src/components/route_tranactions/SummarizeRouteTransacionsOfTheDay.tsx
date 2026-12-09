@@ -16,6 +16,7 @@ import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 
 // Utils
 import { capitalizeFirstLetterOfEachWord } from '@/shared/utils/strings/utils';
+import { getAddressOfStore } from '@/shared/utils/stores/utils';
 type SummarizeRouteTransacionsOfTheDayProp = {
   products: Map<string, ProductDTO>,
   locations: Map<string,LocationDTO>,
@@ -63,13 +64,20 @@ const SummarizeRouteTransacionsOfTheDay = ({
           key={idLocation}>
             <AccordionSummary>
               <AccordionDetails className='text-xl'>
-                <span>
-                  {locations.has(idLocation)
-                    ? capitalizeFirstLetterOfEachWord(locations.get(idLocation)?.location_name)
-                    : "Tienda no especificada"}
-                </span>
-                <span className='mx-2'>-</span>
-                <span className='italic mr-2'>Registros: </span><span className='italic'>{routeTransactionsOfStore.length}</span>
+                <div className='flex flex-row'>
+                  <span>
+                    {locations.has(idLocation)
+                      ? capitalizeFirstLetterOfEachWord(locations.get(idLocation)?.location_name)
+                      : "Tienda no especificada"}
+                  </span>
+                  <span className='mx-2'>-</span>
+                  <span className='italic mr-2'>Registros: </span><span className='italic'>{routeTransactionsOfStore.length}</span>
+                </div>
+                {locations.has(idLocation) &&
+                  <span className='text-base'>
+                    {capitalizeFirstLetterOfEachWord(getAddressOfStore(locations.get(idLocation)!))}
+                  </span>
+                }
               </AccordionDetails>
             </AccordionSummary>
             <AccordionDetails>

@@ -38,74 +38,50 @@ const TotalsSummarize = ({
 
   // Making the page to display
   const contentOftheOperation:IAccountabilityItem[] = [
-      {
-          message: "Valor total de devolución de producto:",
-          value: formatToCurrency(subtotalProductDevolution * -1),
-          isUnderline: false,
-          isBold: false,
-          isItalic: false,
-          isSeparateLine: false,
-      },
-      {
-          message: "Valor total de reposición de producto:",
-          value: formatToCurrency(subtotalProductReposition),
-          isUnderline: false,
-          isBold: false,
-          isItalic: false,
-          isSeparateLine: false,
-      },
-      {
-          message: "Balance de devolución de producto:",
-          value: formatToCurrency(productDevolutionBalance),
-          isUnderline: false,
-          isBold: true,
-          isItalic: false,
-          isSeparateLine: true,
-      },
-      {
-          message: "Balance de devolución de producto:",
-          value: formatToCurrency(productDevolutionBalance),
-          isUnderline: false,
-          isBold: false,
-          isItalic: false,
-          isSeparateLine: false,
-      },
-      {
-          message: "Total de venta:",
-          value: formatToCurrency(subtotalSaleProduct),
-          isUnderline: false,
-          isBold: false,
-          isItalic: false,
-          isSeparateLine: false,
-      },
-      {
-          message: "Gran total:",
-          value: formatToCurrency(greatTotal),
-          isUnderline: false,
-          isBold: true,
-          isItalic: false,
-          isSeparateLine: false,
-      },
-  ]
+    {
+      message: "**Diferencia:",
+      value: formatToCurrency(productDevolutionBalance),
+      isUnderline: false,
+      isBold: false,
+      isItalic: true,
+      isSeparateLine: false,
+    },
+    {
+      message: "Total de venta:",
+      value: formatToCurrency(subtotalSaleProduct),
+      isUnderline: false,
+      isBold: false,
+      isItalic: false,
+      isSeparateLine: false,
+    },
+    {
+      message: "Gran total:",
+      value: formatToCurrency(greatTotal),
+      isUnderline: false,
+      isBold: true,
+      isItalic: false,
+      isSeparateLine: false,
+    },
+  ];
 
-    const contentOfTheChangeOfTheOperation:IAccountabilityItem[] = [
-      {
-        message: paymentMethodlabel,
-        value: formatToCurrency(cashReceived),
-        isUnderline: false,
-        isBold: true,
-        isItalic: false,
-        isSeparateLine: false,
-      },
-      {
-        message: "Cambio: ",
-        value: formatToCurrency(cambioRecibido),
-        isUnderline: false,
-        isBold: true,
-        isItalic: false,
-        isSeparateLine: false,
-      }
-    ]
+  const contentOfTheChangeOfTheOperation:IAccountabilityItem[] = [
+    {
+      message: paymentMethodlabel,
+      value: formatToCurrency(cashReceived),
+      isUnderline: false,
+      isBold: true,
+      isItalic: false,
+      isSeparateLine: false,
+    },
+    {
+      message: "Cambio: ",
+      value: formatToCurrency(cambioRecibido),
+      isUnderline: false,
+      isBold: true,
+      isItalic: false,
+      isSeparateLine: false,
+    }
+  ];
 
 
   return (

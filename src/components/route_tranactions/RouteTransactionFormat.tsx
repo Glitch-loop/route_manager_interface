@@ -16,6 +16,10 @@ import ProductTableRouteTransaction from '@/components/route_tranactions/route_t
 
 // Controllers
 import { cast_string_to_date_hour_format } from '@/shared/utils/date/utils';
+import AccountabilityTypeSummarizeProcess from '@/components/general/AccountabilityTypeSummarizeProcess';
+import { formatToCurrency } from '@/utils/saleFunctionUtils';
+import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from '@/shared/utils/transactions/utils';
+import { IAccountabilityItem } from '@/interfaces/interfaces';
 
 type RouteTransactionFormat = {
   routeTransaction:RouteTransactionDTO,
@@ -33,6 +37,58 @@ const RouteTransactionFormat = ({
   const productsSale = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.sales);
   const productsSample = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.sample);
   const isActive = routeTransaction.state === TRANSACTION_STATUS_ENUM.ACTIVE;
+
+  const subtotalProductDevolution = calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.product_devolution, routeTransaction);
+  const subtotalProductReposition = calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.product_reposition, routeTransaction);
+
+  // Getting product devolution balance
+  const productDevolutionBalance = subtotalProductReposition - subtotalProductDevolution;
+
+  // -- Summarize content --
+  // Product devolution 
+    const contentOftheOperation:IAccountabilityItem[] = [
+      {
+        message: "*Total devolución:",
+        value: formatToCurrency(subtotalProductDevolution * -1),
+        isUnderline: false,
+        isBold: false,
+        isItalic: false,
+        isSeparateLine: false,
+      },
+      {
+        message: "*Total reposición:",
+        value: formatToCurrency(subtotalProductReposition),
+        isUnderline: false,
+        isBold: false,
+        isItalic: false,
+        isSeparateLine: false,
+      },
+      {
+        message: "**Diferencia:",
+        value: formatToCurrency(productDevolutionBalance),
+        isUnderline: false,
+        isBold: true,
+        isItalic: false,
+        isSeparateLine: false,
+      },
+      {
+        message: '',
+        value: '',
+        isUnderline: false,
+        isBold: false,
+        isItalic: false,
+        isSeparateLine: true,
+      },
+      {
+        message: '',
+        value: '',
+        isUnderline: false,
+        isBold: false,
+        isItalic: false,
+        isSeparateLine: true,
+      },
+
+    ];
 
   return (
     <div className={`flex flex-row justify-center pt-7`}>
@@ -52,10 +108,7 @@ const RouteTransactionFormat = ({
           <ProductTableRouteTransaction
             arrayProducts={productsDevolution}
             productsInventory={productsInventory}
-            totalSectionCaptionMessage={'Valor total de devolución: '}/>
-          <div className="w-full flex flex-row justify-center items-center">
-              <div className="w-11/12 bg-black py-px my-1"/>
-          </div>
+            totalSectionCaptionMessage={'Total devolución: '}/>
           {/* Product reposition section */}
           <SectionTitle
             title={'Reposición de producto'}
@@ -65,10 +118,13 @@ const RouteTransactionFormat = ({
           <ProductTableRouteTransaction
             arrayProducts={productsReposition}
             productsInventory={productsInventory}
-            totalSectionCaptionMessage={'Valor total de reposición: '}/>
-          <div className="w-full flex flex-row justify-center items-center">
-              <div className="w-11/12 bg-black py-px my-1"/>
-          </div>
+            totalSectionCaptionMessage={'Total reposición: '}/>
+
+          {/* Product devolution balance */}
+          <AccountabilityTypeSummarizeProcess 
+            titleOfSummarize=''
+            contentOfSummariaze={contentOftheOperation}
+            />
           {/* Product sale section */}
           <SectionTitle
             title={'Venta'}
@@ -78,10 +134,18 @@ const RouteTransactionFormat = ({
           <ProductTableRouteTransaction
             arrayProducts={productsSale}
             productsInventory={productsInventory}
-                totalSectionCaptionMessage={'Total venta: '}/>
+            totalSectionCaptionMessage={'Total venta: '}/>
           <div className="w-full flex flex-row justify-center items-center">
               <div className="w-11/12 bg-black py-px my-1"/>
           </div>
+          {/* Totals sections */}
+          <TotalsSummarize
+              routeTransaction={routeTransaction}
+          />
+          <div className="w-full flex flex-row justify-center items-center">
+            <div className="w-11/12 bg-black py-px my-1"/>
+          </div>
+          {/* Sample sections */}
           <SectionTitle
             title={'Cortesía'}
             caption={''}
@@ -92,12 +156,8 @@ const RouteTransactionFormat = ({
             productsInventory={productsInventory}
             totalSectionCaptionMessage={'Valor total de cortesía: '}/>
           <div className="w-full flex flex-row justify-center items-center">
-              <div className="w-11/12 bg-black py-px my-1"/>
+            <div className="w-11/12 bg-black py-px my-1"/>
           </div>
-          {/* Totals sections */}
-          <TotalsSummarize
-              routeTransaction={routeTransaction}
-          />
         </div>
       </div>
     </div>
