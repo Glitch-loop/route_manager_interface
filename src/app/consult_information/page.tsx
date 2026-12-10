@@ -502,7 +502,7 @@ export default function Page() {
       )
     );
     fetchTransactions({id_work_day: [ idWorkDaySelected ]});
-    handleRetrieveAllInventoryOperationFromWorkDay(idWorkDaySelected, dayOperationsList);
+    await handleRetrieveAllInventoryOperationFromWorkDay(idWorkDaySelected, dayOperationsList);
   }
 
   const handleSelectDayOperation = (idDayOperationselected: string) => {
@@ -915,13 +915,15 @@ export default function Page() {
         </ButtonGroup>
         { workDayMainSection === "workDayDetails" &&
           <div className="overflow-y-auto h-full">
-            <TableInventoryVisualization 
-              inventory={products}
-              initialInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.start_shift_inventory)?.at(0)}
-              restockInventories={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.restock_inventory) ?? []}
-              returnedInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.end_shift_inventory)?.at(0)}
-              routeTransactions={transactions}
-              />
+            { inventoryOperations !== null &&
+              <TableInventoryVisualization 
+                inventory={products.sort((a, b) => a.order_to_show - b.order_to_show)}
+                initialInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.start_shift_inventory)?.at(0)}
+                restockInventories={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.restock_inventory) ?? []}
+                returnedInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.end_shift_inventory)?.at(0)}
+                routeTransactions={transactions}
+                />
+            }
             <SummarizeRouteTransacionsOfTheDay
               products={productsMap}
               locations={mapStores}

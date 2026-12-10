@@ -1,24 +1,36 @@
-import { useEffect, useState } from "react";
-import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO";
-import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
+// Libraries
+import { useState } from "react";
+
+// Dtos
 import { DayOperationDTO } from "@/shared/dtos/DayOperationDTO";
+import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO";
+
+// Enums
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
+
+// Actions
+import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
+
+
 
 export function useInventoryOperations() {
   const [inventoryOperations, setInventories] = useState<InventoryOperationDTO[]|null>(null);
   const [invOpInDayOperations, setInvOpInDayOperations] = useState<DayOperationDTO[]>([]);
 
   const handleRetrieveAllInventoryOperationFromWorkDay = async (idWorkDay: string, dayOperations: DayOperationDTO[]) => {
+    console.log("RETRIEVE INVENTORY")
     const inventoryOperationSet: Set<string> = new Set<string>()
+    const dayOperationsOfInventoryOp: DayOperationDTO[] = [];    
 
-    dayOperations.forEach((dayOperations) => {
-      const { id_work_day, id_inventory_operation } = dayOperations;
+    dayOperations.forEach((dayOperation) => {
+      const { id_work_day, id_inventory_operation } = dayOperation;
       if (id_work_day === idWorkDay && id_inventory_operation !== null) {
         inventoryOperationSet.add(id_inventory_operation);
-        setInvOpInDayOperations(dayOperations); 
+        dayOperationsOfInventoryOp.push(dayOperation);
       }
     });
-
+    console.log(dayOperationsOfInventoryOp)
+    setInvOpInDayOperations(dayOperationsOfInventoryOp); 
     setInventories(await retrieveInventoryOperationsByIds([ ...inventoryOperationSet ]));
   }
 
@@ -35,8 +47,9 @@ export function useInventoryOperations() {
       }
     })
     
-    
-    inventoryOperationOfTheSearchedType.forEach((invOp) => {
+
+    console.log("Inventories operation to retrieve: ", inventoryOperationTarget)
+    inventoryOperations.forEach((invOp) => {
       const { id_inventory_operation } = invOp;
       if(inventoryOperationTarget.has(id_inventory_operation)) 
         inventoryOperationOfTheSearchedType.push(invOp);

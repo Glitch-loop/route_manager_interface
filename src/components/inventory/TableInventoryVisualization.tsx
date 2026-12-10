@@ -11,15 +11,14 @@ import { DAY_OPERATIONS_ENUM } from '@/shared/enums/dayOperationsEnum';
 import { TRANSACTION_STATUS_ENUM } from '@/shared/enums/routeStatusEnum';
 
 
-const headerTitleTableStyle:string = 'h-32 w-28 flex flex-row justify-center items-center';
+const headerTitleTableStyle:string = 'min-w-[5rem] w-24';
 const viewTagHeaderTableStyle:string = 'w-full flex flex-row justify-center items-center';
-const textHeaderTableStyle:string = 'h-16 text-xl align-middle text-center text-black flex flex-row justify-center items-center';
+const textHeaderTableStyle:string = 'text-sm leading-tight text-center text-black';
 
-const rowTableStyle:string = 'h-32';
-const cellTableStyle:string = 'flex flex-row justify-center';
-const cellTableStyleWithAmountOfProduct:string = 'flex flex-row justify-center bg-amber-100';
+const cellTableStyle:string = 'text-center';
+const cellTableStyleWithAmountOfProduct:string = 'text-center bg-amber-100';
 const viewTagRowTableStyle:string = 'w-full flex flex-row items-center justify-center';
-const textRowTableStyle:string = 'text-xl text-center text-black flex flex-row justify-center';
+const textRowTableStyle:string = 'text-sm text-center text-black';
 
 
 
@@ -72,9 +71,9 @@ const TableInventoryVisualization = (
       || restockInventories.length > 0) ?
         <div className={`flex flex-row`}>
           {/* Datatable for the information for each concept */}
-          <div className='flex basis-full overflow-x-hidden'>
+          <div className='flex min-w-0 basis-full'>
             <TableContainer>
-              <Table>
+              <Table size="small" sx={{ '& .MuiTableCell-root': { padding: '6px 8px', textAlign: 'center' } }}>
                 {/* Header section */}
                 <TableHead>
                   <TableRow>
@@ -195,8 +194,7 @@ const TableInventoryVisualization = (
                       const finalOperationAmount = withdrawalAmount - inventoryOutflowAmount;
                       const inventoryIssueAmount = finalOperationAmount - returnedInventoryOperationAmount;
                       return (
-                        <TableRow className={`${rowTableStyle}`}
-                        key={product.id_product}>
+                        <TableRow key={product.id_product}>
                             <TableCell className={`${cellTableStyle}`}>
                             <div className={`${viewTagRowTableStyle}`}>
                               <span className={`${textRowTableStyle}`}>
