@@ -45,38 +45,29 @@ export async function retrieveInventoryOperationsByIds(id_inventory_operation: s
 export async function upsertInventoryOperations(operations: InventoryOperationServerModel[]): Promise<void> {
 		if (!operations || operations.length === 0) return;
 
+		const idInventoryOperations: string[] = operations.map((op) => op.id_inventory_operation);
+
 		try {
+			const existingOperations: InventoryOperationDTO[] = await retrieveInventoryOperationsByIds(idInventoryOperations);
+			const idExistingOperationsSet: Set<string> = new Set<string>(existingOperations.map((op) => op.id_inventory_operation));
+
 			for (const operation of operations) {
-				const { id_inventory_operation_type, id_inventory_operation, state } = operation;
+				const { id_inventory_operation, state } = operation;
 				
-				if (state === 0) {
-					const inventoryOperation: InventoryOperationServerModel[] = await apiClient.post<
-						InventoryOperationServerModel[], 
-						RetrieveInventoryOperationByIDRequest>('/inventories/operations/ids',
-						{
-							id_inventory_operation: [ id_inventory_operation ]
-						}
+				if (!idExistingOperationsSet.has(id_inventory_operation)) {
+					await apiClient.post<unknown, InventoryOperationServerModel[]>(
+						'/inventories/route',
+						[ operation ]
 					);
+				}
 
-					if (inventoryOperation.length === 0) {
-						// Inventory operation has not been registered before, so registering the inventory operation before reversing it.
-						await apiClient.post<unknown, InventoryOperationServerModel[]>(
-							'/inventories/route',
-							[ operation ]
-						);						
-					}
-
+				if (state === 0) {
 					await apiClient.post<unknown, ReverseInventoryOperationInterface>(
 						'/inventories/operations/reverse',
 						{
 							id_inventory_operation_to_reverse: operation.id_inventory_operation,
 							reversed_by: operation.id_user
 						}
-					);
-				} else {
-					await apiClient.post<unknown, InventoryOperationServerModel[]>(
-						'/inventories/route',
-						[ operation ]
 					);
 				}
 			}

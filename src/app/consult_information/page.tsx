@@ -622,6 +622,7 @@ export default function Page() {
     }
 
     let processedCount = 0;
+    let successfulCount = 0;
     const failedFiles: string[] = [];
 
     for (const file of files) {
@@ -631,8 +632,11 @@ export default function Page() {
         const csvText = await file.text();
         await replicateWorkDayShift(
           csvText,
-          (message) => toast.info(message, { style: {whiteSpace: "pre-line"}})
+          (message, type) => type === "info" 
+            ? toast.info(message, { style: {whiteSpace: "pre-line"}}) 
+            : toast.error(message, { style: {whiteSpace: "pre-line"}})
         );
+        successfulCount += 1;
       } catch (error) {
         console.error(`No se pudo procesar ${file.name}.`, error);
         setFileErrorReplicationMessage(`${file.name}\n`)
@@ -643,9 +647,9 @@ export default function Page() {
 
     if (fileReplicationMessage !== undefined || fileErrorReplicationMessage !== undefined) setFinishedSincronizationProcess(true);
 
-    if (processedCount > 0) {
+    if (successfulCount > 0) {
       toast.success(
-        `${processedCount} archivo(s) procesado(s) exitosamente.`
+        `${successfulCount} archivo(s) procesado(s) exitosamente.`
       );
     }
     if (failedFiles.length > 0) {
@@ -805,7 +809,7 @@ export default function Page() {
             <Button onClick={() => setWorkDayMenuSection("workDayActions")}>Día de trabajo</Button>
             <Button onClick={() => setWorkDayMenuSection("workDayOperations")}>Operaciones</Button>
           </ButtonGroup>
-          { workDay &&
+          { (workDay && workDayMenuSection === "workDayActions") &&
             <div className="sticky top-0 z-10 w-full bg-system-secondary-background text-center text-xl font-bold italic">
               <span>{`
                 ${capitalizeFirstLetterOfEachWord(getNameOfRouteDay(routes, workDay.id_route_day))} - 
@@ -813,14 +817,14 @@ export default function Page() {
               </span>
             </div>
           }
-          { workDay &&              
+          { (workDay && workDayMenuSection === "workDayActions") &&              
             <WorkDayShiftSummarize 
               workDayShift={workDay}
               workDayOperation={dayOperationsList}
               workDayTransactions={transactions}
               />
           }
-          { workDay &&
+          { (workDay && workDayMenuSection === "workDayActions") &&
             <CheckboxPicker
               mode="inline"
               items={markerOperationTypes.map((type) => ({

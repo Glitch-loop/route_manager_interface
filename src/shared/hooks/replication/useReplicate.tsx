@@ -23,11 +23,12 @@ import { parseBackupCsv } from "./parseBackupCsv";
 export default function useReplicate() {
   const replicateWorkDayShift = async (
     csvText: string, 
-    onNotifyParent: (message: string) => void 
+    onNotifyParent: (message: string, type:"info"|"error") => void 
       = () => {}
   ) => {
     const rowsToReplicate = parseBackupCsv(csvText); 
     let idWorkDay:string|null = null;
+    let hasSynchronizationErrors = false;
     
     const storesToReplicate: StoreServerModel[] = []; 
     const dayOperationToReplicate: DayOperationServerModel[] = []; 
@@ -51,44 +52,92 @@ export default function useReplicate() {
       - Transacciones: ${transactionToReplicate.length}
       - Operaciones de inventario: ${inventoryOperationToReplicate.length}
       - Operaciones de dia: ${dayOperationToReplicate.length}
-    `)
+    `, "info")
 
     // Syncing for start workday
     if (workDayInformationToReplicate.length > 0) {
       workDayInformationToReplicate.forEach((workDayInfo) => {
         idWorkDay = workDayInfo.id_work_day;
       });
-      onNotifyParent("Sincronizando días de trabajo (en caso de crear inventario).");
-      await upsertWorkdayInformations(workDayInformationToReplicate, true);
+      try {
+        onNotifyParent("Sincronizando días de trabajo (en caso de crear inventario).", "info");
+        await upsertWorkdayInformations(workDayInformationToReplicate, true);
+      } catch (error) {
+        hasSynchronizationErrors = true;
+        console.error("Error al sincronizar el inicio del día de trabajo.", error);
+        onNotifyParent("Ha ocurrido un error durante la creación (si es necesario) del día de trabajo.", "error");
+      }
     }
+    console.log("Ensuring workday exist")
     
-    
+
     if (storesToReplicate.length > 0) { 
-      onNotifyParent(`Sincronizando tiendas (${storesToReplicate.length}).`); 
-      await upsertStores(storesToReplicate); 
+      try {
+        onNotifyParent(`Sincronizando tiendas (${storesToReplicate.length}).`, "info");
+        await upsertStores(storesToReplicate);
+      } catch (error) {
+        hasSynchronizationErrors = true;
+        console.error("Error al sincronizar tiendas.", error);
+        onNotifyParent("Ha ocurrido un error al sincronizar tiendas.", "error");
+      }
     }
+    console.log("Finishing updating locations")
     
     if (transactionToReplicate.length > 0) { 
-      onNotifyParent(`Sincronizando transacciones (${transactionToReplicate.length}).`); 
-      await upsertRouteTransactions(transactionToReplicate); 
+      try {
+        onNotifyParent(`Sincronizando transacciones (${transactionToReplicate.length}).`, "info");
+        await upsertRouteTransactions(transactionToReplicate);
+      } catch (error) {
+        hasSynchronizationErrors = true;
+        console.error("Error al sincronizar transacciones.", error);
+        onNotifyParent("Ha ocurrido un error al sincronizar transacciones.", "error");
+      }
     }
+    console.log("Finishing updating transactions")
+    
     
     if (inventoryOperationToReplicate.length > 0) {
-      onNotifyParent(`Sincronizando operaciones de inventario (${inventoryOperationToReplicate.length}).`); 
-      await upsertInventoryOperations(inventoryOperationToReplicate);
+      try {
+        onNotifyParent(`Sincronizando operaciones de inventario (${inventoryOperationToReplicate.length}).`, "info");
+        await upsertInventoryOperations(inventoryOperationToReplicate);
+      } catch (error) {
+        hasSynchronizationErrors = true;
+        console.error("Error al sincronizar operaciones de inventario.", error);
+        onNotifyParent("Ha ocurrido un error al sincronizar operaciones de inventario.", "error");
+      }
     }
+    console.log("Finishing updating inv op")
+
     if (dayOperationToReplicate.length > 0 && idWorkDay !== null){ 
-      onNotifyParent(`Sincronizando operaciones de día de trabajo (${dayOperationToReplicate.length}).`);
-      await upsertDayOperations(workDayInformationToReplicate[workDayInformationToReplicate.length - 1].id_work_day, dayOperationToReplicate);
+      try {
+        onNotifyParent(`Sincronizando operaciones de día de trabajo (${dayOperationToReplicate.length}).`, "info");
+        await upsertDayOperations(workDayInformationToReplicate[workDayInformationToReplicate.length - 1].id_work_day, dayOperationToReplicate);
+      } catch (error) {
+        hasSynchronizationErrors = true;
+        console.error("Error al sincronizar operaciones de día de trabajo.", error);
+        onNotifyParent("Ha ocurrido un error al sincronizar operaciones de día de trabajo.", "error");
+      }
     }
+    console.log("Finishing updating day op")
+
 
     // Syncing for end workday
     if (workDayInformationToReplicate.length > 0) {
       workDayInformationToReplicate.forEach((workDayInfo) => {
         idWorkDay = workDayInfo.id_work_day;
       });
-      onNotifyParent("Sincronizando días de trabajo (en caso de finalizar inventario).");
-      await upsertWorkdayInformations(workDayInformationToReplicate, false);
+      try {
+        onNotifyParent("Sincronizando días de trabajo (en caso de finalizar inventario).", "info");
+        await upsertWorkdayInformations(workDayInformationToReplicate, false);
+      } catch (error) {
+        hasSynchronizationErrors = true;
+        console.error("Error al sincronizar el cierre del día de trabajo.", error);
+        onNotifyParent("Ha ocurrido un error durante la finalización del día de trabajo.", "error");
+      }
+    }
+    console.log("Finishing work day")
+    if (hasSynchronizationErrors) {
+      throw new Error("No se pudieron sincronizar todos los conceptos del archivo.");
     }
   }
 

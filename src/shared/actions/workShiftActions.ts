@@ -31,7 +31,7 @@ interface ListWorkDaysOptions {
   end_date_end_work_day?: string,
   final_pretty_cash?: number[],
   id_route_day?: string[],
-  id_vendor?: string[],
+  id_user?: string[],
   id_pay_stub?: string[]
 }
 
@@ -154,8 +154,8 @@ export async function retrieveWorkDays(options?: ListWorkDaysOptions):Promise<Wo
       searchParams.set('id_route_day', options.id_route_day.join(','));
     }
 
-    if (options?.id_vendor?.length) {
-      searchParams.set('id_vendor', options.id_vendor.join(','));
+    if (options?.id_user?.length) {
+      searchParams.set('id_user', options.id_user.join(','));
     }
 
     if (options?.id_pay_stub?.length) {
@@ -194,8 +194,6 @@ export async function upsertWorkdayInformations(informations: WorkDayInformation
     const workDayInformationServerModel = await retrieveWorkDayById([ id_work_day ]);
 
     if (isDayStarting) {
-      console.log("work day to insert: ", informations)
-      console.log("work day information server model: ", workDayInformationServerModel)
       if(workDayInformationServerModel.length === 0) {
         await apiClient.post<WorkDayInformationServerModel, WorkDayInformationServerModel>(
           '/business-operation-route/work-days',
@@ -226,11 +224,15 @@ export async function upsertDayOperations(idWorkDay: string, operations: DayOper
   if (!operations || operations.length === 0) return;
 
   try {
+    const operationDays = await listDayOpertions({id_work_day: [ idWorkDay ]});
+    const idExistingOperationDaysSet:Set<string> = new Set<string>([ ...operationDays.map((dayOp) => dayOp.id_day_operation) ]);
+    const operationsToUpsert = operations.filter((op) => !idExistingOperationDaysSet.has(op.id_work_day_operation));
+
     await apiClient.post<unknown, UpsertDayOperations>(
       '/business-operation-route/work-days/operations',
       {
         id_work_day: idWorkDay, 
-        operations: operations
+        operations: operationsToUpsert
       }
     );
   } catch (error: any) {

@@ -82,7 +82,7 @@ export async function insertStores(stores: LocationDTO[]): Promise<void> {
         updated_at: store.updated_at,
         address_reference: store.address_reference ?? undefined,
       };
-      console.log(store)
+
       await apiClient.post<void, CreateLocationRequestInterface>('/clients/locations', body);
     }
   } catch (error: unknown) {
@@ -197,7 +197,6 @@ export async function upsertStores(stores: StoreServerModel[]): Promise<void> {
 
   try {
     for (const store of stores) {
-      
       /*
         Note for the correct request for this endpoint (14-07-26) (PATCH)
 
