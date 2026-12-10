@@ -23,20 +23,8 @@ import {
 } from "@/interfaces/interfaces";
 
 // Controllers
-import { getStoresByDate } from "@/controllers/WorkDayController";
 import { getAllVendors } from "@/controllers/VendorController";
-import {
-  getRouteTransactionsFromWorkDay,
-  getRouteTransactionOperationsFromWorkDay,
-  getRouteTransactionOperationDescriptionsFromWorkDay,
-} from "@/controllers/RouteTransactionsController";
-import {
-  getInventoryOperationsOfWorkDay,
-  getInventoryOperationDescriptionsOfWorkDay,
-  getTotalInventoriesOfAllStoresByIdOperationType,
-} from "@/controllers/InventoryController";
 
-import { getAllConceptOfProducts } from "@/controllers/ProductController";
 
 // Components
 import DateRangePicker from "@/components/general/DateRangePicker";
@@ -113,6 +101,7 @@ import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
 import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 import useReplicate from "@/shared/hooks/replication/useReplicate";
+import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
@@ -200,11 +189,6 @@ export default function Page() {
   const pendingMarkerScroll = useRef<string | null>(null);
   const markerHighlightObserver = useRef<IntersectionObserver | null>(null);
   const markerHighlightAnimation = useRef<Animation | null>(null);
-  // const [routes, setRoutes] = useState<IRoute[]>([]);
-
-  // States related to stores
-  // const [stores, setStores] = useState<IStore[]>([]);
-
   // States related to route transactions
   const [routeTransactions, setRouteTransactions] = useState<
     IRouteTransaction[] | undefined
@@ -218,9 +202,6 @@ export default function Page() {
   ] = useState<IRouteTransactionOperationDescription[] | undefined>(undefined);
 
   // States related to product inventory
-  const [inventoryOperations, setInventoryOperations] = useState<
-    IInventoryOperation[] | undefined
-  >(undefined);
   const [inventoryOperationDescriptions, setInventoryOperationDescriptions] =
     useState<IInventoryOperationDescription[] | undefined>(undefined);
   const [productsInventory, setProductsInventory] = useState<
@@ -273,6 +254,16 @@ export default function Page() {
   const {
     replicateWorkDayShift
   } = useReplicate();
+
+  const {
+    inventoryOperations,
+    handleRetrieveAllInventoryOperationFromWorkDay,
+    handleRetrieveInventoryOperationFromState 
+  } = useInventoryOperations();
+
+  const {
+    products
+  } = useProducts();
 
   useEffect(() => {
     const observerRef = markerHighlightObserver;
@@ -511,7 +502,7 @@ export default function Page() {
       )
     );
     fetchTransactions({id_work_day: [ idWorkDaySelected ]});
-    console.log(dayOperationsList)
+    handleRetrieveAllInventoryOperationFromWorkDay(idWorkDaySelected, dayOperationsList);
   }
 
   const handleSelectDayOperation = (idDayOperationselected: string) => {
@@ -924,6 +915,13 @@ export default function Page() {
         </ButtonGroup>
         { workDayMainSection === "workDayDetails" &&
           <div className="overflow-y-auto h-full">
+            <TableInventoryVisualization 
+              inventory={products}
+              initialInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.start_shift_inventory)?.at(0)}
+              restockInventories={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.restock_inventory) ?? []}
+              returnedInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.end_shift_inventory)?.at(0)}
+              routeTransactions={transactions}
+              />
             <SummarizeRouteTransacionsOfTheDay
               products={productsMap}
               locations={mapStores}
