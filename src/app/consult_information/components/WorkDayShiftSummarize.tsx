@@ -18,6 +18,7 @@ export default function WorkDayShiftSummarize({
   workDayOperation,
   workDayTransactions,
 }: WorkDayShiftSummarizeProps) {
+  const { final_petty_cash } = workDayShift;
   const operations = workDayOperation.filter((operation) => operation.id_work_day === workDayShift.id_work_day);
   const transactions = workDayTransactions.filter(
     (transaction) => transaction.id_work_day === workDayShift.id_work_day && transaction.state === TRANSACTION_STATUS_ENUM.ACTIVE
@@ -102,6 +103,12 @@ export default function WorkDayShiftSummarize({
         <p className="text-lg font-bold">${(totalSales + totalRepositions - totalReturns).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         <p className="text-sm">Total dinero a traer en efectivo</p>
       </div>
+      {final_petty_cash !== null &&
+        <div>
+          <p className="text-lg font-bold">${(final_petty_cash).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+          <p className="text-sm">Dinero recibido (efectivo)</p>
+        </div>
+      }
       <div>
         <p className="text-lg font-bold">${totalSales.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
         <p className="text-sm">Total de ventas</p>

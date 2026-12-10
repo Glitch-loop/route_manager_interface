@@ -100,8 +100,10 @@ import MarkerClickComponent from "@/app/consult_information/components/MarkerCli
 import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
 import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
+import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
 import useReplicate from "@/shared/hooks/replication/useReplicate";
 import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
+import TableProductDevolutionInventoryOperationVisualization from "@/components/inventory/TableProductDevolutionInventoryOperationVisualization";
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
@@ -264,6 +266,23 @@ export default function Page() {
   const {
     products
   } = useProducts();
+
+  const transactionTotals = transactions.reduce(
+    (totals, transaction) => {
+      if (transaction.id_work_day !== workDay?.id_work_day || transaction.state !== TRANSACTION_STATUS_ENUM.ACTIVE) {
+        return totals;
+      }
+
+      return {
+        sales: totals.sales + calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.sales, transaction),
+        reposition: totals.reposition + calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.product_reposition, transaction),
+        devolution: totals.devolution + calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.product_devolution, transaction),
+      };
+    },
+    { sales: 0, reposition: 0, devolution: 0 }
+  );
+  const devolutionDifference = transactionTotals.reposition - transactionTotals.devolution;
+  const cashTotal = transactionTotals.sales + devolutionDifference;
 
   useEffect(() => {
     const observerRef = markerHighlightObserver;
@@ -923,6 +942,22 @@ export default function Page() {
                 returnedInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.end_shift_inventory)?.at(0)}
                 routeTransactions={transactions}
                 />
+            }
+            { inventoryOperations !== null &&
+              <TableProductDevolutionInventoryOperationVisualization 
+                availableProducts={products}
+                devolutionInventory={handleRetrieveInventoryOperationFromState(DAY_OPERATIONS_ENUM.product_devolution_inventory) ?? []}
+                routeTransactionOperations={transactions}
+                />
+            }
+            { inventoryOperations !== null &&
+              <div className="flex flex-col">
+                <span>Dinero de acuerdo con las ventas: {formatNumberAsAccountingCurrency(transactionTotals.sales)}</span>
+                <span>Dinero de acuerdo con el cambio: {formatNumberAsAccountingCurrency(transactionTotals.reposition)}</span>
+                <span>Dinero de acuerdo con la devolución: {formatNumberAsAccountingCurrency(transactionTotals.devolution)}</span>
+                <span>Diferencia (cambio - devolución): {formatNumberAsAccountingCurrency(devolutionDifference)}</span>
+                <span>Dinero a traer en efectivo (ventas + diferencia): {formatNumberAsAccountingCurrency(cashTotal)}</span>
+              </div>
             }
             <SummarizeRouteTransacionsOfTheDay
               products={productsMap}
