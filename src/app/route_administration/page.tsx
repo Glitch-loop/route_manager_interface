@@ -578,6 +578,16 @@ export default function Page() {
     }
   };
 
+  const handleSelectMarker = (selectedMarker: IMapMarker | null) => {
+    if (selectedMarker !== null) {
+      const { id_group, id_marker} = selectedMarker;
+        if (effectRouteDay.has(id_group)) {
+          const routeDayEffect = effectRouteDay.get(id_group);
+          handleUpdateRouteDayEffects(id_group, {...routeDayEffect!, selectedLocation: id_marker});
+        }
+    }
+  }
+
   return (
     <div className="h-full w-full overflow-hidden flex flex-row bg-system-primary-background rounded-lg">
       {/* Confirmation dialog for unselecting route day */}
@@ -770,7 +780,7 @@ export default function Page() {
           <MarkerMap
             markers={[...markers, ...routeDayLocationMarkers]}
             idMarkerSelected={selectedLocation}
-            setIdMarkerSelected={() => {}}
+            onSelectMarker={handleSelectMarker}
             onCoordSelected={handleCoordSelected}
             isSelecting={isSelectingStoreCoordinate || searchByCoords}
           />

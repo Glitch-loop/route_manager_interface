@@ -27,12 +27,17 @@ interface ListDayOperationsOptions {
 interface ListWorkDaysOptions {
   limit?: number;
   nextItem?: string;
-  start_date_start_work_day?: string,  
-  end_date_end_work_day?: string,
-  final_pretty_cash?: number[],
-  id_route_day?: string[],
-  id_user?: string[],
-  id_pay_stub?: string[]
+  start_date_work_day_start_range?: string;
+  start_date_work_day_end_range?: string;
+  finish_date_work_day_start_range?: string;
+  finish_date_work_day_end_range?: string;
+  final_pretty_cash_start_range?: number;
+  final_pretty_cash_end_range?: number;
+  id_route_day?: string[];
+  id_user?: string[];
+  id_pay_stub?: string[];
+  null_finish_date_work_day?: boolean;
+  null_final_pretty_cash?: boolean;
 }
 
 interface UpsertDayOperations {
@@ -138,16 +143,28 @@ export async function retrieveWorkDays(options?: ListWorkDaysOptions):Promise<Wo
       searchParams.set('next_item', options.nextItem);
     }
 
-    if (options?.start_date_start_work_day) {
-      searchParams.set('start_date_start_work_day', options.start_date_start_work_day);
+    if (options?.start_date_work_day_start_range) {
+      searchParams.set('start_date_work_day_start_range', options.start_date_work_day_start_range);
     }
 
-    if (options?.end_date_end_work_day) {
-      searchParams.set('end_date_end_work_day', options.end_date_end_work_day);
+    if (options?.start_date_work_day_end_range) {
+      searchParams.set('start_date_work_day_end_range', options.start_date_work_day_end_range);
     }
 
-    if (options?.final_pretty_cash?.length) {
-      searchParams.set('final_pretty_cash', options.final_pretty_cash.join(','));
+    if (options?.finish_date_work_day_start_range) {
+      searchParams.set('finish_date_work_day_start_range', options.finish_date_work_day_start_range);
+    }
+
+    if (options?.finish_date_work_day_end_range) {
+      searchParams.set('finish_date_work_day_end_range', options.finish_date_work_day_end_range);
+    }
+
+    if (options?.final_pretty_cash_start_range !== undefined) {
+      searchParams.set('final_pretty_cash_start_range', String(options.final_pretty_cash_start_range));
+    }
+
+    if (options?.final_pretty_cash_end_range !== undefined) {
+      searchParams.set('final_pretty_cash_end_range', String(options.final_pretty_cash_end_range));
     }
 
     if (options?.id_route_day?.length) {
@@ -160,6 +177,14 @@ export async function retrieveWorkDays(options?: ListWorkDaysOptions):Promise<Wo
 
     if (options?.id_pay_stub?.length) {
       searchParams.set('id_pay_stub', options.id_pay_stub.join(','));
+    }
+
+    if (options?.null_finish_date_work_day !== undefined) {
+      searchParams.set('null_finish_date_work_day', String(options.null_finish_date_work_day));
+    }
+
+    if (options?.null_final_pretty_cash !== undefined) {
+      searchParams.set('null_final_pretty_cash', String(options.null_final_pretty_cash));
     }
 
     const urlToRequest = `/business-operation-route/work-days?${searchParams.toString()}`;

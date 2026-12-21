@@ -181,9 +181,6 @@ export default function Page() {
   const [loadingWorkDays, setLoadingWorkDays] = useState(true);
   const [workDaysError, setWorkDaysError] = useState<string | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
-  const [ fileReplicationMessage, setFileReplicationMessage ] = useState<string|undefined>(undefined);
-  const [ fileErrorReplicationMessage, setFileErrorReplicationMessage ] = useState<string|undefined>(undefined);
-  const [ finishedSincronizationProcess, setFinishedSincronizationProcess ] = useState<boolean>(false);
 
   // -- Refs --
   const operationsPanelRef = useRef<HTMLDivElement | null>(null);
@@ -515,6 +512,7 @@ export default function Page() {
     const dayOperationsList:DayOperationDTO[] =  await listDayOpertions({
       id_work_day: [ idWorkDaySelected ]
     });
+    console.log("Day operations: ", dayOperationsList)
     setDayOperationsList(
       [...dayOperationsList].sort((dayOpA, dayOpB) =>
         new Date(dayOpA.created_at).getTime() - new Date(dayOpB.created_at).getTime()
@@ -578,29 +576,25 @@ export default function Page() {
   };
 
   const handleRetriveWorkDays = async (): Promise<void> => {  
-    console.log("Retreving from: ", startDateSelected, " to ", endDateSelected)
     let idVendors: string[]|undefined = undefined;
     if (startDateSelected !== null && endDateSelected !== null) {
       if (!startDateSelected.isValid() || !endDateSelected.isValid() || startDateSelected.isAfter(endDateSelected, "day")) {
         console.error("El rango de fechas seleccionado no es válido.");
         return;
       }
-      
-      if (selectedVendors.length > 0) {
-        idVendors = selectedVendors.map((vendor) => { return vendor.id_user; })
-        console.log("ID vendors to search", idVendors)
-      }
-
-      const workDays:WorkDayInformationDTO[] = await retrieveWorkDays(
-        {
-          start_date_start_work_day:  startDateSelected.toISOString(),
-          end_date_end_work_day:  endDateSelected.toISOString(),
-          id_vendor: idVendors
-        }
-      );
-
-      setDefaultWorkDays(workDays)
     }
+    if (selectedVendors.length > 0) {
+      idVendors = selectedVendors.map((vendor) => { return vendor.id_user; })
+    }
+    
+    const workDays:WorkDayInformationDTO[] = await retrieveWorkDays(
+      {
+        start_date_work_day_start_range:  startDateSelected ? startDateSelected.toISOString() : undefined,
+        start_date_work_day_end_range:  endDateSelected ? endDateSelected.toISOString() : undefined,
+        id_user: idVendors
+      }
+    );
+    setDefaultWorkDays(workDays)
   }
 
   const handleChangeRangedate = (fromDate: Dayjs, toDate: Dayjs) => {
@@ -625,10 +619,21 @@ export default function Page() {
     let successfulCount = 0;
     const failedFiles: string[] = [];
 
+    const syncProcessToastId = toast.loading(`Archivo actual: 0/${files.length}.`, { toastId: 'sync-process'});
+    
     for (const file of files) {
+      let replicationProcessResultMessage: string = `Archivo procesado exitosamente: ${file.name}`;
+      let processCompletedSuccessfully: boolean = true;
+      const toastId = toast.loading(`Procesando archivo: ${file.name}.`, { toastId: file.name });
       try {
         processedCount += 1;
-        setFileReplicationMessage(`Archivo actual: ${processedCount}/${files.length}`);
+        toast.update(syncProcessToastId, {
+          render: `Archivo actual: ${processedCount}/${files.length}`,
+          type: "info",
+          isLoading: false,
+          autoClose: false,
+          closeButton: false
+        });
         const csvText = await file.text();
         await replicateWorkDayShift(
           csvText,
@@ -637,20 +642,27 @@ export default function Page() {
             : toast.error(message, { style: {whiteSpace: "pre-line"}})
         );
         successfulCount += 1;
-      } catch (error) {
-        console.error(`No se pudo procesar ${file.name}.`, error);
-        setFileErrorReplicationMessage(`${file.name}\n`)
-        failedFiles.push(file.name);
-        setFinishedSincronizationProcess(true);
+      } catch {
+        // toast.error("", { autoClose: false, closeButton: true});
+        replicationProcessResultMessage = `No se pudo procesar ${file.name}`;
+        processCompletedSuccessfully = false;
+
+        // failedFiles.push(file.name);
+        // setFinishedSincronizationProcess(true);
+      } finally {
+        toast.update(syncProcessToastId, { closeButton: true });
+        toast.update(toastId, {
+          render: replicationProcessResultMessage,
+          type: processCompletedSuccessfully ? "success" : "error",
+          isLoading: false,
+          autoClose: false,
+          closeButton: true
+        });
       }
     }
 
-    if (fileReplicationMessage !== undefined || fileErrorReplicationMessage !== undefined) setFinishedSincronizationProcess(true);
-
     if (successfulCount > 0) {
-      toast.success(
-        `${successfulCount} archivo(s) procesado(s) exitosamente.`
-      );
+      toast.success(`${successfulCount} archivo(s) procesado(s) exitosamente.`, { autoClose: false, closeButton: true });
     }
     if (failedFiles.length > 0) {
       toast.error(
@@ -658,13 +670,6 @@ export default function Page() {
       );
     }
   }
-
-  const handleConfirmMessageReception = async () => {
-    setFileReplicationMessage(undefined)
-    setFileErrorReplicationMessage(undefined);
-    setFinishedSincronizationProcess(false);
-  }
-  
 
   return (
   <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
@@ -692,18 +697,6 @@ export default function Page() {
                       onChange={async (event) => handleReplicateFiles(event)}
                     />
                 </Button>
-                { fileReplicationMessage &&
-                  <span className={"whitespace-pre-line text-center"}>{fileReplicationMessage}</span>
-                }
-                { fileErrorReplicationMessage &&
-                  <span className={"mt-2 whitespace-pre-line"}>Archivos con problemas durante la sincronización{'\n'}{fileErrorReplicationMessage}</span>
-                }
-                { ((fileReplicationMessage !== undefined || fileErrorReplicationMessage !== undefined) && finishedSincronizationProcess) &&
-                  <Button
-                    component="label"
-                    variant="contained"
-                    onClick={handleConfirmMessageReception}>Enterado</Button>
-                }
               </div>
               <h3 className="text-lg font-bold">Rango fecha de busqueda</h3>
               <RangeDateSelection
@@ -759,7 +752,6 @@ export default function Page() {
                   const startDate = dayjs(start_date);
                   const today = dayjs();
                   let currentStatus: workDayStatusType | undefined;
-                  console.log("Currnet day: ", day)
                   if (startDate.isSame(today, "day") && finish_date === null && final_petty_cash === null) {
                     currentStatus = "on-going";
                   } else if (startDate.isBefore(today, "day") && (finish_date === null || final_petty_cash === null)) {

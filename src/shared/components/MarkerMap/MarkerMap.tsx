@@ -32,7 +32,7 @@ import { generateUUIDv4 } from "@/utils/generalUtils";
 interface MarkerMapProps {
   markers: IMapMarker[];
   idMarkerSelected: string | null;
-  setIdMarkerSelected: (id: string | null) => void;
+  onSelectMarker: (markerClicked: IMapMarker | null) => void;
   onCoordSelected: (clickCoordinates: coordinates | IMapMarker | null) => void;
   isSelecting?: boolean | undefined;
   children?: React.ReactNode;
@@ -41,7 +41,7 @@ interface MarkerMapProps {
 interface MapContentProps {
   markers: IMapMarker[];
   idMarkerSelected: string | null;
-  setIdMarkerSelected: (id: string | null) => void;
+  onSelectMarker: (markerClicked: IMapMarker | null) => void;
   onCoordSelected: (clickCoordinates: MapMouseEvent | IMapMarker | null) => void;
 }
 
@@ -51,7 +51,12 @@ const MAP_ID = "marker-map";
 const GOOGLE_MAPS_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID || "default-map-id";
 
 // Inner component that has access to the map instance
-function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSelected }: MapContentProps) {
+function MapContent({ 
+  markers, 
+  idMarkerSelected, 
+  onSelectMarker, 
+  onCoordSelected 
+}: MapContentProps) {
   const map = useMap(MAP_ID);
   const [clickedMarker, setClickedMarker] = useState<IMapMarker | null>(null);
   const [hoveredMarker, setHoveredMarker] = useState<IMapMarker | null>(null);
@@ -93,7 +98,7 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
 
     // Set clicked marker to show callout
     setClickedMarker(marker);
-    setIdMarkerSelected(marker.id_marker);
+    onSelectMarker(marker);
 
     // Center map on clicked marker
     if (map) {
@@ -137,7 +142,7 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
 
   const handleCloseMarkerInfo = () => {
     setClickedMarker(null);
-    setIdMarkerSelected(null);
+    onSelectMarker(null);
   }
 
   return (
@@ -224,7 +229,7 @@ function MapContent({ markers, idMarkerSelected, setIdMarkerSelected, onCoordSel
 export default function MarkerMap({ 
   markers, 
   idMarkerSelected, 
-  setIdMarkerSelected, 
+  onSelectMarker, 
   onCoordSelected,
   isSelecting,
   children
@@ -273,7 +278,7 @@ export default function MarkerMap({
         <MapContent 
           markers={markers} 
           idMarkerSelected={idMarkerSelected} 
-          setIdMarkerSelected={setIdMarkerSelected}
+          onSelectMarker={onSelectMarker}
           onCoordSelected={handleCoordSelected} 
         />
 
