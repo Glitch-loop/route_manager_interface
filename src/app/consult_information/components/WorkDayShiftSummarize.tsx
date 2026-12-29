@@ -123,19 +123,19 @@ export default function WorkDayShiftSummarize({
       </div>
       { minDate && maxDate &&
         <div>
-          <p className="text-lg font-bold">{differenceBetweenDatesWithFormat(dayjs(minDate).toISOString(), dayjs(maxDate).toISOString())}</p>
+          <p className="text-lg font-bold">{differenceBetweenDatesWithFormat(dayjs(minDate).toISOString(), dayjs(maxDate).toISOString())} Hrs</p>
           <p className="text-sm">Duración de ruta</p>
         </div>
       }
       { minDate &&
         <div>
-          <p className="text-lg font-bold">{dayjs(minDate).format('hh:mm:ss')}</p>
+          <p className="text-lg font-bold">{dayjs(minDate).format('hh:mm:ss A')}</p>
           <p className="text-sm">Primera operación</p>
         </div>
       }
       { maxDate &&
         <div>
-          <p className="text-lg font-bold">{dayjs(maxDate).format('hh:mm:ss')}</p>
+          <p className="text-lg font-bold">{dayjs(maxDate).format('hh:mm:ss A')}</p>
           <p className="text-sm">Última operación</p>
         </div>
       }

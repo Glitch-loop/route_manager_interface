@@ -71,6 +71,7 @@ export default function ColumnsContainer({
     = useState<Map<string, RouteDayActionStateType>>(new Map<string, RouteDayActionStateType>());
   const [hoveredStore, setHoveredStore] = useState<LocationDTO | null>(null);
   const [locationSelected, setLocationSelected] = useState<string|null>(null);
+
   // While dragging, the internal state changes on every "over" event. Syncing each one with
   // the parent makes it send back stale orders that overwrite the ongoing drag.
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -198,20 +199,6 @@ export default function ColumnsContainer({
     setLocationSelected(selectedId);
   }, [routeDayEffects]);
 
-  // Handle the approach to selected client by scrolling to ref
-  useEffect(() => {
-    if (locationSelected === null) {
-      return;
-    }
-
-    const selectedLocationElement = locationRefs.current.get(locationSelected);
-    if (selectedLocationElement) {
-      selectedLocationElement.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [locationSelected]);
-
-
-
   // --Handlers--
   const handleDateRangeChange = (start: Dayjs | null, end: Dayjs | null) => {
     setStartDateSelected(start);
@@ -325,7 +312,6 @@ export default function ColumnsContainer({
       1. If the item is not in the data structure then the user has selected it.
       2. If the items is already in the structure then the user is unselected it.
     */
-    console.log("idRouteDayLocation: ", idRouteDayLocation)
     if (routeDayActionStateMap.has(idRouteDay)) {
       const routeDayActionState = routeDayActionStateMap.get(idRouteDay)!
       const { isDeletedMode } = routeDayActionState;
@@ -414,6 +400,41 @@ export default function ColumnsContainer({
     onCloseRouteDay(idRouteDay);
   }
 
+  const handleLocateStore = (position: "first" | "last" | "custom", place: number|null, idRouteDay: string, idRouteDayLocation: string) => {
+    if (position === "custom" && (place === null || !Number.isInteger(place) || place < 0)) {
+      console.error("Invalid route position:", place);
+      return;
+    }
+
+    setRouteDaysInModification((prev) => {
+      const locations = prev[idRouteDay];
+      if (!locations) {
+        console.error(`Route day ${idRouteDay} was not found.`);
+        return prev;
+      }
+
+      const currentIndex = locations.findIndex((location) => location.id_route_day_store === idRouteDayLocation);
+      if (currentIndex === -1) {
+        console.error(`Location ${idRouteDayLocation} was not found in route day ${idRouteDay}.`);
+        return prev;
+      }
+
+      const targetIndex = position === "custom" && place !== null
+        ? Math.max(0, Math.min(place - 1, locations.length - 1))
+        : position === "first" ? 0 : locations.length - 1;
+      if (currentIndex === targetIndex) return prev;
+
+      const reordered = [...locations];
+      const [movedLocation] = reordered.splice(currentIndex, 1);
+      reordered.splice(targetIndex, 0, movedLocation);
+
+      return {
+        ...prev,
+        [idRouteDay]: reordered.map((location, index) => ({ ...location, position_in_route: index })),
+      };
+    });
+  }
+
   return (
   <div className="w-full h-full bg-system-secondary-background flex flex-row p-2">
     <div className="flex basis-1/5 items-center flex-col shrink-0  bg-system-third-background p-1 rounded-lg gap-2">
@@ -499,6 +520,7 @@ export default function ColumnsContainer({
                 onHoverStore={setHoveredStore}
                 >
               <div className="overflow-auto">
+
                 {items.map((sortableItem, index) => {
                   let isSelected: boolean = false;
                   const { id_location, id } = sortableItem;
@@ -514,7 +536,6 @@ export default function ColumnsContainer({
                     // In normal mode, check if this is the selected location in the route day effect
                     isSelected = currentRouteDayEffect.selectedLocation === id;
                   }
-                  
                   return (
                     <div
                       key={sortableItem.id}
@@ -533,6 +554,7 @@ export default function ColumnsContainer({
                         column={column} 
                         locationData={locationData}
                         onSelectItem={handleSelectRouteDayLocation}
+                        onLocateItem={isEditable && !isDeletedMode ? handleLocateStore : undefined}
                         isDraggable={isEditable}
                         isSelectable={isDeletedMode}
                         isSelected={isSelected}/>

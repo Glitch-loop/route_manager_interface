@@ -92,9 +92,8 @@ export default function RouteDayStoreContainer({
   const [inputValue, setInputValue] = useState<string>("");
   const [onlyViewMode, setOnlyViewMode] = useState<boolean>(true);
   const [showInformation, setShowInformation] = useState<boolean>(true);
-  const [searchStoreBy, setSearchStoreBy] = useState<"name" | "address">(
-    "name",
-  );
+  const [searchStoreBy, setSearchStoreBy] 
+    = useState<"name" | "address">("name");
   const [menuExpanded, setMenuExpanded] = useState<boolean>(true);
   const [colorSelected, setColorSelected] = useState<string>(
     routeDayEffectsMap.get(idRouteDayColumn)?.assignedColor ?? "#000000",
@@ -590,6 +589,7 @@ export default function RouteDayStoreContainer({
                 >
                   <div
                     onClick={() => {
+                      console.log("Right click")
                       handleSelect(id_route_day_store);
                     }}
                     className={"relative p-2"}

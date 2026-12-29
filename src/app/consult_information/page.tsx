@@ -104,6 +104,7 @@ import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
 import useReplicate from "@/shared/hooks/replication/useReplicate";
 import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
 import TableProductDevolutionInventoryOperationVisualization from "@/components/inventory/TableProductDevolutionInventoryOperationVisualization";
+import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
@@ -559,7 +560,13 @@ export default function Page() {
     panel.scrollTo({ top, behavior: "smooth" });
   };
 
-  const handleMarkerSelected = (idMarkerSelected: string | null) => {
+  const handleMarkerSelected = (selectedMarker: IMapMarker | null) => {
+    let idMarkerSelected:string|null = null;
+    if (selectedMarker !== null) {
+      const { id_marker } = selectedMarker;
+      idMarkerSelected = id_marker;
+    }
+    
     setSelectedMarker(idMarkerSelected);
     if (idMarkerSelected === null) {
       pendingMarkerScroll.current = null;
@@ -966,7 +973,8 @@ export default function Page() {
         <MarkerMap 
           markers={markers} 
           idMarkerSelected={selectedMarker} 
-          setIdMarkerSelected={handleMarkerSelected}
+          // onSelectMarker={handleMarkerSelected}
+          onSelectMarker={handleMarkerSelected}
           onCoordSelected={() => {}}
           // isSelecting
         />
