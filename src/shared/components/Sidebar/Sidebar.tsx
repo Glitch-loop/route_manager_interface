@@ -1,59 +1,51 @@
-import ButtonWithNotification from "./ButtonWithNotificaion";
+//UI components
+import ButtonWithNotification from "@/shared/components/Sidebar/ButtonWithNotificaion";
 
 const Sidebar = () => {
   return (
-    <aside
-      className={`h-full w-full flex flex-col items-center 
-            `}
-    >
+    <aside className="h-full w-full flex flex-col items-center">
       <div className="my-2 w-11/12">
         <ButtonWithNotification
-          label={"Menú principal"}
+          label="Menú principal"
           notificationAlert={false}
-          href={"/"}
-        />
-      </div>
-      <div className="my-2  w-11/12">
-        <ButtonWithNotification
-          label={"Comisiones"}
-          href={"/comissions"}
+          href="/"
         />
       </div>
       <div className="my-2 w-11/12">
-        <ButtonWithNotification label={"Auditoria"} />
+        <ButtonWithNotification label="Comisiones" href="/comissions" />
       </div>
       <div className="my-2 w-11/12">
-        <ButtonWithNotification label={"Operaciones de inventario"} />
+        <ButtonWithNotification label="Auditoria" />
+      </div>
+      <div className="my-2 w-11/12">
+        <ButtonWithNotification label="Operaciones de inventario" />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
-          label={"Consultar información"}
-          href={"/consult_information"}
+          label="Consultar información"
+          href="/consult_information"
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
-          label={"Administración de rutas"}
-          href={"/route_administration"}
+          label="Administración de rutas"
+          href="/route_administration"
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
-          label={"Administración de productos"}
-          href={"/products"}
+          label="Administración de productos"
+          href="/products"
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
-          label={"Administración de vendedores"}
-          href={"/vendors"}
+          label="Administración de vendedores"
+          href="/vendors"
         />
       </div>
       <div className="my-2 w-11/12">
-        <ButtonWithNotification
-          label={"Analiticas"}
-          href={"/analytics"}
-        />
+        <ButtonWithNotification label="Analiticas" href="/analytics" />
       </div>
     </aside>
   );
