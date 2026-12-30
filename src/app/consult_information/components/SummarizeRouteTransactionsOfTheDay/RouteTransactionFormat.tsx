@@ -12,7 +12,7 @@ import type { RouteTransactionFormatProps } from "@/app/consult_information/comp
 import SectionTitle from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/SectionTitle";
 import TotalsSummarize from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/TotalsSummarize";
 import ProductTableRouteTransaction from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/ProductTableRouteTransaction";
-import AccountabilityTypeSummarizeProcess from "@/components/general/AccountabilityTypeSummarizeProcess";
+import AccountabilityTypeSummarizeProcess from "@/app/consult_information/components/AccountabilityTypeSummarizeProcess/AccountabilityTypeSummarizeProcess";
 
 // Utils
 import { formatToCurrency } from "@/utils/saleFunctionUtils";

@@ -8,7 +8,7 @@ import type { IAccountabilityItem } from "@/interfaces/interfaces";
 import type { TotalsSummarizeProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 // UI components
-import AccountabilityTypeSummarizeProcess from "@/components/general/AccountabilityTypeSummarizeProcess";
+import AccountabilityTypeSummarizeProcess from "@/app/consult_information/components/AccountabilityTypeSummarizeProcess/AccountabilityTypeSummarizeProcess";
 
 // Utils
 import { calculateChange, formatToCurrency } from "@/utils/saleFunctionUtils";
