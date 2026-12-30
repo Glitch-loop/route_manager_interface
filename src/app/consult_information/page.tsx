@@ -74,7 +74,7 @@ import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayS
 import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
 import TableInventoryVisualization from "@/shared/components/inventory/TableInventoryVisualization";
 import { ConsolidatedDayMatrixPDFDocument } from "@/app/consult_information/reports/consolidated_day_matrix/ConsolidatedDayMatrixPDFDocument";
-import SummarizeRouteTransacionsOfTheDay from "@/components/route_tranactions/SummarizeRouteTransacionsOfTheDay";
+import SummarizeRouteTransacionsOfTheDay from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/SummarizeRouteTransacionsOfTheDay";
 import TableProductDevolutionInventoryOperationVisualization from "@/shared/components/inventory/TableProductDevolutionInventoryOperationVisualization";
 
 // Utils
