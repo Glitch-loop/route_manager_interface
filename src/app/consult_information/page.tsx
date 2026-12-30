@@ -29,7 +29,6 @@ import { getAllVendors } from "@/controllers/VendorController";
 // Components
 import DateRangePicker from "@/components/general/DateRangePicker";
 import ButtonWithNotification from "@/components/general/ButtonWithNotificaion";
-import TableSearchVisualization from "@/components/workday/TableSearchVisualizationWorkDay";
 import SummarizeOfTheDay from "@/components/route_tranactions/SummarizeOfTheDay";
 import SummarizeDayComission from "@/components/route_tranactions/SummarizeDayComission";
 import SummarizeRouteTransacionsOfTheDay from "@/components/route_tranactions/SummarizeRouteTransacionsOfTheDay";
@@ -1020,19 +1019,6 @@ export default function Page() {
             label="Buscar"
           />
         </div>
-      </div>
-      <div className="flex flex-row basis-8/12 justify-center">
-        {workDays.length > 0 && (
-          <div className="w-11/12">
-            <TableSearchVisualization
-              workDays={workDays}
-              vendors={vendors}
-              routes={routes}
-              maxHeight={275}
-              onSelectWorkDay={handlerSelectWorkDay}
-            />
-          </div>
-        )}
       </div>
     </div> */}
   </div>
