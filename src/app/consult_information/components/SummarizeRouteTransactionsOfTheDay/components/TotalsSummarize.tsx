@@ -11,8 +11,11 @@ import type { TotalsSummarizeProps } from "@/app/consult_information/components/
 import AccountabilityTypeSummarizeProcess from "@/app/consult_information/components/AccountabilityTypeSummarizeProcess/AccountabilityTypeSummarizeProcess";
 
 // Utils
-import { calculateChange, formatToCurrency } from "@/utils/saleFunctionUtils";
-import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
+import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils"; 
+import { 
+  calculateTotalAmountOfTransactionDescriptionFromTransaction,
+  calculateChange
+} from "@/shared/utils/transactions/utils";
 
 const TotalsSummarize = ({
   routeTransaction,
@@ -51,7 +54,7 @@ const TotalsSummarize = ({
   const contentOftheOperation: IAccountabilityItem[] = [
     {
       message: "**Diferencia:",
-      value: formatToCurrency(productDevolutionBalance),
+      value: formatNumberAsAccountingCurrency(productDevolutionBalance),
       isUnderline: false,
       isBold: false,
       isItalic: true,
@@ -59,7 +62,7 @@ const TotalsSummarize = ({
     },
     {
       message: "Total de venta:",
-      value: formatToCurrency(subtotalSaleProduct),
+      value: formatNumberAsAccountingCurrency(subtotalSaleProduct),
       isUnderline: false,
       isBold: false,
       isItalic: false,
@@ -67,7 +70,7 @@ const TotalsSummarize = ({
     },
     {
       message: "Gran total:",
-      value: formatToCurrency(greatTotal),
+      value: formatNumberAsAccountingCurrency(greatTotal),
       isUnderline: false,
       isBold: true,
       isItalic: false,
@@ -78,7 +81,7 @@ const TotalsSummarize = ({
   const contentOfTheChangeOfTheOperation: IAccountabilityItem[] = [
     {
       message: paymentMethodlabel,
-      value: formatToCurrency(cashReceived),
+      value: formatNumberAsAccountingCurrency(cashReceived),
       isUnderline: false,
       isBold: true,
       isItalic: false,
@@ -86,7 +89,7 @@ const TotalsSummarize = ({
     },
     {
       message: "Cambio: ",
-      value: formatToCurrency(cambioRecibido),
+      value: formatNumberAsAccountingCurrency(cambioRecibido),
       isUnderline: false,
       isBold: true,
       isItalic: false,

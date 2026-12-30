@@ -15,7 +15,7 @@ import ProductTableRouteTransaction from "@/app/consult_information/components/S
 import AccountabilityTypeSummarizeProcess from "@/app/consult_information/components/AccountabilityTypeSummarizeProcess/AccountabilityTypeSummarizeProcess";
 
 // Utils
-import { formatToCurrency } from "@/utils/saleFunctionUtils";
+import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
 import { cast_string_to_date_hour_format } from "@/shared/utils/date/utils";
 import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
 
@@ -54,7 +54,7 @@ const RouteTransactionFormat = ({
   const contentOftheOperation: IAccountabilityItem[] = [
     {
       message: "*Total devolución:",
-      value: formatToCurrency(subtotalProductDevolution * -1),
+      value: formatNumberAsAccountingCurrency(subtotalProductDevolution * -1),
       isUnderline: false,
       isBold: false,
       isItalic: false,
@@ -62,7 +62,7 @@ const RouteTransactionFormat = ({
     },
     {
       message: "*Total reposición:",
-      value: formatToCurrency(subtotalProductReposition),
+      value: formatNumberAsAccountingCurrency(subtotalProductReposition),
       isUnderline: false,
       isBold: false,
       isItalic: false,
@@ -70,7 +70,7 @@ const RouteTransactionFormat = ({
     },
     {
       message: "**Diferencia:",
-      value: formatToCurrency(productDevolutionBalance),
+      value: formatNumberAsAccountingCurrency(productDevolutionBalance),
       isUnderline: false,
       isBold: true,
       isItalic: false,
