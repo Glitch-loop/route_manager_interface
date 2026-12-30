@@ -21,7 +21,7 @@ import { formatToCurrency } from '@/utils/saleFunctionUtils';
 import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from '@/shared/utils/transactions/utils';
 import { IAccountabilityItem } from '@/interfaces/interfaces';
 
-type RouteTransactionFormat = {
+type RouteTransactionFormatProps = {
   routeTransaction:RouteTransactionDTO,
   productsInventory:Map<string, ProductDTO> 
 }
@@ -29,7 +29,7 @@ type RouteTransactionFormat = {
 const RouteTransactionFormat = ({
   routeTransaction,
   productsInventory
-}: RouteTransactionFormat) => {
+}: RouteTransactionFormatProps) => {
 
   const { transaction_description } = routeTransaction;
   const productsDevolution = transaction_description.filter((desc) => desc.id_transaction_operation_type === DAY_OPERATIONS_ENUM.product_devolution);
