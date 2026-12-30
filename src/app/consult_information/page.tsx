@@ -49,12 +49,9 @@ import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionSta
 // Utils
 import { convertProductToProductInventoryInterface } from "@/utils/inventoryUtils";
 import { getInformationOfStores } from "@/controllers/StoreController";
-import TableInventoryOperationsVisualization from "@/components/inventory/TableInventoryOperationsVisualization";
-import TableInventoryVisualization from "@/components/inventory/TableInventoryVisualization";
-import { cast_string_to_timestamp_standard_format } from "@/utils/dateUtils";
+import TableInventoryVisualization from "@/shared/components/inventory/TableInventoryVisualization";
 import DAYS_OPERATIONS from "@/utils/dayOperations";
-import { capitalizeFirstLetter, capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
-import TableOfComissionOfTheDay from "@/components/comissions/TableOfComissionOfTheDay";
+import { capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
 import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
 
 // Actions
@@ -102,7 +99,7 @@ import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
 import useReplicate from "@/shared/hooks/replication/useReplicate";
 import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
-import TableProductDevolutionInventoryOperationVisualization from "@/components/inventory/TableProductDevolutionInventoryOperationVisualization";
+import TableProductDevolutionInventoryOperationVisualization from "@/shared/components/inventory/TableProductDevolutionInventoryOperationVisualization";
 import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";

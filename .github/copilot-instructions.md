@@ -13,7 +13,6 @@ dashborad.
 - `src/infrastructure/`: data sources and repository implementations.
 
 ### Features and routing
-
 - Feature routes live under `src/app/<feature>/page.tsx`.
 - Keep feature-specific components near their page.
 - The root `src/app/layout.tsx` provides the shared layout and
@@ -30,3 +29,4 @@ dashborad.
 - Keep React components focused and readable.
 - The project uses cammel case for naming the variables: cammelCase.
 - The project uses snake case for naming folders: snake_case. 
+- Always use static importing; `@/src/...`

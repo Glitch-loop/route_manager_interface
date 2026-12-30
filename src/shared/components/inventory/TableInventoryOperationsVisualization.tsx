@@ -4,10 +4,18 @@ import React from 'react';
 // Interfaces
 import {
   IProductInventory,
- } from '../../interfaces/interfaces';
+ } from '../../../interfaces/interfaces';
 
 // Components
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+import { 
+  Paper, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow 
+} from '@mui/material';
 
 // Styles 
 // import {
@@ -25,7 +33,7 @@ import { findProductAmountInArray } from '@/utils/inventoryUtils';
 
 
 const headerTitleTableStyle:string = 'h-32 w-28 flex flex-row justify-center items-center';
-const headerRowTitleTableStyle:string = 'w-28 flex flex-row justify-center items-center';
+// const headerRowTitleTableStyle:string = 'w-28 flex flex-row justify-center items-center';
 const viewTagHeaderTableStyle:string = 'w-full flex flex-row justify-center items-center';
 const textHeaderTableStyle:string = 'h-16 align-middle text-xl text-center text-black flex flex-row justify-center items-center';
 
@@ -120,7 +128,7 @@ const TableInventoryOperationsVisualization = (
                     */
 
                     // Propierties that are always going to be present.
-                    const { id_product, amount} = product
+                    const { id_product } = product
                     // let id_product = product.id_product;
                     // let amount = product.amount;
 
