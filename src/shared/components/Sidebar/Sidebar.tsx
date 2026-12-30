@@ -1,4 +1,4 @@
-import ButtonWithNotification from "../../../components/general/ButtonWithNotificaion";
+import ButtonWithNotification from "./ButtonWithNotificaion";
 
 const Sidebar = () => {
   return (
@@ -11,14 +11,12 @@ const Sidebar = () => {
           label={"Menú principal"}
           notificationAlert={false}
           href={"/"}
-          prefetch={false}
         />
       </div>
       <div className="my-2  w-11/12">
         <ButtonWithNotification
           label={"Comisiones"}
           href={"/comissions"}
-          prefetch={false}
         />
       </div>
       <div className="my-2 w-11/12">
@@ -31,35 +29,30 @@ const Sidebar = () => {
         <ButtonWithNotification
           label={"Consultar información"}
           href={"/consult_information"}
-          prefetch={false}
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
           label={"Administración de rutas"}
           href={"/route_administration"}
-          prefetch={false}
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
           label={"Administración de productos"}
           href={"/products"}
-          prefetch={false}
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
           label={"Administración de vendedores"}
           href={"/vendors"}
-          prefetch={false}
         />
       </div>
       <div className="my-2 w-11/12">
         <ButtonWithNotification
           label={"Analiticas"}
           href={"/analytics"}
-          prefetch={false}
         />
       </div>
     </aside>

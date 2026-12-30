@@ -63,13 +63,12 @@ import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useI
 import { Autocomplete, Button, ButtonGroup, Collapse, Divider, TextField } from "@mui/material";
 import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
 import AlertStatus from "@/app/consult_information/components/AlertStatus";
-import DateRangePicker from "@/components/general/DateRangePicker";
 import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
 import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionStateCard";
 import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMenu";
 import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
 import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideIconButton";
-import ButtonWithNotification from "@/components/general/ButtonWithNotificaion";
+import ButtonWithNotification from "@/shared/components/Sidebar/ButtonWithNotificaion";
 import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayShiftSummarize";
 import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
 import TableInventoryVisualization from "@/shared/components/inventory/TableInventoryVisualization";
