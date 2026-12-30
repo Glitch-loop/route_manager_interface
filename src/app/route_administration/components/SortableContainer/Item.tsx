@@ -11,7 +11,7 @@ import NumericValueCard from '@/shared/components/Cards/NumericValueCard/Numeric
 
 // Utils
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
-import { capitalizeFirstLetterOfEachWord } from '@/utils/generalUtils';
+import { capitalizeFirstLetterOfEachWord } from '@/shared/utils/strings/utils';
 import { Button, OutlinedInput } from '@mui/material';
 
 type ItemType = {

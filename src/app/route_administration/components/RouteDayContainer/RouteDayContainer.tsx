@@ -17,7 +17,7 @@ import RouteDayStoreContainer from "./RouteDayStoreContainer";
 import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
 
 // Utils
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 import { getRouteDayFromRoutesList } from "@/shared/utils/routes/utils";
 
 // Types

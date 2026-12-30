@@ -62,7 +62,7 @@ import {
   createMapStoresInRouteDay,
   getRouteDayFromRoutesList,
 } from "@/shared/utils/routes/utils";
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { findStoresAround } from "@/shared/utils/clients/utils";
 import { generateRandomColor } from "@/shared/utils/styles/utils";

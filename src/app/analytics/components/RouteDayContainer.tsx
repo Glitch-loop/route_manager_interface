@@ -20,13 +20,15 @@ import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 
 // Utils
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
-import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
+import {
+  capitalizeFirstLetterOfEachWord,
+  formatNumberAsAccountingCurrency,
+} from "@/shared/utils/strings/utils";
 import { 
   calculateStoresGreatTotalSales, 
   calculateTotalStoreOfTransactionDescriptionConcept 
 } from "@/shared/utils/transactions/utils";
 import DAYS from "@/utils/days";
-import { capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
 import { useEffect, useRef, useState } from "react";
 import { getRouteDayEffect } from "@/shared/hooks/route-day-location-map/utils/utils";
 

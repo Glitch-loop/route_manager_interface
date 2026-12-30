@@ -5,7 +5,7 @@ import React, { useState, useMemo } from "react";
 import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 import { LocationDTO } from "@/shared/dtos/LocationDTO";
 import { MarkerGroup } from "@/app/route_administration/types/types";
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 import { coordinates } from "@/shared/components/MarkerMap/types/types";
 
 type MarkerHook = {

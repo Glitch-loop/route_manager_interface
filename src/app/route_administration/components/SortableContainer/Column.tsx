@@ -39,7 +39,7 @@ import ColorPicker from '@/shared/components/ColorPicker/ColorPicker';
 
 // Utils
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
-import { capitalizeFirstLetterOfEachWord } from '@/utils/generalUtils';
+import { capitalizeFirstLetterOfEachWord } from '@/shared/utils/strings/utils';
 
 type ColumnType = {
   children: ReactNode;

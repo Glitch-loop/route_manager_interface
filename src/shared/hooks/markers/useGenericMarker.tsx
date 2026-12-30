@@ -1,5 +1,5 @@
 import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 import { useCallback, useState } from "react";
 
 

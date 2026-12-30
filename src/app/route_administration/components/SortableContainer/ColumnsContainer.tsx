@@ -26,7 +26,7 @@ import { Item } from '@/app/route_administration/components/SortableContainer/It
 import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
 
 // Utils
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 import { getNameOfRouteDay, getRouteDayFromRoutesList } from "@/shared/utils/routes/utils";
 import { getRouteDayEffect } from '@/shared/hooks/route-day-location-map/utils/utils';
 

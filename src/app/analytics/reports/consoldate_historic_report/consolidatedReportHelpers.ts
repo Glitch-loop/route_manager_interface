@@ -6,7 +6,7 @@ import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 import { ProductDTO } from "@/shared/dtos/ProductDTO";
 import { RouteTransactionDescriptionDTO } from "@/shared/dtos/RouteTransactionDescriptionDTO";
 import DAY_OPERATIONS from "@/core/enums/DayOperations";
-import { capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
+import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";
 import { DAYS } from "@/core/constants/Days";
 
 export interface ProductColumnHeader {

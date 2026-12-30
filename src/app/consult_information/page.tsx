@@ -80,8 +80,10 @@ import TableProductDevolutionInventoryOperationVisualization from "@/shared/comp
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { getNameOfRouteDay } from "@/shared/utils/routes/utils";
 import { getUserInformation } from "@/shared/utils/users/utils";
-import { capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
-import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
+import {
+  capitalizeFirstLetterOfEachWord,
+  formatNumberAsAccountingCurrency,
+} from "@/shared/utils/strings/utils";
 import { consolidateWarehouseSupplyData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
 import { processConsolidatedDayMatrixData, processConsolidatedInventoryDayMatrixData } from "@/app/consult_information/reports/consolidated_day_matrix/consolidatedDayMatrixHelpers";
 import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";

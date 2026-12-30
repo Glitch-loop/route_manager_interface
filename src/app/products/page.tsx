@@ -1,7 +1,7 @@
 "use client";
 // Libraries
 import { useState, useEffect } from "react";
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 
 // Styles
 import "react-toastify/dist/ReactToastify.css";

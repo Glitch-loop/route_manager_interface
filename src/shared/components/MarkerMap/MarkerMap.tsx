@@ -26,7 +26,7 @@ import {
   generateMarkerBorderColor, 
   generateMarkerCenterColor 
 } from "@/shared/utils/styles/utils";
-import { generateUUIDv4 } from "@/utils/generalUtils";
+import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 
 
 interface MarkerMapProps {
