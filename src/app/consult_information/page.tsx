@@ -1,106 +1,92 @@
 "use client";
 
-// Librareis
-import { ChangeEvent, useEffect, useRef, useState } from "react";
-import dayjs, { Dayjs } from "dayjs";
+// Libraries
+import { pdf } from "@react-pdf/renderer";
 import { toast } from "react-toastify";
+import dayjs, { Dayjs } from "dayjs";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
+
+// Constants
+import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import DAYS_OPERATIONS from "@/utils/dayOperations";
+import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
+import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
+import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOperationComponentsAttributes";
 
 // Interfaces
+import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 import {
-  IStore,
-  IDayGeneralInformation,
   IDay,
   IRouteDay,
   IRoute,
   IUser,
+  IDayGeneralInformation,
   IRouteTransaction,
   IRouteTransactionOperation,
   IRouteTransactionOperationDescription,
-  IInventoryOperation,
   IInventoryOperationDescription,
   IProductInventory,
-  IProduct,
 } from "@/interfaces/interfaces";
 
-// Controllers
-import { getAllVendors } from "@/controllers/VendorController";
+// DTOs
+import { UserDTO } from "@/shared/dtos/UserDTO";
+import { LocationDTO } from "@/shared/dtos/LocationDTO";
+import { DayOperationDTO } from "@/shared/dtos/DayOperationDTO";
+import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
+import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO";
+import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
 
-
-// Components
-import DateRangePicker from "@/components/general/DateRangePicker";
-import ButtonWithNotification from "@/components/general/ButtonWithNotificaion";
-import SummarizeOfTheDay from "@/components/route_tranactions/SummarizeOfTheDay";
-import SummarizeDayComission from "@/components/route_tranactions/SummarizeDayComission";
-import SummarizeRouteTransacionsOfTheDay from "@/components/route_tranactions/SummarizeRouteTransacionsOfTheDay";
-import { 
-  Accordion, 
-  AccordionDetails, 
-  AccordionSummary,
-  Autocomplete,
-  Button,
-  ButtonGroup,
-  Collapse,
-  Divider,
-  TextField,
-  Tooltip
-} from "@mui/material";
-import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionStateCard";
-
-// Utils
-import { convertProductToProductInventoryInterface } from "@/utils/inventoryUtils";
-import { getInformationOfStores } from "@/controllers/StoreController";
-import TableInventoryVisualization from "@/shared/components/inventory/TableInventoryVisualization";
-import DAYS_OPERATIONS from "@/utils/dayOperations";
-import { capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
-import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
+// Types
+import { workDayStatusType } from "@/app/consult_information/types/types";
+import { ProcessedDayMatrixData } from "@/app/consult_information/reports/consolidated_day_matrix/consolidatedDayMatrixHelpers";
+import { WarehouseSupplyMatrixData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
 
 // Actions
+import { getAllVendors } from "@/controllers/VendorController";
+import { listDayOpertions, retrieveWorkDays } from "@/shared/actions/workShiftActions";
+import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
 import { listRouteTransactionsWithinDateRange } from "@/shared/actions/transactionActions";
-import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
-import { UserDTO } from "@/shared/dtos/UserDTO";
 
 // Hooks
-import { useProducts } from "@/shared/hooks/products/useProducts";
-import { processConsolidatedDayMatrixData, processConsolidatedInventoryDayMatrixData, ProcessedDayMatrixData } from "@/app/consult_information/reports/consolidated_day_matrix/consolidatedDayMatrixHelpers";
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
-import { ConsolidatedDayMatrixPDFDocument } from "@/app/consult_information/reports/consolidated_day_matrix/ConsolidatedDayMatrixPDFDocument";
-import { pdf } from "@react-pdf/renderer";
-import { DayOperationDTO } from "@/shared/dtos/DayOperationDTO";
-import { listDayOpertions, retrieveWorkDays } from "@/shared/actions/workShiftActions";
-import { WorkDayInformationDTO } from "@/shared/dtos/WorkdayInformationDTO";
-import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
-import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO";
 import { useRoute } from "@/shared/hooks/routes/useRoute";
-import { useCollapseComponents } from "@/shared/hooks/user-interface/useCollapseComponents";
-import { consolidateWarehouseSupplyData, WarehouseSupplyMatrixData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
-import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideIconButton";
-import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMenu";
+import { useUsers } from "@/shared/hooks/users/useUsers";
+import { useProducts } from "@/shared/hooks/products/useProducts";
+import useReplicate from "@/shared/hooks/replication/useReplicate";
+import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
+import useTransactions from "@/shared/hooks/transactions/useTransactions";
 import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
 import useRouteExpandMenu from "@/shared/components/RoutesExpandMenu/hooks/useRouteExpandMenu";
-import { useUsers } from "@/shared/hooks/users/useUsers";
+import { useCollapseComponents } from "@/shared/hooks/user-interface/useCollapseComponents";
+import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
+
+// UI components
+import { Autocomplete, Button, ButtonGroup, Collapse, Divider, TextField } from "@mui/material";
+import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
+import AlertStatus from "@/app/consult_information/components/AlertStatus";
+import DateRangePicker from "@/components/general/DateRangePicker";
+import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
+import ActionStateCard from "@/shared/components/Cards/ActionStateCard/ActionStateCard";
+import RouteExpandMenu from "@/shared/components/RoutesExpandMenu/RoutesExpandMenu";
+import RangeDateSelection from "@/shared/components/RangeDateSelection/RangeDateSelection";
+import ShowHideIconButton from "@/shared/components/ShowHideIconButton/ShowHideIconButton";
+import ButtonWithNotification from "@/components/general/ButtonWithNotificaion";
+import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayShiftSummarize";
+import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
+import TableInventoryVisualization from "@/shared/components/inventory/TableInventoryVisualization";
+import { ConsolidatedDayMatrixPDFDocument } from "@/app/consult_information/reports/consolidated_day_matrix/ConsolidatedDayMatrixPDFDocument";
+import SummarizeRouteTransacionsOfTheDay from "@/components/route_tranactions/SummarizeRouteTransacionsOfTheDay";
+import TableProductDevolutionInventoryOperationVisualization from "@/shared/components/inventory/TableProductDevolutionInventoryOperationVisualization";
+
+// Utils
+import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { getNameOfRouteDay } from "@/shared/utils/routes/utils";
 import { getUserInformation } from "@/shared/utils/users/utils";
-import { cast_string_to_date_hour_format, differenceBetweenDatesInSeconds, differenceBetweenDatesWithFormat, getColorDependingOnTheDifferenceOfDates } from "@/shared/utils/date/utils";
-
-import { workDayStatusType } from "@/app/consult_information/types/types";
-import AlertStatus from "@/app/consult_information/components/AlertStatus";
-import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOperationComponentsAttributes";
-import { LocationDTO } from "@/shared/dtos/LocationDTO";
-import { getAddressOfStore } from "@/shared/utils/stores/utils";
-import useTransactions from "@/shared/hooks/transactions/useTransactions";
-import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
+import { capitalizeFirstLetterOfEachWord } from "@/utils/generalUtils";
 import { formatNumberAsAccountingCurrency } from "@/shared/utils/strings/utils";
-import WorkDayShiftSummarize from "@/app/consult_information/components/WorkDayShiftSummarize";
-import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
-import MarkerClickComponent from "@/app/consult_information/components/MarkerClickComponent";
-import useGenericMarker from "@/shared/hooks/markers/useGenericMarker";
-import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
-import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
-import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
-import useReplicate from "@/shared/hooks/replication/useReplicate";
-import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
-import TableProductDevolutionInventoryOperationVisualization from "@/shared/components/inventory/TableProductDevolutionInventoryOperationVisualization";
-import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
+import { consolidateWarehouseSupplyData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
+import { processConsolidatedDayMatrixData, processConsolidatedInventoryDayMatrixData } from "@/app/consult_information/reports/consolidated_day_matrix/consolidatedDayMatrixHelpers";
+import { calculateTotalAmountOfTransactionDescriptionFromTransaction } from "@/shared/utils/transactions/utils";
+import { cast_string_to_date_hour_format, differenceBetweenDatesInSeconds, differenceBetweenDatesWithFormat, getColorDependingOnTheDifferenceOfDates } from "@/shared/utils/date/utils";
 
 type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
@@ -179,12 +165,6 @@ export default function Page() {
   const [workDaysError, setWorkDaysError] = useState<string | null>(null);
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
 
-  // -- Refs --
-  const operationsPanelRef = useRef<HTMLDivElement | null>(null);
-  const operationCardRefs = useRef(new Map<string, HTMLDivElement>());
-  const pendingMarkerScroll = useRef<string | null>(null);
-  const markerHighlightObserver = useRef<IntersectionObserver | null>(null);
-  const markerHighlightAnimation = useRef<Animation | null>(null);
   // States related to route transactions
   const [routeTransactions, setRouteTransactions] = useState<
     IRouteTransaction[] | undefined
@@ -220,6 +200,13 @@ export default function Page() {
   // States related to actions
   const [workDayMenuSection, setWorkDayMenuSection] = useState<"workDayActions"|"workDayOperations">("workDayActions");
   const [workDayMainSection, setWorkDayMainSection] = useState<"workDayMap"|"workDayDetails">("workDayDetails");
+
+  // -- Refs --
+  const operationsPanelRef = useRef<HTMLDivElement | null>(null);
+  const operationCardRefs = useRef(new Map<string, HTMLDivElement>());
+  const pendingMarkerScroll = useRef<string | null>(null);
+  const markerHighlightObserver = useRef<IntersectionObserver | null>(null);
+  const markerHighlightAnimation = useRef<Animation | null>(null);
 
   // --Hooks--
   const { productsMap, isLoading } = useProducts();
@@ -278,6 +265,7 @@ export default function Page() {
   const devolutionDifference = transactionTotals.reposition - transactionTotals.devolution;
   const cashTotal = transactionTotals.sales + devolutionDifference;
 
+  // -- Effects --
   useEffect(() => {
     const observerRef = markerHighlightObserver;
     const animationRef = markerHighlightAnimation;
@@ -363,7 +351,8 @@ export default function Page() {
     };
   }, []);
 
-  // Handlers
+  // -- Handlers --
+  // Search workdays
   const handlerSearchWorkDays = async () => {
     if (initialDate === null) {
       return;
@@ -493,7 +482,6 @@ export default function Page() {
   //   }
   // }
 
-  // -- Handlers --
   // Handle of users
   const handleSelectVendor = (selectedUsers: UserDTO[]) => {
     console.log(selectedUsers)
