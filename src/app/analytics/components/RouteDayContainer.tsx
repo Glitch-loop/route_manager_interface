@@ -28,7 +28,7 @@ import {
   calculateStoresGreatTotalSales, 
   calculateTotalStoreOfTransactionDescriptionConcept 
 } from "@/shared/utils/transactions/utils";
-import DAYS from "@/utils/days";
+import DAYS from "@/shared/constants/Days";
 import { useEffect, useRef, useState } from "react";
 import { getRouteDayEffect } from "@/shared/hooks/route-day-location-map/utils/utils";
 

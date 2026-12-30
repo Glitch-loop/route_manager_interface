@@ -7,8 +7,6 @@ import dayjs, { Dayjs } from "dayjs";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 // Constants
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
-import DAYS_OPERATIONS from "@/utils/dayOperations";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
 import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOperationComponentsAttributes";
@@ -16,11 +14,8 @@ import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOper
 // Interfaces
 import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 import {
-  IDay,
-  IRouteDay,
   IRoute,
   IUser,
-  IDayGeneralInformation,
   IRouteTransaction,
   IRouteTransactionOperation,
   IRouteTransactionOperationDescription,
@@ -93,10 +88,10 @@ type sectionNameType = "search-section" | "side-info-section" | "main-section";
 
 const markerOperationTypes = [
   DAY_OPERATIONS_ENUM.route_transaction,
-  DAY_OPERATIONS.product_devolution_inventory,
-  DAY_OPERATIONS.start_shift_inventory,
-  DAY_OPERATIONS.end_shift_inventory,
-  DAY_OPERATIONS.restock_inventory,
+  DAY_OPERATIONS_ENUM.product_devolution_inventory,
+  DAY_OPERATIONS_ENUM.start_shift_inventory,
+  DAY_OPERATIONS_ENUM.end_shift_inventory,
+  DAY_OPERATIONS_ENUM.restock_inventory,
   DAY_OPERATIONS_ENUM.prospect_registration,
   DAY_OPERATIONS_ENUM.new_client_confirmation,
   DAY_OPERATIONS_ENUM.attention_out_of_route,
@@ -152,8 +147,6 @@ export default function Page() {
   const [finalDate, setFinalDate] = useState<Dayjs | null>(null);
 
   // States related to the workday
-  // const [workDays, setWorkDays] 
-  //   = useState<(IRoute & IDayGeneralInformation & IDay & IRouteDay)[]>([]);
   const [workDay, setWorkDay] = useState<WorkDayInformationDTO|undefined>(undefined);
   const [vendors, setVendors] = useState<IUser[]>([]);
   const [dayOperationsList, setDayOperationsList] = useState<DayOperationDTO[]>([]);
@@ -300,7 +293,7 @@ export default function Page() {
       const locationId = id_location ?? transaction?.id_location;
       const location = locationId ? mapStores.get(locationId) : undefined;
       const sale = transaction
-        ? `\nVenta: ${formatNumberAsAccountingCurrency(calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS.sales, transaction))}`
+        ? `\nVenta: ${formatNumberAsAccountingCurrency(calculateTotalAmountOfTransactionDescriptionFromTransaction(DAY_OPERATIONS_ENUM.sales, transaction))}`
         : "";
       const details = location
         ? capitalizeFirstLetterOfEachWord(`${location.location_name} - ${getAddressOfStore(location)}`)
@@ -392,7 +385,7 @@ export default function Page() {
         processedData = processConsolidatedDayMatrixData(
           transactions,
           productsMap,
-          DAY_OPERATIONS.sales,
+          DAY_OPERATIONS_ENUM.sales,
           startDateSelected.toDate(),
           endDateSelected.toDate()
         );
@@ -402,10 +395,10 @@ export default function Page() {
           start_date_created_at: startDateSelected.toDate(),
           end_date_created_at: endDateSelected.toDate(),
           operation_type: [
-            DAYS_OPERATIONS.end_shift_inventory,
+            DAY_OPERATIONS_ENUM.end_shift_inventory,
           ]
         });
-        console.log("end shift: ", DAYS_OPERATIONS.end_shift_inventory)
+        console.log("end shift: ", DAY_OPERATIONS_ENUM.end_shift_inventory)
         console.log("dayOperations: ", dayOperations.length)
         const inventoryOpsToRetrieve: string[] = dayOperations
           .map((dayOp) => dayOp.id_inventory_operation)
@@ -463,7 +456,7 @@ export default function Page() {
   //       }
         
         
-  //       // DAY_OPERATIONS.sales,
+  //       // DAY_OPERATIONS_ENUM.sales,
   //     );
 
   //     const blob = await pdf(<ConsolidatedDayMatrixPDFDocument data={processedData} />).toBlob();

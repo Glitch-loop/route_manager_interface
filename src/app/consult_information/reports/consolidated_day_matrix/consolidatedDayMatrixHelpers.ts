@@ -9,6 +9,7 @@ import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO"
 
 // Enums
 import { DAY_OPERATIONS } from "@/core/enums/DayOperations";
+import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
 dayjs.locale("es");
 
@@ -70,7 +71,7 @@ const OPERATION_LABELS: Record<string, string> = {
 export function processConsolidatedDayMatrixData(
   transactions: RouteTransactionDTO[],
   productsMap: Map<string, ProductDTO>,
-  operationType: DAY_OPERATIONS,
+  operationType: DAY_OPERATIONS_ENUM,
   fromDate: Date | string,
   toDate: Date | string
 ): ProcessedDayMatrixData {
