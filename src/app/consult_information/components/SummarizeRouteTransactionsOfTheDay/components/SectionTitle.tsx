@@ -1,5 +1,5 @@
 // Types
-import { SectionTitleProps } from "../types";
+import type { SectionTitleProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 const SectionTitle = ({
   title,

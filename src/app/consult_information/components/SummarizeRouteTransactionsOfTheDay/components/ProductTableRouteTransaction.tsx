@@ -1,8 +1,8 @@
 // Types
-import { ProductTableRouteTransactionProps } from "../types";
+import type { ProductTableRouteTransactionProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 // UI components
-import SubtotalLine from "./SubtotalLine";
+import SubtotalLine from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/SubtotalLine";
 
 const ProductTableRouteTransaction = ({
   arrayProducts,

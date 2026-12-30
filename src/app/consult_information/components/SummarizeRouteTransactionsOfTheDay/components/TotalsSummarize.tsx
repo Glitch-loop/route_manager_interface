@@ -1,11 +1,11 @@
-// Interfaces
-import { IAccountabilityItem } from "../../../../../interfaces/interfaces";
-
 // Constants
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
+// Interfaces
+import type { IAccountabilityItem } from "@/interfaces/interfaces";
+
 // Types
-import { TotalsSummarizeProps } from "../types";
+import type { TotalsSummarizeProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 // UI components
 import AccountabilityTypeSummarizeProcess from "@/components/general/AccountabilityTypeSummarizeProcess";

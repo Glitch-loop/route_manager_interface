@@ -1,5 +1,5 @@
 // Types
-import { SubtotalLineProps } from "../types";
+import type { SubtotalLineProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 const SubtotalLine = ({
   description,

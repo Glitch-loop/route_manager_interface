@@ -4,10 +4,10 @@
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 
 // Types
-import { SummarizeRouteTransacionsOfTheDayProp } from "./types";
+import type { SummarizeRouteTransacionsOfTheDayProp } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 // UI components
-import RouteTransactionFormat from "./RouteTransactionFormat";
+import RouteTransactionFormat from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/RouteTransactionFormat";
 
 // Utils
 import { getAddressOfStore } from "@/shared/utils/stores/utils";

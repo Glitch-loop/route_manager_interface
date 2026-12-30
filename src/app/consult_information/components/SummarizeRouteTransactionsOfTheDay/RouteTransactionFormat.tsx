@@ -3,15 +3,15 @@ import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
 
 // Interfaces
-import { IAccountabilityItem } from "@/interfaces/interfaces";
+import type { IAccountabilityItem } from "@/interfaces/interfaces";
 
 // Types
-import { RouteTransactionFormatProps } from "./types";
+import type { RouteTransactionFormatProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";
 
 // UI components
-import SectionTitle from "./route_transaction_format_elements/SectionTitle";
-import TotalsSummarize from "./route_transaction_format_elements/TotalsSummarize";
-import ProductTableRouteTransaction from "./route_transaction_format_elements/ProductTableRouteTransaction";
+import SectionTitle from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/SectionTitle";
+import TotalsSummarize from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/TotalsSummarize";
+import ProductTableRouteTransaction from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/components/ProductTableRouteTransaction";
 import AccountabilityTypeSummarizeProcess from "@/components/general/AccountabilityTypeSummarizeProcess";
 
 // Utils

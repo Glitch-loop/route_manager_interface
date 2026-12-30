@@ -1,7 +1,7 @@
-import { LocationDTO } from "@/shared/dtos/LocationDTO";
-import { ProductDTO } from "@/shared/dtos/ProductDTO";
-import { RouteTransactionDescriptionDTO } from "@/shared/dtos/RouteTransactionDescriptionDTO";
-import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
+import type { LocationDTO } from "@/shared/dtos/LocationDTO";
+import type { ProductDTO } from "@/shared/dtos/ProductDTO";
+import type { RouteTransactionDescriptionDTO } from "@/shared/dtos/RouteTransactionDescriptionDTO";
+import type { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 
 export type RouteTransactionFormatProps = {
   routeTransaction: RouteTransactionDTO;
