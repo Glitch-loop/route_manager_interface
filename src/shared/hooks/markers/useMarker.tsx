@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from "react";
 
 // Interfaces
-import { IMapMarker } from "@/interfaces/interfaces";
+import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 import { LocationDTO } from "@/shared/dtos/LocationDTO";
 import { MarkerGroup } from "@/app/route_administration/types/types";
 import { generateUUIDv4 } from "@/utils/generalUtils";

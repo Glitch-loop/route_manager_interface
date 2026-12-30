@@ -10,7 +10,6 @@ import {
   IDayGeneralInformation,
   IDay,
   IRouteDay,
-  IDayOperation,
   IRouteTransaction,
   IRouteTransactionOperation,
   IRouteTransactionOperationDescription,

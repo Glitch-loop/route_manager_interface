@@ -57,7 +57,8 @@ import { findStoresAround } from "@/shared/utils/clients/utils";
 import { getAddressOfStore } from "@/shared/utils/stores/utils";
 import { generateRandomColor } from "@/shared/utils/styles/utils";
 
-import { cast_string_to_date_hour_format } from "@/utils/dateUtils";
+import { cast_string_to_date_hour_format } from "@/shared/utils/date/utils";
+
 import { ProductDTO } from "@/shared/dtos/ProductDTO";
 import DAY_OPERATIONS from "@/core/enums/DayOperations";
 

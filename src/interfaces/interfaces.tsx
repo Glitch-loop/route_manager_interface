@@ -39,11 +39,6 @@ export interface IStore {
   status_store: string;
 }
 
-export interface ICoordinates {
-  latitude: number;
-  longitude: number;
-}
-
 export interface IUser {
   id_vendor: string;
   cellphone?: string;
@@ -87,22 +82,6 @@ export interface IRouteDay {
   id_route_day: string;
   id_route:string;
   id_day: string;
-}
-
-export interface ICompleteRouteDay extends IRouteDay {
-  day: IDay;
-}
-
-export interface ICompleteRoute extends IRoute {
-  routeDays: ICompleteRouteDay[];
-}
-
-export interface IDayOperation {
-  id_day_operation: string;
-  id_item: string;
-  id_type_operation: string;
-  operation_order: number;
-  current_operation: number;
 }
 
 export interface IStoreStatusDay {
@@ -168,17 +147,6 @@ export interface IResponse<T> {
 }
 
 
-// Related to syncing process
-export interface ISyncRecord {
-  id_record:  string,
-  status:     'PENDING'|'SUCCESS'|'FAILED',
-  payload:    any,
-  table_name: string,
-  action:     'INSERT'|'UPDATE'|'DELETE',
-  timestamp:  string
-}
-
-
 // Related to components
 export interface IAccountabilityItem {
   message: string;
@@ -194,14 +162,6 @@ export interface IColorOption {
   title: string;
   description?: string;
   color: string;
-}
-
-export interface TextTableProps {
-  headers: string[];
-  data: (string | number)[][];
-  headerStyles?: { [key: number]: string }; 
-  columnStyles?: { [key: number]: string };
-  rowStyles?: { [key: number]: string };
 }
 
 export interface IConceptOption {
@@ -221,15 +181,4 @@ export interface ICatalogItem {
   id_group: string,
   item_name: string,
   order_to_show: number,
-}
-
-export interface IMapMarker{
-  id_marker: string,
-  id_item: string,
-  hoverComponent: React.ReactNode;
-  clickComponent: React.ReactNode;
-  color_item: string,
-  id_group: string,
-  latitude: string;
-  longitude: string;
 }

@@ -25,7 +25,7 @@ import { IMapMarker } from "./interfaces/interfaces";
 import { 
   generateMarkerBorderColor, 
   generateMarkerCenterColor 
-} from "@/utils/stylesUtils";
+} from "@/shared/utils/styles/utils";
 import { generateUUIDv4 } from "@/utils/generalUtils";
 
 

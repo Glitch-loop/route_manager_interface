@@ -7,7 +7,7 @@ import { LocationDTO } from "@/shared/dtos/LocationDTO";
 import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 
 // Interfaces
-import { IMapMarker } from "@/interfaces/interfaces";
+import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 
 // Types
 import { routeDayFiltersType } from "@/app/analytics/types/types";
