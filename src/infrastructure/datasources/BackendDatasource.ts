@@ -106,6 +106,18 @@ export class BackendDataSource {
     }
   }
 
+  async delete<TResponse>(
+    path: string,
+    config?: BackendRequestConfig
+  ): Promise<TResponse> {
+    try {
+      const response = await this.client.delete<BackendResponseInterface<TResponse>>(path, await this.buildConfig(config));
+      return response.data.data;
+    } catch (error) {
+      throw this.toDatasourceError(error);
+    }
+  }
+
   private async buildConfig(config?: BackendRequestConfig): Promise<AxiosRequestConfig> {
     const requestToken = config?.token ?? this.authToken ?? await this.getAuthTokenCookie();
     const authorization = requestToken

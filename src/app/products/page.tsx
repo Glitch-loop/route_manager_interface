@@ -1,286 +1,273 @@
 "use client";
-// Libraries
-import { useState, useEffect } from "react";
-import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 
-
-// Interfaces
-import { ICatalogItem, IProduct, IResponse } from "@/interfaces/interfaces";
-
-// Controllers
-import { insertProduct, updateProduct, deleteProduct, getAllConceptOfProducts } from "@/controllers/ProductController";
-
-// Components
-import { TextField, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, InputAdornment } from "@mui/material";
-import DragDropCatalogItems from "@/components/general/dragAndDropComponent/DragDropCatalogItems";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Alert, Button, InputAdornment, Paper, Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, TextField,
+} from "@mui/material";
 import { toast } from "react-toastify";
-import { apiResponseStatus } from "@/utils/responseUtils";
-import { useProducts } from "@/shared/hooks/products/useProducts";
-import { ProductDTO } from "@/shared/dtos/ProductDTO";
 
+import {
+  deactivateProduct, insertProduct, insertProductPrice, reactivateProduct, updateProduct,
+} from "@/shared/actions/productActions";
+import SortableList from "@/shared/components/SortableList/SortableList";
+import { ProductDTO } from "@/shared/dtos/ProductDTO";
+import { useProducts } from "@/shared/hooks/products/useProducts";
+import { getLatestBasePrice } from "@/app/products/productUtils";
+
+const defaultMeasurementUnitId = "4ec2e2fc-625b-4b45-a75f-4b028fb32ea0";
+
+interface ProductForm {
+  productName: string;
+  barcode: string;
+  cost: string;
+  quantityPresentation: string;
+  basePrice: string;
+}
+
+const emptyForm: ProductForm = {
+  productName: "",
+  barcode: "",
+  cost: "",
+  quantityPresentation: "",
+  basePrice: "",
+};
+
+function getPriceLabel(product: ProductDTO): string {
+  try {
+    const price = getLatestBasePrice(product.product_price);
+    return price ? `$${price.price.toFixed(2)}` : "Sin precio base";
+  } catch {
+    return "Fecha de precio inválida";
+  }
+}
 
 export default function ProductPage() {
-  const { products } = useProducts();
-  const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
-  const [formData, setFormData] = useState<IProduct & { comission_to_pay: number }>({
-    id_product: "",
-    product_name: "",
-    barcode: "",
-    weight: 0,
-    unit: "",
-    comission: 0,
-    price: 0,
-    product_status: 1,
-    order_to_show: 0,
-    comission_to_pay: 0
-  });
+  const { products, isLoading, error, fetchProducts } = useProducts();
+  const [selectedProduct, setSelectedProduct] = useState<ProductDTO | null>(null);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [showActive, setShowActive] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [orderedIds, setOrderedIds] = useState<string[]>([]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const {name, value} = e.target;
-    const newFormData:IProduct& { comission_to_pay: number } = { ...formData, [name]: value };
-    const x = Number(value) || 0; // Ensure numeric values
+  const productsById = useMemo(
+    () => new Map(products.map((product) => [product.id_product, product])),
+    [products]
+  );
+  const savedOrder = useMemo(
+    () => [...products].sort((a, b) => a.order_to_show - b.order_to_show).map((product) => product.id_product),
+    [products]
+  );
+  const orderChanged = orderedIds.length === savedOrder.length &&
+    orderedIds.some((id, index) => id !== savedOrder[index]);
+  const busy = isSaving || isLoading;
 
+  useEffect(() => {
+    setOrderedIds(savedOrder);
+  }, [savedOrder]);
 
-    if (name === "price" || name === "comission") {
-        newFormData.comission_to_pay = (newFormData.price * newFormData.comission) / 100;
-      }
-    
-    if (name === "comission_to_pay") {
-        if (formData.price > 0) {
-            newFormData.comission = (x * 100) / formData.price; // Calculate comission
-        } else if (formData.comission > 0) {        
-            newFormData.price = (x * 100) / formData.comission; // Calculate price
-        }
-    }
-    
-    setFormData({ ...newFormData  });
-  };
-
-  const handleRowDoubleClick = (product: IProduct) => {
-    setSelectedProduct(product);
-    const comission:number = product.comission * 100
-    const comissionToPay:number = (product.price * comission) / 100;
-    setFormData({...product, comission: comission, comission_to_pay: comissionToPay});
-  };
-
-    const validateCorrectProductInputs = (product:IProduct & { comission_to_pay: number }):void => {
-        if (product.product_name === "") toast.error("El 'nombre del producto' no puede ir vacío.", { position: 'top-right' });
-        if (product.comission < 0) toast.error("La comisión a pagar no puede ser negativa.", { position: 'top-right' });
-        if (product.price < 0) toast.error("El precio a pagar no puede ser negativo.", { position: 'top-right' });
-    }
-
-    const isProductInputCorrect = (product:IProduct & { comission_to_pay: number }):boolean => {
-        let result:boolean = true;
-        if (product.product_name === "") result = false;
-        if (product.comission < 0) result = false;
-        if (product.price < 0) result = false;
-
-        return result;
-    }
-
-
-  const handleInsert = async () => {
-    validateCorrectProductInputs(formData);
-
-    if (isProductInputCorrect(formData)) {
-        let lastPosition:number = 0;
-    
-        if (products === undefined) {
-            lastPosition = 0;
-        } else {
-            products.forEach((product:ProductDTO) => {
-                if (product.order_to_show > lastPosition) {
-                    lastPosition = product.order_to_show
-                }
-            })
-    
-            lastPosition += 1;
-        }
-    
-        const response:IResponse<IProduct> = await insertProduct({...formData, order_to_show: lastPosition, comission: formData.comission / 100});
-        if (apiResponseStatus(response, 201)) {
-            toast.success("El producto se a agregado correctamente", { position: 'top-right' })
-            fetchProducts();
-        } else {
-            toast.error("Hubo un error al momento de agregar el producto. Intente nuevamente", { position: 'top-right' })
-        }
-
-        handleCancel();
-    } else {
-        /* Do nothing */
-    }
-  };
-
-  const handleUpdate = async () => {
-    if (!selectedProduct) return;
-    validateCorrectProductInputs(formData);
-
-    if (isProductInputCorrect(formData)) {
-        const responseUpdate:IResponse<IProduct> = await updateProduct({...formData, comission: formData.comission / 100});
-
-        if (apiResponseStatus(responseUpdate, 200)) {
-            toast.success("El producto se a actualizado correctamente", { position: 'top-right' });
-            fetchProducts();
-        } else {
-            toast.error("Hubo un error al momento de agregar el producto. Intente nuevamente", { position: 'top-right' });
-        }
-
-        handleCancel();
-    } else {
-        /* Do nothing */
-    }
-
-  };
-
-  const handleDelete = async () => {
-    if (!selectedProduct) return;
-    const responseDelete:IResponse<IProduct> = await deleteProduct(selectedProduct);
-
-    if(apiResponseStatus(responseDelete, 200)) {
-        toast.success("El producto se a eliminado correctamente", { position: 'top-right' })
-        fetchProducts();
-        handleCancel();
-    } else {
-        toast.error("Hubo un error al momento de eliminar el producto. Intente nuevamente", { position: 'top-right' });
-    }
-
-  };
-
-  const handleCancel = () => {
+  const resetForm = () => {
     setSelectedProduct(null);
-    setFormData({
-      id_product: "",
-      product_name: "",
-      barcode: "",
-      weight: 0,
-      unit: "",
-      comission: 0,
-      price: 0,
-      product_status: 1,
-      order_to_show: 0,
-      comission_to_pay: 0,
-    });
+    setForm(emptyForm);
   };
 
-  const handleUpdateOrder = async (items:ICatalogItem[]) => {
-    for (let i = 0; i < items.length; i++) {
-        const currentProduct:ICatalogItem = items[i];
-        const { id_item, order_to_show} = currentProduct;
-        if (products !== undefined) {
-            const productFound:IProduct|undefined = products.find((candidateProduct:IProduct) => { return candidateProduct.id_product === id_item;})
-    
-            if(productFound) {
-                if(productFound.order_to_show === currentProduct.order_to_show) {
-                    /* Do nothing */
-                } else {
-                    await updateProduct({
-                        ...productFound,
-                        order_to_show: order_to_show 
-                    });
-                }
-            } else {
-                    /* Product wasn't found. Do nothing*/
-            }
-        }
+  const selectProduct = (product: ProductDTO) => {
+    try {
+      const basePrice = getLatestBasePrice(product.product_price);
+      setSelectedProduct(product);
+      setForm({
+        productName: product.product_name,
+        barcode: product.barcode ?? "",
+        cost: String(product.cost),
+        quantityPresentation: String(product.quantity_presentation),
+        basePrice: basePrice ? String(basePrice.price) : "",
+      });
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "No se pudo leer el precio base.");
+    }
+  };
+
+  const changeField = (field: keyof ProductForm, value: string) => {
+    setForm((current) => ({ ...current, [field]: value }));
+  };
+
+  const parseForm = () => {
+    const productName = form.productName.trim();
+    const cost = Number(form.cost);
+    const quantityPresentation = Number(form.quantityPresentation);
+    const basePrice = Number(form.basePrice);
+
+    if (!productName || !form.cost.trim() || !form.quantityPresentation.trim() || !form.basePrice.trim() ||
+      !Number.isFinite(cost) || cost < 0 ||
+      !Number.isFinite(quantityPresentation) || quantityPresentation <= 0 ||
+      !Number.isFinite(basePrice) || basePrice < 0) {
+      toast.error("Ingrese un nombre, costo y precio válidos, y una cantidad de presentación mayor que cero.");
+      return null;
     }
 
-    fetchProducts();
-  }
+    return { productName, cost, quantityPresentation, basePrice };
+  };
+
+  const handleSave = async () => {
+    const values = parseForm();
+    if (!values) return;
+
+    setIsSaving(true);
+    let productUpdated = false;
+    try {
+      if (selectedProduct) {
+        const previousPrice = getLatestBasePrice(selectedProduct.product_price);
+        await updateProduct({
+          ...selectedProduct,
+          product_name: values.productName,
+          barcode: form.barcode.trim(),
+          cost: values.cost,
+          quantity_presentation: values.quantityPresentation,
+        });
+        productUpdated = true;
+        if (!previousPrice || previousPrice.price !== values.basePrice) {
+          await insertProductPrice(selectedProduct.id_product, { price: values.basePrice });
+        }
+        toast.success("Producto actualizado correctamente.");
+      } else {
+        await insertProduct({
+          product_name: values.productName,
+          barcode: form.barcode.trim() || undefined,
+          cost: values.cost,
+          quantity_presentation: values.quantityPresentation,
+          id_measurement_unit: defaultMeasurementUnitId,
+          order_to_show: Math.max(0, ...products.map((product) => product.order_to_show)) + 1,
+          base_price: values.basePrice,
+        });
+        toast.success("Producto agregado correctamente.");
+      }
+      resetForm();
+      await fetchProducts(showActive);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      toast.error(productUpdated
+        ? `Se actualizaron los datos, pero no el precio: ${message}`
+        : `No se pudo guardar el producto: ${message}`);
+      if (productUpdated) await fetchProducts(showActive);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleStatusChange = async () => {
+    if (!selectedProduct) return;
+    setIsSaving(true);
+    try {
+      if (showActive) {
+        await deactivateProduct(selectedProduct.id_product);
+        toast.success("Producto desactivado correctamente.");
+      } else {
+        await reactivateProduct(selectedProduct.id_product);
+        toast.success("Producto reactivado correctamente.");
+      }
+      resetForm();
+      await fetchProducts(showActive);
+    } catch (error: unknown) {
+      toast.error(`No se pudo cambiar el estado: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const switchStatus = async (active: boolean) => {
+    if (active === showActive) return;
+    resetForm();
+    setShowActive(active);
+    await fetchProducts(active);
+  };
+
+  const saveOrder = async () => {
+    setIsSaving(true);
+    try {
+      for (let index = 0; index < orderedIds.length; index++) {
+        const product = productsById.get(orderedIds[index]);
+        if (!product) throw new Error("No se encontró un producto del orden.");
+        const order = index + 1;
+        if (product.order_to_show !== order) {
+          await updateProduct({ ...product, order_to_show: order });
+        }
+      }
+      toast.success("Orden de productos actualizado.");
+    } catch (error: unknown) {
+      toast.error(`No se pudo guardar todo el orden; algunos productos pueden haberse actualizado: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      resetForm();
+      await fetchProducts(showActive);
+      setIsSaving(false);
+    }
+  };
 
   return (
-    <div className="w-full h-full flex flex-col p-4 overflow-hidden">
-        <div className="w-full flex flex-row mb-3">
-            {/* Left Side - Table */}
-            <div className="flex-1 basis-1/3 p-2 ">
-                <Paper  sx={{width: '100%', overflow: 'hidden'}}>
-                    <TableContainer component={Paper}  sx={{maxHeight: 337}}>
-                    <Table stickyHeader>
-                        <TableHead>
-                        <TableRow>
-                            <TableCell>Nombre del producto</TableCell>
-                            <TableCell>Precio</TableCell>
-                            <TableCell>Comisión</TableCell>
-                        </TableRow>
-                        </TableHead>
-                        { products &&
-                            <TableBody>
-                            {products.map((product) => (
-                            <TableRow key={product.id_product} onDoubleClick={() => handleRowDoubleClick(product)} className="cursor-pointer">
-                                <TableCell>{product.product_name}</TableCell>
-                                <TableCell>{product.price}</TableCell>
-                                <TableCell>{product.comission * 100}%</TableCell>
-                            </TableRow>
-                            ))}
-                            </TableBody>
+    <div className="w-full h-full flex flex-col p-4 gap-3 overflow-y-auto">
+      <div className="flex flex-wrap gap-2">
+        <Button variant={showActive ? "contained" : "outlined"} onClick={() => switchStatus(true)} disabled={busy}>Activos</Button>
+        <Button variant={!showActive ? "contained" : "outlined"} onClick={() => switchStatus(false)} disabled={busy}>Inactivos</Button>
+        <Button onClick={() => fetchProducts(showActive)} disabled={busy}>Actualizar lista</Button>
+      </div>
+      {error && <Alert severity="error">No se pudieron cargar los productos. Intente actualizar la lista.</Alert>}
+      {isLoading && <p>Cargando productos...</p>}
+      <div className="w-full flex flex-col lg:flex-row gap-4">
+        <div className="lg:w-1/3">
+          <TableContainer component={Paper} sx={{ maxHeight: 337 }}>
+            <Table stickyHeader>
+              <TableHead><TableRow><TableCell>Nombre del producto</TableCell><TableCell>Precio base</TableCell></TableRow></TableHead>
+              <TableBody>
+                {!error && savedOrder.map((id) => {
+                  const product = productsById.get(id);
+                  if (!product) return null;
+                  return (
+                    <TableRow key={id} hover selected={selectedProduct?.id_product === id} tabIndex={0}
+                      onClick={() => { if (!busy) selectProduct(product); }}
+                      onKeyDown={(event) => {
+                        if (!busy && (event.key === "Enter" || event.key === " ")) {
+                          event.preventDefault();
+                          selectProduct(product);
                         }
-                    </Table>
-                    </TableContainer>
-                </Paper>
-            </div>
-
-            {/* Right Side - Form */}
-            <div className="flex-1 basis-2/3 p-4 flex flex-col gap-4">
-                <TextField label="Nombre de producto" name="product_name" value={formData.product_name || ""} onChange={handleInputChange} fullWidth />
-                <TextField label="Barcode" name="barcode" value={formData.barcode || ""} onChange={handleInputChange} fullWidth />
-                
-                <div className="flex flex-row justify-around">
-                    <TextField 
-                        label="Peso" 
-                        name="weight" 
-                        type="number" 
-                        value={formData.weight || 0} 
-                        onChange={handleInputChange} 
-                        slotProps={{input: { endAdornment: <InputAdornment position="start"></InputAdornment>}}}/>
-                    <TextField label="Unidad" name="unit" value={formData.unit || ""} onChange={handleInputChange}  />
-                </div>
-                <div className="flex flex-row justify-around">
-                    <TextField 
-                        label="Precio" 
-                        name="price" 
-                        type="number"  
-                        value={formData.price || 0} 
-                        onChange={handleInputChange} 
-                        slotProps={{input: { startAdornment: <InputAdornment position="start">$</InputAdornment>}}} />
-                    <TextField 
-                        label="Comision" 
-                        name="comission" 
-                        type="number" 
-                        value={formData.comission || 0} 
-                        onChange={handleInputChange} 
-                        slotProps={{input: { endAdornment: <InputAdornment position="start">%</InputAdornment>}}} />
-                    <TextField 
-                        label="Comision a pagar" 
-                        name="comission_to_pay" 
-                        type="number" 
-                        value={formData.comission_to_pay || 0} 
-                        onChange={handleInputChange} 
-                        slotProps={{input: { startAdornment: <InputAdornment position="start">$</InputAdornment>}}}/>
-                </div>
-                {/* <TextField label="Order to Show" name="order_to_show" type="number" value={formData.order_to_show} onChange={handleInputChange} fullWidth /> */}
-
-                {/* Buttons */}
-                <div className="flex gap-4">
-                <Button variant="contained" color="warning" onClick={handleCancel}>Cancelar</Button>
-                <Button variant="contained" color="success" onClick={handleInsert} disabled={!!selectedProduct}>Insertar</Button>
-                <Button variant="contained" color="info" onClick={handleUpdate} disabled={!selectedProduct}>Actualizar</Button>
-                <Button variant="contained" color="error" onClick={handleDelete} disabled={!selectedProduct}>Eliminar</Button>
-                </div>
-            </div>
+                      }}
+                      className="cursor-pointer">
+                      <TableCell>{product.product_name}</TableCell><TableCell>{getPriceLabel(product)}</TableCell>
+                    </TableRow>
+                  );
+                })}
+                {!isLoading && !error && products.length === 0 && <TableRow><TableCell colSpan={2}>No hay productos.</TableCell></TableRow>}
+              </TableBody>
+            </Table>
+          </TableContainer>
         </div>
-        <div className="basis-1/2 w-1/3 flex flex-row overflow-y-auto">
-        {products &&
-            <DragDropCatalogItems 
-            title={"En este orden apareceran los productos"}
-            catalogItems={products.map((product:IProduct) => { return {
-                id_item: product.id_product, 
-                id_item_in_container: generateUUIDv4(), 
-                id_group: '0', 
-                item_name: product.product_name, 
-                order_to_show: product.order_to_show
-            }})}
-            onSave={(items:ICatalogItem[]) => {handleUpdateOrder(items)}}/>
-        }
+        <div className="flex-1 flex flex-col gap-4">
+          <TextField label="Nombre de producto" value={form.productName} onChange={(event) => changeField("productName", event.target.value)} disabled={busy || !showActive} fullWidth />
+          <TextField label="Código de barras" value={form.barcode} onChange={(event) => changeField("barcode", event.target.value)} disabled={busy || !showActive} fullWidth />
+          <div className="flex flex-wrap gap-4">
+            <TextField label="Cantidad de presentación" type="number" value={form.quantityPresentation} onChange={(event) => changeField("quantityPresentation", event.target.value)} disabled={busy || !showActive} slotProps={{ htmlInput: { min: 0, step: "any" } }} />
+            <TextField label="Costo" type="number" value={form.cost} onChange={(event) => changeField("cost", event.target.value)} disabled={busy || !showActive} slotProps={{ htmlInput: { min: 0, step: "any" }, input: { startAdornment: <InputAdornment position="start">$</InputAdornment> } }} />
+            <TextField label="Precio base" type="number" value={form.basePrice} onChange={(event) => changeField("basePrice", event.target.value)} disabled={busy || !showActive} slotProps={{ htmlInput: { min: 0, step: "any" }, input: { startAdornment: <InputAdornment position="start">$</InputAdornment> } }} />
+          </div>
+          <div className="flex flex-wrap gap-4">
+            <Button variant="contained" color="warning" onClick={resetForm} disabled={busy}>Cancelar</Button>
+            <Button variant="contained" color="success" onClick={handleSave} disabled={busy || !!error || !showActive}>{selectedProduct ? "Actualizar" : "Insertar"}</Button>
+            <Button variant="contained" color={showActive ? "error" : "success"} onClick={handleStatusChange} disabled={busy || !!error || !selectedProduct}>{showActive ? "Desactivar" : "Reactivar"}</Button>
+          </div>
         </div>
+      </div>
+      {showActive && !error && (
+        <Paper className="p-3" sx={{ maxWidth: 500 }}>
+          <p>En este orden aparecerán los productos. Arrastre o use las flechas para ordenarlos.</p>
+          <SortableList
+            items={orderedIds.flatMap((id) => {
+              const product = productsById.get(id);
+              return product ? [{ id, label: product.product_name }] : [];
+            })}
+            onOrderChange={(items) => setOrderedIds(items.map((item) => item.id))}
+            disabled={busy || !!error}
+          />
+          <Button onClick={saveOrder} disabled={busy || !!error || !orderChanged}>Guardar orden</Button>
+        </Paper>
+      )}
     </div>
   );
 }

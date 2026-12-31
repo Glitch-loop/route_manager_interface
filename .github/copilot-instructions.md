@@ -30,3 +30,7 @@ dashborad.
 - The project uses cammel case for naming the variables: cammelCase.
 - The project uses snake case for naming folders: snake_case. 
 - Always use static importing; `@/src/...`
+
+## Data source
+- Backend link: `https://api.perezgo.com`
+  - Also, documentation of the backend: `https://api.perezgo.com/docs#/`
