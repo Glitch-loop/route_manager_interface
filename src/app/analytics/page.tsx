@@ -60,7 +60,7 @@ import { generateRandomColor } from "@/shared/utils/styles/utils";
 import { cast_string_to_date_hour_format } from "@/shared/utils/date/utils";
 
 import { ProductDTO } from "@/shared/dtos/ProductDTO";
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import DAY_OPERATIONS from "@/shared/enums/DayOperations";
 
 import { useRouteLocation } from "@/shared/hooks/locations/useRouteLocation";
 import { useRoute } from "@/shared/hooks/routes/useRoute";

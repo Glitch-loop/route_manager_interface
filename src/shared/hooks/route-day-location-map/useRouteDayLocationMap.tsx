@@ -19,7 +19,7 @@ import {
 } from "@/shared/hooks/route-day-location-map/types/types";
 
 // Enums
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import DAY_OPERATIONS from "@/shared/enums/DayOperations";
 
 // Utils
 import { generateRandomColor } from "@/shared/utils/styles/utils";

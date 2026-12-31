@@ -36,7 +36,7 @@ import {
 } from "@mui/material";
 
 // Core - constants
-import { DAYS } from "@/core/constants/Days";
+import { DAYS } from "@/shared/constants/Days";
 import { RouteDayEffect } from "../../types/types";
 
 // Utils

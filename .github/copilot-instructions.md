@@ -8,8 +8,7 @@ dashborad.
 ## Structure
 
 - `src/app/`: pages and feature-specific components.
-- `src/shared/`: shared components, DTOs, hooks, and utilities.
-- `src/core/`: domain entities and repository interfaces.
+- `src/shared/`: shared components, DTOs, domain entities, repository interfaces, hooks, and utilities.
 - `src/infrastructure/`: data sources and repository implementations.
 
 ### Features and routing

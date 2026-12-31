@@ -1,4 +1,4 @@
-import { RouteDay } from '@/core/object-values/RouteDay';
+import { RouteDay } from '@/shared/value_objects/RouteDay';
 
 export class Route {
   constructor(

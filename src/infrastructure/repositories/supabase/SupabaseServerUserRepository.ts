@@ -2,8 +2,7 @@
 import { injectable, inject } from 'tsyringe';
 
 // Interfaces & entities
-import { ServerUserRepository } from '@/core/interfaces/ServerUserRepository';
-import { User } from '@/core/entities/User';
+import { User } from '@/shared/entities/User';
 
 // Infrastructure
 import { SupabaseDataSource } from '@/infrastructure/datasources/SupabaseDataSource';
@@ -13,7 +12,7 @@ import { TOKENS } from '@/infrastructure/di/tokens';
 import { SERVER_DATABASE_ENUM } from '@/infrastructure/persitence/enums/serverTablesEnum';
 
 @injectable()
-export class SupabaseServerUserRepository implements ServerUserRepository {
+export class SupabaseServerUserRepository {
 	constructor(@inject(TOKENS.SupabaseDataSource) private readonly dataSource: SupabaseDataSource) {}
 
 	private get supabase() {

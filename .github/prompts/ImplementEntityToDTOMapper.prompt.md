@@ -13,8 +13,8 @@ Otherwise, continue with the prompt.
 
 #### Steps to implement an entity or object value
 1. Locate the file that user is referring to, this can be in one of this folders:
-- src/core/entities
-- src/core/object-values
+- src/shared/entities
+- src/shared/value_objects
 
 Then, locate the DTO version of the user:
 - src/application/commands

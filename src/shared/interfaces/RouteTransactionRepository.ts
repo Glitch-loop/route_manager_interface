@@ -1,8 +1,8 @@
 // Entities
-import { RouteTransaction } from '@/core/entities/RouteTransaction';
+import { RouteTransaction } from '@/shared/entities/RouteTransaction';
 
 // Object values
-import { RouteTransactionDescription } from '@/core/object-values/RouteTransactionDescription';
+import { RouteTransactionDescription } from '@/shared/value_objects/RouteTransactionDescription';
 
 export abstract class RouteTransactionRepository {
   abstract insertRouteTransaction(route_transaction: RouteTransaction): Promise<void>;

@@ -21,7 +21,7 @@ import { LocationDTO } from "@/shared/dtos/LocationDTO";
 import { RouteDayLocationDTO } from "@/shared/dtos/RouteDayLocationDTO";
 
 // Core - Constant
-import { DAYS_ARRAY } from "@/core/constants/Days";
+import { DAYS_ARRAY } from "@/shared/constants/Days";
 
 // Utils
 import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";

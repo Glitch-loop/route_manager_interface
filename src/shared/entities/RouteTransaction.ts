@@ -1,9 +1,9 @@
 // Enums
-import { ROUTE_TRANSACTION_STATE } from '@/core/enums/RouteTransactionState';
-import { PAYMENT_METHODS } from '@/core/enums/PaymentMethod';
+import { ROUTE_TRANSACTION_STATE } from '@/shared/enums/RouteTransactionState';
+import { PAYMENT_METHODS } from '@/shared/enums/PaymentMethod';
 
 // Object values
-import { RouteTransactionDescription } from '@/core/object-values/RouteTransactionDescription';
+import { RouteTransactionDescription } from '@/shared/value_objects/RouteTransactionDescription';
 
 export class RouteTransaction {
   constructor(

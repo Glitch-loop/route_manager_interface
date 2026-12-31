@@ -1,4 +1,4 @@
-import { Product } from '@/core/entities/Product';
+import { Product } from '@/shared/entities/Product';
 
 export abstract class ProductRepository {
   abstract insertProduct(product: Product): Promise<void>;

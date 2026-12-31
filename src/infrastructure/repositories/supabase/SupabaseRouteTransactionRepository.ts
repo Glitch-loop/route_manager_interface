@@ -5,20 +5,20 @@ import { injectable, inject } from 'tsyringe';
 import { SupabaseDataSource } from '@/infrastructure/datasources/SupabaseDataSource'; 
 
 // Interfaces
-import { RouteTransactionRepository } from '@/core/interfaces/RouteTransactionRepository';
+import { RouteTransactionRepository } from '@/shared/interfaces/RouteTransactionRepository';
 
 // Entities
-import { RouteTransaction } from '@/core/entities/RouteTransaction';
+import { RouteTransaction } from '@/shared/entities/RouteTransaction';
 
 // Object values
-import { RouteTransactionDescription } from '@/core/object-values/RouteTransactionDescription';
+import { RouteTransactionDescription } from '@/shared/value_objects/RouteTransactionDescription';
 
 // Utils
 import { TOKENS } from '@/infrastructure/di/tokens';
 import { SERVER_DATABASE_ENUM } from '@/infrastructure/persistence/enums/serverTablesEnum';
-import { ROUTE_TRANSACTION_STATE } from '@/core/enums/RouteTransactionState';
-import { PAYMENT_METHODS } from '@/core/enums/PaymentMethod';
-import DAY_OPERATIONS from '@/core/enums/DayOperations';
+import { ROUTE_TRANSACTION_STATE } from '@/shared/enums/RouteTransactionState';
+import { PAYMENT_METHODS } from '@/shared/enums/PaymentMethod';
+import DAY_OPERATIONS from '@/shared/enums/DayOperations';
 
 // Database record types
 interface RouteTransactionRecord {

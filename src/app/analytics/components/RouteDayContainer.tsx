@@ -36,7 +36,7 @@ import { getRouteDayEffect } from "@/shared/hooks/route-day-location-map/utils/u
 import { RouteDayEffect, RouteDayFilters } from "@/app/analytics/types/types";
 
 // Enums
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import DAY_OPERATIONS from "@/shared/enums/DayOperations";
 
 type RouteDayContainerProps = {
   routeDayToDisplay: RouteDayDTO;

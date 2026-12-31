@@ -1,10 +1,10 @@
 import { inject, injectable } from 'tsyringe';
 
 // Interfaces
-import { ProductRepository } from '@/core/interfaces/ProductRepository';
+import { ProductRepository } from '@/shared/interfaces/ProductRepository';
 
 // Entities
-import { Product } from '@/core/entities/Product';
+import { Product } from '@/shared/entities/Product';
 
 // DataSources
 import { SupabaseDataSource } from '@/infrastructure/datasources/SupabaseDataSource';

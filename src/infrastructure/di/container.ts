@@ -7,17 +7,9 @@ import { container } from 'tsyringe'
 import { SupabaseDataSource } from '@/infrastructure/datasources/SupabaseDataSource'
 
 // Interfaces
-// import { ProductRepository } from '@/core/interfaces/ProductRepository';
-// import { ShiftOrganizationRepository } from "@/core/interfaces/ShiftOrganizationRepository";
-// import { RouteTransactionRepository } from '@/core/interfaces/RouteTransactionRepository'
-// import { IDService } from '@/core/interfaces/IDService'
-// import { DateService as IDateService } from '@/core/interfaces/DateService'
-
-
-// Interfaces
-import { RouteRepository } from '@/core/interfaces/RouteRepository'
-import { StoreRepository } from '@/core/interfaces/StoreRepository'
-import { RouteTransactionRepository } from '@/core/interfaces/RouteTransactionRepository'
+import { RouteRepository } from '@/shared/interfaces/RouteRepository'
+import { StoreRepository } from '@/shared/interfaces/StoreRepository'
+import { RouteTransactionRepository } from '@/shared/interfaces/RouteTransactionRepository'
 
 // Implementations - Supabase
 import { SupabaseRouteRepository } from '@/infrastructure/repositories/supabase/SupabaseRouteRepository'
@@ -38,7 +30,7 @@ import { SupabaseRouteTransactionRepository } from '@/infrastructure/repositorie
 import { TOKENS } from '@/infrastructure/di/tokens'
 import { MapperDTO } from '@/application/mappers/MapperDTO';
 import { SupabaseProductRepository } from '../repositories/supabase/SupabaseProductRepository';
-import { ProductRepository } from '@/core/interfaces/ProductRepository';
+import { ProductRepository } from '@/shared/interfaces/ProductRepository';
 
 
 

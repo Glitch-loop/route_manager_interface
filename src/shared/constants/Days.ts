@@ -1,8 +1,8 @@
 //Types
-import type DayType from "@/core/types/DaysType";
+import type DayType from "@/shared/types/DaysType";
 
 // <id_day, DayInfo>
-const DAYS: Record<string, DayType> = {
+export const DAYS: Record<string, DayType> = {
   'b1bb1619-392c-4f7e-b615-f8b3da7223b4': {
     id_day: 'b1bb1619-392c-4f7e-b615-f8b3da7223b4',
     day_name: 'Lunes',
@@ -35,5 +35,7 @@ const DAYS: Record<string, DayType> = {
   },
 };
   
-  export default DAYS;
+export const DAYS_ARRAY: DayType[] = Object.values(DAYS).sort((a, b) => a.order_to_show - b.order_to_show);
+
+export default DAYS;
   

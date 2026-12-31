@@ -1,10 +1,10 @@
 // Object values
-import { Day } from '@/core/object-values/Day';
-import { RouteDayStore } from '@/core/object-values/RouteDayStore';
+import { Day } from '@/shared/value_objects/Day';
+import { RouteDayStore } from '@/shared/value_objects/RouteDayStore';
 
 // Entities
-import { Route } from '@/core/entities/Route';
-import { RouteDay } from '@/core/object-values/RouteDay';
+import { Route } from '@/shared/entities/Route';
+import { RouteDay } from '@/shared/value_objects/RouteDay';
 
 export abstract class RouteRepository {
   abstract insertRouteDays(idRoute: string, idDay: string): Promise<void>;

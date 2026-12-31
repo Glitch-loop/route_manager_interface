@@ -8,7 +8,7 @@ import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 import { InventoryOperationDTO } from "@/shared/dtos/InventoryOperationDTO"
 
 // Enums
-import { DAY_OPERATIONS } from "@/core/enums/DayOperations";
+import { DAY_OPERATIONS } from "@/shared/enums/DayOperations";
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
 dayjs.locale("es");

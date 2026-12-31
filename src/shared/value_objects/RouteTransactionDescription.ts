@@ -1,4 +1,4 @@
-import DAY_OPERATIONS from '@/core/enums/DayOperations';
+import DAY_OPERATIONS from '@/shared/enums/DayOperations';
 
 export class RouteTransactionDescription {
   constructor(

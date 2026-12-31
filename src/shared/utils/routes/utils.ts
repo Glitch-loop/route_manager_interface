@@ -1,6 +1,6 @@
 import { RouteDTO } from "@/shared/dtos/RouteDTO";
 import { RouteDayDTO } from "@/shared/dtos/RouteDayDTO";
-import { DAYS } from "@/core/constants/Days";
+import { DAYS } from "@/shared/constants/Days";
 import { StorePositionInRouteType } from "@/shared/types/types";
 
 /**

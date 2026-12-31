@@ -5,9 +5,9 @@ import { RouteDayDTO } from "@/shared/dtos/RouteDayDTO";
 import { RouteTransactionDTO } from "@/shared/dtos/RouteTransactionDTO";
 import { ProductDTO } from "@/shared/dtos/ProductDTO";
 import { RouteTransactionDescriptionDTO } from "@/shared/dtos/RouteTransactionDescriptionDTO";
-import DAY_OPERATIONS from "@/core/enums/DayOperations";
+import DAY_OPERATIONS from "@/shared/enums/DayOperations";
 import { capitalizeFirstLetterOfEachWord } from "@/shared/utils/strings/utils";
-import { DAYS } from "@/core/constants/Days";
+import { DAYS } from "@/shared/constants/Days";
 
 export interface ProductColumnHeader {
   id_product: string;

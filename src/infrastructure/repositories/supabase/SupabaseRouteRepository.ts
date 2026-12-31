@@ -2,15 +2,15 @@
 import { injectable, inject } from 'tsyringe';
 
 // Object values
-import { Day } from '@/core/object-values/Day';
-import { RouteDay } from '@/core/object-values/RouteDay';
-import { RouteDayStore } from '@/core/object-values/RouteDayStore';
+import { Day } from '@/shared/value_objects/Day';
+import { RouteDay } from '@/shared/value_objects/RouteDay';
+import { RouteDayStore } from '@/shared/value_objects/RouteDayStore';
 
 // Entities
-import { Route } from '@/core/entities/Route';
+import { Route } from '@/shared/entities/Route';
 
 // Interfaces
-import { RouteRepository } from '@/core/interfaces/RouteRepository';
+import { RouteRepository } from '@/shared/interfaces/RouteRepository';
 
 // Infrastructure
 import { SupabaseDataSource } from '@/infrastructure/datasources/SupabaseDataSource'; 
