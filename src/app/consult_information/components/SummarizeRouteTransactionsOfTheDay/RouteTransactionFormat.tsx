@@ -3,7 +3,7 @@ import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 import { TRANSACTION_STATUS_ENUM } from "@/shared/enums/routeStatusEnum";
 
 // Interfaces
-import type { IAccountabilityItem } from "@/interfaces/interfaces";
+import type { IAccountabilityItem } from "@/shared/interfaces/legacyInterfaces";
 
 // Types
 import type { RouteTransactionFormatProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";

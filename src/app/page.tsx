@@ -3,7 +3,7 @@ import 'reflect-metadata';
 
 import { useEffect, useState } from "react";
 
-import { IColorOption, IConceptOption, IDay, IDayGeneralInformation, IRoute, IRouteDay, IStore } from "../interfaces/interfaces";
+import { IColorOption, IConceptOption, IDay, IDayGeneralInformation, IRoute, IRouteDay, IStore } from "@/shared/interfaces/legacyInterfaces";
 
 // New imports
 import SimpleCard from '@/shared/components/Cards/SimpleCard/SimpleCard';

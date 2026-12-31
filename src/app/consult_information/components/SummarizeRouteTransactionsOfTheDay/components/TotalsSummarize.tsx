@@ -2,7 +2,7 @@
 import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
 // Interfaces
-import type { IAccountabilityItem } from "@/interfaces/interfaces";
+import type { IAccountabilityItem } from "@/shared/interfaces/legacyInterfaces";
 
 // Types
 import type { TotalsSummarizeProps } from "@/app/consult_information/components/SummarizeRouteTransactionsOfTheDay/types";

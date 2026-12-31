@@ -15,13 +15,12 @@ import { DAY_OPERATIONS_COMPONENTS_ATTRIBUTES } from "@/shared/constants/DayOper
 import { IMapMarker } from "@/shared/components/MarkerMap/interfaces/interfaces";
 import {
   IRoute,
-  IUser,
   IRouteTransaction,
   IRouteTransactionOperation,
   IRouteTransactionOperationDescription,
   IInventoryOperationDescription,
   IProductInventory,
-} from "@/interfaces/interfaces";
+} from "@/shared/interfaces/legacyInterfaces";
 
 // DTOs
 import { UserDTO } from "@/shared/dtos/UserDTO";
@@ -37,7 +36,6 @@ import { ProcessedDayMatrixData } from "@/app/consult_information/reports/consol
 import { WarehouseSupplyMatrixData } from "@/app/consult_information/reports/warehouse_supply_matrix/consolidateWarehouseSupplyData";
 
 // Actions
-import { getAllVendors } from "@/controllers/VendorController";
 import { listDayOpertions, retrieveWorkDays } from "@/shared/actions/workShiftActions";
 import { retrieveInventoryOperationsByIds } from "@/shared/actions/inventoryOperationActions";
 import { listRouteTransactionsWithinDateRange } from "@/shared/actions/transactionActions";
@@ -116,21 +114,6 @@ function getRouteName(idRoute: string, routes: IRoute[]): string {
   return routeName;
 }
 
-function getVendorName(idVendor: string, vendors: IUser[]): string {
-  let vendorName: string = "";
-  const index: number = vendors.findIndex((vendor) => {
-    return vendor.id_vendor === idVendor;
-  });
-
-  if (index === -1) {
-    vendorName = "No especificado";
-  } else {
-    vendorName = vendors[index].name;
-  }
-
-  return vendorName;
-}
-
 export default function Page() {
   // --Definitions--
   const iconWorkDayStateMap: Map<workDayStatusType, React.ReactNode> = new Map<workDayStatusType, React.ReactNode>([
@@ -148,7 +131,6 @@ export default function Page() {
 
   // States related to the workday
   const [workDay, setWorkDay] = useState<WorkDayInformationDTO|undefined>(undefined);
-  const [vendors, setVendors] = useState<IUser[]>([]);
   const [dayOperationsList, setDayOperationsList] = useState<DayOperationDTO[]>([]);
   const [selectedMarkerTypes, setSelectedMarkerTypes] = useState<Set<string>>(
     () => new Set(markerOperationTypes)
@@ -356,14 +338,7 @@ export default function Page() {
       return;
     }
 
-    // setWorkDays(
-    //   await getStoresByDate(
-    //     initialDate.format("YYYY/MM/DD"),
-    //     finalDate.add(1, "day").format("YYYY/MM/DD"),
-    //   ),
-    // );
-    setVendors(await getAllVendors());
-    // setRoutes(await getAllRoutes());
+    toast.info("La búsqueda por fecha aún no está disponible.");
   };
 
   // Generate consolidated report

@@ -33,9 +33,9 @@ export async function login(cellphone: string, password: string): Promise<string
 export async function getAllUsers():Promise<UserDTO[]>  {
   try {
     const users = await apiClient.get<UserDTO[]>('/users');
-    console.log(users.data)
     return users.data;
-  } catch {
-    return [];
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to retrieve users: ${message}`);
   }
 }

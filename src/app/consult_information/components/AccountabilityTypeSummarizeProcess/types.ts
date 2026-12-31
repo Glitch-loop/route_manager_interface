@@ -1,5 +1,5 @@
 //Interfaces
-import type { IAccountabilityItem } from "@/interfaces/interfaces";
+import type { IAccountabilityItem } from "@/shared/interfaces/legacyInterfaces";
 
 export type AccountabilityTypeSummarizeProcessProps = {
   titleOfSummarize: string;

@@ -19,7 +19,7 @@ import {
   IProduct,
   IRouteDayStores,
   IResponse,
-} from '../../interfaces/interfaces';
+} from '@/shared/interfaces/legacyInterfaces';
 
 // Utils
 import { createApiResponse } from '../../utils/responseUtils';

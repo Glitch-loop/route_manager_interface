@@ -14,7 +14,7 @@ import {
   IProduct,
   IRouteDayStores,
   IResponse,
-} from '../../interfaces/interfaces';
+} from '@/shared/interfaces/legacyInterfaces';
 
 export interface IRepository {
   // Related to general information

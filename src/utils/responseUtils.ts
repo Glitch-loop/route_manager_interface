@@ -1,4 +1,4 @@
-import { IResponse } from '../interfaces/interfaces';
+import { IResponse } from '@/shared/interfaces/legacyInterfaces';
 
 export function createApiResponse<T>(
   responseCode: number,
