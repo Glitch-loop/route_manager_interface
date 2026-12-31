@@ -23,8 +23,7 @@ import {
 
 // Utils
 import { createApiResponse } from '../../utils/responseUtils';
-import { PostgrestError, RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import { stringify } from 'querystring';
+import { PostgrestError, RealtimeChannel } from '@supabase/supabase-js';
 
 /*
   Converts the SQL code error to the most appropiate

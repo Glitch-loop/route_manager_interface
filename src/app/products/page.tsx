@@ -3,8 +3,6 @@
 import { useState, useEffect } from "react";
 import { generateUUIDv4 } from "@/shared/utils/ids/utils";
 
-// Styles
-import "react-toastify/dist/ReactToastify.css";
 
 // Interfaces
 import { ICatalogItem, IProduct, IResponse } from "@/interfaces/interfaces";
@@ -17,10 +15,12 @@ import { TextField, Button, Table, TableBody, TableCell, TableContainer, TableHe
 import DragDropCatalogItems from "@/components/general/dragAndDropComponent/DragDropCatalogItems";
 import { toast } from "react-toastify";
 import { apiResponseStatus } from "@/utils/responseUtils";
+import { useProducts } from "@/shared/hooks/products/useProducts";
+import { ProductDTO } from "@/shared/dtos/ProductDTO";
 
 
 export default function ProductPage() {
-  const [products, setProducts] = useState<IProduct[]|undefined>(undefined);
+  const { products } = useProducts();
   const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
   const [formData, setFormData] = useState<IProduct & { comission_to_pay: number }>({
     id_product: "",
@@ -34,16 +34,6 @@ export default function ProductPage() {
     order_to_show: 0,
     comission_to_pay: 0
   });
-
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
-    const data = await getAllConceptOfProducts(true);
-    setProducts(data);
-  };
-
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const {name, value} = e.target;
@@ -98,7 +88,7 @@ export default function ProductPage() {
         if (products === undefined) {
             lastPosition = 0;
         } else {
-            products.forEach((product:IProduct) => {
+            products.forEach((product:ProductDTO) => {
                 if (product.order_to_show > lastPosition) {
                     lastPosition = product.order_to_show
                 }
