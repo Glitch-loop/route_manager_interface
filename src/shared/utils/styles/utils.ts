@@ -1,4 +1,4 @@
-// Generate a random hex color
+/** Generates a random six-digit uppercase hexadecimal color. */
 export function generateRandomColor(): string {
     const letters = '0123456789ABCDEF';
     let color = '#';
@@ -8,7 +8,12 @@ export function generateRandomColor(): string {
     return color;
 };
 
-// Get contrasting text color (white or black)
+/**
+ * Chooses black or white text using a weighted RGB brightness threshold.
+ *
+ * @param hexColor - Six-digit hexadecimal color, with or without `#`.
+ * @returns `#000000` for brightness above 0.5; otherwise `#FFFFFF`.
+ */
 export function getContrastColor(hexColor: string): string {
     const hex = hexColor.replace('#', '');
     const r = parseInt(hex.substring(0, 2), 16);
@@ -18,6 +23,14 @@ export function getContrastColor(hexColor: string): string {
     return luminance > 0.5 ? '#000000' : '#FFFFFF';
 };
 
+/**
+ * Interpolates a six-digit hexadecimal color toward white at a given position.
+ *
+ * @param hexColor - Base color, with or without `#`.
+ * @param position - Zero-based position in the gradient.
+ * @param total - Number of positions; use at least two.
+ * @returns A hexadecimal color. Positions and channel values are not clamped.
+ */
 export function getGradientColor(hexColor: string, position: number, total: number): string {
     const hex = hexColor.replace('#', '');
     const r = parseInt(hex.substring(0, 2), 16);
@@ -32,7 +45,13 @@ export function getGradientColor(hexColor: string, position: number, total: numb
     return `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
 }
 
-// Convert HSL to HEX
+/**
+ * Converts HSL components to a hexadecimal RGB color.
+ *
+ * @param h - Hue in degrees.
+ * @param s - Saturation as a percentage.
+ * @param l - Lightness as a percentage.
+ */
 const hslToHex = (h: number, s: number, l: number) => {
   s /= 100;
   l /= 100;
@@ -42,7 +61,13 @@ const hslToHex = (h: number, s: number, l: number) => {
   return `#${f(0).toString(16).padStart(2, "0")}${f(8).toString(16).padStart(2, "0")}${f(4).toString(16).padStart(2, "0")}`;
 };
 
-// Parses "#rgb", "#rrggbb", "rgb(r, g, b)" or "hsl(h, s%, l%)" into [h (0-360), s (0-100), l (0-100)]
+/**
+ * Parses hexadecimal, RGB(A), or HSL(A) color notation into HSL components.
+ * Alpha, when present, is ignored.
+ *
+ * @returns `[hue, saturation, lightness]`, with saturation and lightness as
+ * percentages, or `null` when the color format is not recognized.
+ */
 const parseColorToHsl = (color: string): [number, number, number] | null => {
   const value = color.trim().toLowerCase();
 
@@ -80,6 +105,12 @@ const parseColorToHsl = (color: string): [number, number, number] | null => {
   return [(h * 60 + 360) % 360, s * 100, l * 100];
 };
 
+/**
+ * Adjusts a supported color's HSL lightness by percentage points, clamped to
+ * `[0, 100]`. Unsupported color strings are returned unchanged.
+ *
+ * @param amount - Signed lightness adjustment in percentage points.
+ */
 const shiftColorLightness = (color: string, amount: number): string => {
   const hsl = parseColorToHsl(color);
   if (!hsl) return color;
@@ -87,10 +118,16 @@ const shiftColorLightness = (color: string, amount: number): string => {
   return hslToHex(h, s, Math.min(100, Math.max(0, l + amount)));
 };
 
-// Slightly darker than the pin color
+/**
+ * Produces a marker border by reducing the pin color's HSL lightness by 20
+ * percentage points. Unsupported color strings are returned unchanged.
+ */
 export const generateMarkerBorderColor = (pinColor: string): string =>
   shiftColorLightness(pinColor, -20);
 
-// Slightly lighter than the pin color
+/**
+ * Produces a marker center by increasing the pin color's HSL lightness by 15
+ * percentage points. Unsupported color strings are returned unchanged.
+ */
 export const generateMarkerCenterColor = (pinColor: string): string =>
   shiftColorLightness(pinColor, 15);

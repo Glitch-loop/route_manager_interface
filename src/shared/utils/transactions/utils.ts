@@ -5,16 +5,12 @@ import { DAY_OPERATIONS_ENUM } from "@/shared/enums/dayOperationsEnum";
 
 
 /**
- * Calculates the total sales of a store based on its transactions.
- * 
- * Note: 
- * 
- * From the transactions only those descriptions with type `sales` will be
- * taking account for the operation.
- * 
- * @param storeId - ID of the store to calculate the total sale.
- * @param routeTransactionsMap - Map with the transaction by store: Map<id_store, transactions of stores>
- * @returns Total sales amount or 0 if no transactions
+ * Sums sales descriptions (`price_at_moment * quantity`) for a store's active
+ * transactions (`state === 1`).
+ *
+ * @param storeId - Store/location ID used as the map key.
+ * @param routeTransactionsMap - Transactions grouped by store/location ID.
+ * @returns The sales total, or zero when no matching descriptions are found.
  */
 export function calculateStoreTotalSales(
   storeId: string,
@@ -41,6 +37,16 @@ export function calculateStoreTotalSales(
   return total;
 };
 
+/**
+ * Sums descriptions of the requested operation type for a store.
+ *
+ * @param storeId - Store/location ID used as the map key.
+ * @param transactionDescriptionOperation - Operation type to include.
+ * @param routeTransactionsMap - Transactions grouped by store/location ID.
+ * @param includeCancelled - Include transactions whose state is not `1`;
+ * defaults to `false`.
+ * @returns The sum of `price_at_moment * quantity`, or zero if none match.
+ */
 export function calculateTotalStoreOfTransactionDescriptionConcept(
   storeId: string,
   transactionDescriptionOperation: DAY_OPERATIONS_ENUM,
@@ -70,6 +76,14 @@ export function calculateTotalStoreOfTransactionDescriptionConcept(
   return total;
 }
 
+/**
+ * Sums `price_at_moment * quantity` for descriptions of the requested type in
+ * one transaction. The transaction's state is not checked.
+ *
+ * @param transactionDescriptionOperation - Operation type to include.
+ * @param routeTransaction - Transaction whose descriptions are examined.
+ * @returns The matching total, or zero if no descriptions match.
+ */
 export function calculateTotalAmountOfTransactionDescriptionFromTransaction(
   transactionDescriptionOperation: DAY_OPERATIONS_ENUM,
   routeTransaction: RouteTransactionDTO
@@ -88,18 +102,14 @@ export function calculateTotalAmountOfTransactionDescriptionFromTransaction(
 }
 
 /**
- * Calculates the grat total sales of a store based on its transactions.
- * `Great total` means the addition of the sum of the sales for each store.
- * 
- * 
- * Note: 
- * 
- * From the transactions only those descriptions with type `sales` will be
- * taking account for the operation.
- * 
- * @param storeId - ID of the store to calculate the total sale.
- * @param routeTransactionsMap - Map with the transaction by store: Map<id_store, transactions of stores>
- * @returns Total sales amount or 0 if no transactions
+ * Sums active sales totals for each supplied route-day location.
+ *
+ * Each location entry is counted independently, including duplicate location
+ * IDs. Only sales descriptions in transactions with `state === 1` are included.
+ *
+ * @param storesToAttend - Route-day locations to include.
+ * @param routeTransactionsMap - Transactions grouped by location ID.
+ * @returns The combined sales total, or zero for an empty list.
  */
 export function calculateStoresGreatTotalSales(
   // deleteModeActive: boolean,
@@ -112,6 +122,17 @@ export function calculateStoresGreatTotalSales(
   }, 0);
 };
 
+/**
+ * Calculates non-negative change from a total and amount received.
+ *
+ * For finite inputs and a non-negative total this is `max(received - total, 0)`.
+ * For a negative total it is `max(total + received, 0)`; a negative total alone
+ * does not produce a refund amount.
+ *
+ * @param total - Transaction total, which may be negative.
+ * @param received - Amount received.
+ * @returns The calculated change, or zero when the relevant difference is negative.
+ */
 export function calculateChange(total:number, received:number){
   let difference:number = 0;
   if (total < 0) {

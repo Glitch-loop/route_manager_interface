@@ -3,6 +3,11 @@ import { RouteDayDTO } from "@/shared/dtos/RouteDayDTO";
 import { DAYS } from "@/core/constants/Days";
 import { StorePositionInRouteType } from "@/shared/types/types";
 
+/**
+ * Finds the first route day with the given ID across the supplied routes.
+ *
+ * @returns The matching route day, or `null` if it is not present.
+ */
 export function getRouteDayFromRoutesList(
   routes: RouteDTO[],
   idRouteDayToFind: string,
@@ -21,6 +26,11 @@ export function getRouteDayFromRoutesList(
   return null;
 }
 
+/**
+ * Finds the first route containing the specified route day.
+ *
+ * @returns The owning route, or `null` if no route contains the ID.
+ */
 export function getRouteWhereRouteDayBelongs(
   routes: RouteDTO[],
   idRouteDayToFind: string,
@@ -37,6 +47,11 @@ export function getRouteWhereRouteDayBelongs(
   return null;
 }
 
+/**
+ * Indexes route days by ID. If an ID occurs more than once, the last entry wins.
+ *
+ * @returns A map from route-day ID to the original route-day object.
+ */
 export function createMapOfRouteDay(
   routes: RouteDTO[],
 ): Map<string, RouteDayDTO> {
@@ -50,6 +65,14 @@ export function createMapOfRouteDay(
   return map;
 }
 
+/**
+ * Groups route-day positions by location ID across all supplied routes.
+ *
+ * A location can have multiple entries. An unknown day ID produces an empty
+ * day name; entries retain their original route and location traversal order.
+ *
+ * @returns A map from location ID to its route-day positions.
+ */
 export function createMapStoresInRouteDay(
   routes: RouteDTO[],
 ): Map<string, StorePositionInRouteType[]> {
@@ -78,6 +101,12 @@ export function createMapStoresInRouteDay(
   return map;
 }
 
+/**
+ * Builds a route-day label from the owning route name and, when known, day name.
+ *
+ * @returns `"<route> - <day>"`, the route name when the day is unknown, or
+ * `"Día no encontrado"` when the route day is not found.
+ */
 export function getNameOfRouteDay(
   routes: RouteDTO[],
   idRouteDayToFind: string,

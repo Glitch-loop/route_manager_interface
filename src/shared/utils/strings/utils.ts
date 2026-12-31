@@ -1,3 +1,8 @@
+/**
+ * Uppercases the first character without changing the rest of the string.
+ *
+ * @returns An empty string for `null`, `undefined`, or empty input.
+ */
 export function capitalizeFirstLetter(input: string|undefined|null): string {
   if (!input || input === undefined || input === null) {
     return '';
@@ -6,6 +11,13 @@ export function capitalizeFirstLetter(input: string|undefined|null): string {
   }
 }
   
+/**
+ * Uppercases the first character of each space-separated word and removes
+ * trailing spaces. Other characters, including the remaining letter case, are
+ * unchanged.
+ *
+ * @returns An empty string for `null`, `undefined`, or empty input.
+ */
 export function capitalizeFirstLetterOfEachWord(input: string|undefined|null): string {
   if(!input || input === undefined || input === null) {
     return '';
@@ -23,6 +35,14 @@ export function capitalizeFirstLetterOfEachWord(input: string|undefined|null): s
   }
 }
 
+/**
+ * Formats an amount with US-style grouping and two decimal places.
+ *
+ * Negative amounts have a leading minus sign before the currency symbol.
+ *
+ * @param currencySymbol - Symbol to prefix to the amount; defaults to `$`.
+ * @returns The formatted amount, or the symbol followed by `0.00` for `NaN`.
+ */
 export function formatNumberAsAccountingCurrency(amount: number, currencySymbol: string = '$'): string {
   if (Number.isNaN(amount)) {
     return `${currencySymbol}0.00`;
@@ -39,6 +59,13 @@ export function formatNumberAsAccountingCurrency(amount: number, currencySymbol:
     : `${currencySymbol}${formattedNumber}`;
 }
 
+/**
+ * Formats a ten-digit cellphone number into the requested hyphenated groups.
+ *
+ * @param cellphone - Number containing exactly ten digits, without separators.
+ * @param format - Either `3-3-4` or `2-4-4`.
+ * @throws If the cellphone number does not contain exactly ten digits.
+ */
 export function getCellphoneFormat(cellphone: string, format: "3-3-4"|"2-4-4"): string {
   if (!/^\d{10}$/.test(cellphone)) {
     throw new Error("Cellphone number must contain exactly 10 digits");
