@@ -22,6 +22,7 @@ type ByDayPickerProps = {
   selectedDates: Dayjs[];
   setSelectedDates: Dispatch<SetStateAction<Dayjs[]>>;
   daysToContemplate: number;
+  maxDates?: number;
 };
 
 const weekdayOptions: { value: number; label: string }[] = [
@@ -38,10 +39,14 @@ export default function ByDayPicker({
   selectedDates,
   setSelectedDates,
   daysToContemplate,
+  maxDates,
 }: ByDayPickerProps) {
+  const maxCount = Math.min(maxDates ?? maxWeeksToContemplate, maxWeeksToContemplate);
+  const clampCount = (value: string) => (Number(value) > maxCount ? String(maxCount) : value);
+
   const [weekday, setWeekday] = useState<number | "">("");
   const [startsAt, setStartsAt] = useState<Dayjs | null>(null);
-  const [count, setCount] = useState<string>(String(daysToContemplate));
+  const [count, setCount] = useState<string>(() => clampCount(String(daysToContemplate)));
 
   // Regenerating the list also restores previously excluded dates
   const updateDates = (
@@ -70,8 +75,9 @@ export default function ByDayPicker({
   };
 
   const handleCountChange = (newCount: string) => {
-    setCount(newCount);
-    updateDates(weekday, startsAt, newCount);
+    const limitedCount = clampCount(newCount);
+    setCount(limitedCount);
+    updateDates(weekday, startsAt, limitedCount);
   };
 
   return (
@@ -106,7 +112,7 @@ export default function ByDayPicker({
         label="¿Cuántos días contemplar?"
         value={count}
         onChange={(event) => handleCountChange(event.target.value)}
-        slotProps={{ htmlInput: { min: 0, max: maxWeeksToContemplate, step: 1 } }}
+        slotProps={{ htmlInput: { min: 0, max: maxCount, step: 1 } }}
         sx={{ backgroundColor: "white" }}
       />
       <SelectedDatesList

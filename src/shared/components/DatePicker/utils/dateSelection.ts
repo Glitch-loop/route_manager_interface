@@ -30,6 +30,11 @@ export function getDateRange(fromDate: Dayjs | null, toDate: Dayjs | null): Dayj
   return dates;
 }
 
+// An oversized selection is discarded rather than silently truncated
+export function limitDates(dates: Dayjs[], maxDates?: number): Dayjs[] {
+  return maxDates !== undefined && dates.length > maxDates ? [] : dates;
+}
+
 // weekday follows dayjs: Sunday = 0, ..., Saturday = 6
 export function getLastWeekdayDate(weekday: number, referenceDate: Dayjs = dayjs()): Dayjs {
   const daysBack = (referenceDate.day() - weekday + 7) % 7;

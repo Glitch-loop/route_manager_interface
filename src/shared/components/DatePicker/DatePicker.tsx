@@ -21,6 +21,7 @@ type DatePickerProps = {
   selectedDates: Dayjs[];
   setSelectedDates: Dispatch<SetStateAction<Dayjs[]>>;
   daysToContemplate?: number;
+  maxDates?: number; // Unlimited when omitted
 };
 
 export default function DatePicker({
@@ -28,6 +29,7 @@ export default function DatePicker({
   selectedDates,
   setSelectedDates,
   daysToContemplate = 0,
+  maxDates,
 }: DatePickerProps) {
   const [currentType, setCurrentType] = useState<DateSelectionType>(selectionType);
 
@@ -48,16 +50,22 @@ export default function DatePicker({
           <Tab value="by_day" label="Por día" sx={{ textTransform: "none" }} />
         </Tabs>
 
+        {maxDates !== undefined && (
+          <span className="text-style-p-small text-gray-500">Máximo {maxDates} fechas</span>
+        )}
+
         {currentType === "specific_days" && (
           <SpecificDaysPicker
             selectedDates={selectedDates}
             setSelectedDates={setSelectedDates}
+            maxDates={maxDates}
           />
         )}
         {currentType === "date_range" && (
           <DateRangePicker
             selectedDates={selectedDates}
             setSelectedDates={setSelectedDates}
+            maxDates={maxDates}
           />
         )}
         {currentType === "by_day" && (
@@ -65,6 +73,7 @@ export default function DatePicker({
             selectedDates={selectedDates}
             setSelectedDates={setSelectedDates}
             daysToContemplate={daysToContemplate}
+            maxDates={maxDates}
           />
         )}
       </div>

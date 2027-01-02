@@ -15,6 +15,7 @@ import { toggleDate } from "@/shared/components/DatePicker/utils/dateSelection";
 type SpecificDaysPickerProps = {
   selectedDates: Dayjs[];
   setSelectedDates: Dispatch<SetStateAction<Dayjs[]>>;
+  maxDates?: number;
 };
 
 type SelectableDayProps = PickersDayProps<Dayjs> & { selectedDates?: Dayjs[] };
@@ -30,7 +31,10 @@ function SelectableDay({ selectedDates = [], ...dayProps }: SelectableDayProps) 
 export default function SpecificDaysPicker({
   selectedDates,
   setSelectedDates,
+  maxDates,
 }: SpecificDaysPickerProps) {
+  const isFull = maxDates !== undefined && selectedDates.length >= maxDates;
+
   const handleToggleDate = (date: Dayjs) => {
     setSelectedDates((previousDates) => toggleDate(previousDates, date));
   };
@@ -40,6 +44,9 @@ export default function SpecificDaysPicker({
       <DateCalendar<Dayjs>
         value={null}
         onChange={(date) => date && handleToggleDate(date)}
+        shouldDisableDate={(day) =>
+          isFull && !selectedDates.some((date) => date.isSame(day, "day"))
+        }
         slots={{ day: SelectableDay }}
         slotProps={{ day: { selectedDates } as Partial<SelectableDayProps> }}
       />

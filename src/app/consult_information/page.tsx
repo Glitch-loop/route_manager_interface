@@ -53,7 +53,8 @@ import { useCollapseComponents } from "@/shared/hooks/user-interface/useCollapse
 import { useInventoryOperations } from "@/shared/hooks/inventory-operations/useInventoryOperations";
 
 // UI components
-import { Autocomplete, Button, ButtonGroup, Collapse, Divider, TextField } from "@mui/material";
+import { Autocomplete, Button, ButtonGroup, Collapse, Divider, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import WorkDaysReport from "@/app/consult_information/components/WorkDaysReport/WorkDaysReport";
 import MarkerMap from "@/shared/components/MarkerMap/MarkerMap";
 import AlertStatus from "@/app/consult_information/components/AlertStatus";
 import CheckboxPicker from "@/shared/components/CheckboxPicker/CheckboxPicker";
@@ -122,6 +123,9 @@ export default function Page() {
   ]);
 
   // -- States --
+  const [perspective, setPerspective] = useState<"consult" | "report">("consult");
+  const [hasOpenedReport, setHasOpenedReport] = useState(false);
+
   // Related to route transactions
   const [startDateSelected, setStartDateSelected] = useState<Dayjs | null>(null);
   const [endDateSelected, setEndDateSelected] = useState<Dayjs | null>(null);
@@ -632,7 +636,30 @@ export default function Page() {
   }
 
   return (
-  <div className="w-full h-full overflow-hidden flex flex-row bg-system-secondary-background rounded-lg">
+  <div className="w-full h-full overflow-hidden flex flex-col bg-system-secondary-background rounded-lg">
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      className="self-center shrink-0 py-2"
+      aria-label="Vista de la página"
+      value={perspective}
+      onChange={(_, value: "consult" | "report" | null) => {
+        if (value === null) return;
+        setPerspective(value);
+        if (value === "report") setHasOpenedReport(true);
+      }}
+    >
+      <ToggleButton value="consult">Consultar días de trabajo</ToggleButton>
+      <ToggleButton value="report">Generar reporte de días de trabajo</ToggleButton>
+    </ToggleButtonGroup>
+
+    {/* Both views stay mounted once opened so their selections are not lost */}
+    {hasOpenedReport && (
+      <div className={`min-h-0 flex-1 ${perspective === "report" ? "" : "hidden"}`}>
+        <WorkDaysReport />
+      </div>
+    )}
+    <div className={`w-full min-h-0 flex-1 flex-row ${perspective === "consult" ? "flex" : "hidden"}`}>
     <div className="relative flex h-full max-w-[400px]">
       <Collapse
         in={ handleGetCollapseSection("search-section") }
@@ -975,6 +1002,7 @@ export default function Page() {
         </div>
       </div>
     </div> */}
+    </div>
   </div>
   );
 }

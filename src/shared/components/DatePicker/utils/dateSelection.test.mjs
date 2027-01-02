@@ -5,8 +5,16 @@ import {
   getDateRange,
   getLastWeekdayDate,
   getWeeklyDates,
+  limitDates,
   toggleDate,
 } from "./dateSelection.ts";
+
+test("limitDates keeps selections up to the limit and discards larger ones", () => {
+  const range = (days) => getDateRange(dayjs("2026-03-01"), dayjs("2026-03-01").add(days - 1, "day"));
+  assert.equal(limitDates(range(15), 15).length, 15);
+  assert.deepEqual(limitDates(range(16), 15), []);
+  assert.equal(limitDates(range(16)).length, 16);
+});
 
 const format = (dates) => dates.map((date) => date.format("YYYY-MM-DD"));
 
