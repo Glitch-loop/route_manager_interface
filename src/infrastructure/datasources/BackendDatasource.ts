@@ -2,12 +2,12 @@ import { cookies } from 'next/headers';
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 
 import { BackendResponseInterface } from '@/infrastructure/interfaces/BackendResponseInterface';
+import { AUTH_COOKIE_NAME } from '@/shared/constants/auth';
 
 type BackendRequestConfig = AxiosRequestConfig & {
   token?: string;
 };
 
-const AUTH_COOKIE_NAME = 'auth_token';
 const AUTH_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',

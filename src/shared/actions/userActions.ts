@@ -16,14 +16,15 @@ export async function login(cellphone: string, password: string): Promise<string
   }
 
   try {
-    const access_token = await apiClient.post<string|undefined>(
+    const access_token = await apiClient.post<unknown>(
       '/security/login',
       body
     );
 
-    if (typeof access_token === "string") apiClient.setAuthTokenCookie(access_token);
+    if (typeof access_token !== "string" || !access_token) return null;
 
-    return access_token ? access_token : null;
+    await apiClient.setAuthTokenCookie(access_token);
+    return access_token;
   } catch {
     return null;
   }

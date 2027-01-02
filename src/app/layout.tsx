@@ -5,6 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { useState } from 'react';
 import { Geist, Geist_Mono } from "next/font/google";
+import { usePathname } from "next/navigation";
 
 // Components
 import { Collapse } from '@mui/material';
@@ -29,12 +30,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const isLoginPage = usePathname() === "/login";
 
   return (
-    <html lang="en">
+    <html lang="es">
       <body className={`${geistSans.variable} ${geistMono.variable} bg-system-primary-background text-black w-screen h-screen overflow-hidden flex flex-row`}>
         <ToastContainer />
-        <div className="relative flex max-w-[600px]">
+        {!isLoginPage && <div className="relative flex max-w-[600px]">
           <Collapse in={sidebarOpen} orientation="horizontal">
             <div className="h-full p-5 shrink-0 relative z-20">
               <div className='w-full h-full rounded-lg bg-system-secondary-background'>
@@ -51,7 +53,7 @@ export default function RootLayout({
               leftDownInitialState={true}
               placement = "right" />
           </div>
-        </div>
+        </div>}
         <div className="w-full h-full p-5 flex min-w-0 relative z-10">
           <div className="w-full h-full rounded-lg flex items-center justify-center bg-system-secondary-background">
             {children}

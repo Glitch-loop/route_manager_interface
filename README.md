@@ -16,6 +16,14 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+Set `NEXT_PUBLIC_BACKEND_URL` to the backend URL before starting the application.
+Visitors are redirected to `/login` and can sign in with their phone number and
+password. The backend token is stored in an HTTP-only session cookie.
+
+The page redirect checks for the cookie's presence only; token validity and
+authorization must be enforced by the backend. Expired or revoked tokens are not
+automatically redirected to login.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

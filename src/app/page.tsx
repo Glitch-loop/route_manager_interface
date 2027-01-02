@@ -8,9 +8,6 @@ import { IColorOption, IConceptOption, IDay, IDayGeneralInformation, IRoute, IRo
 // New imports
 import SimpleCard from '@/shared/components/Cards/SimpleCard/SimpleCard';
 
-// Actions
-import { login } from '@/shared/actions/userActions';
-
 const colors:IColorOption[] = [
   {
     idColorOption: '1',
@@ -64,8 +61,6 @@ export default function Home() {
   //       //   .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'route_paths'}, handleInsert)
   //       //   .subscribe()
 
-  //   // Dev purposes
-  //   devLoginProcess();
   // }, [])
 
   const [palleteColors, setPalleteColors] = useState<IColorOption[]>(colors)
@@ -74,19 +69,6 @@ export default function Home() {
   const [openWorkDays, setOpenWorkDays] = useState<(IRoute&IDayGeneralInformation&IDay&IRouteDay)[]|undefined>(undefined)
 
   const [stores, setStores] = useState<IStore[]|undefined>(undefined);
-
-  const devLoginProcess = async () => {
-    if (process.env.NEXT_PUBLIC_DEV_SESSION_USER === undefined || process.env.NEXT_PUBLIC_DEV_SESSION_PASSWORD === undefined) {
-      throw new Error("User credentials are not set.")
-    }
-
-    const token:string|null = await login(process.env.NEXT_PUBLIC_DEV_SESSION_USER, process.env.NEXT_PUBLIC_DEV_SESSION_PASSWORD);
-    
-    if (token === null) {
-      throw new Error("Something went wrong while session starting.")
-    }
-
-  }
 
   const handlerChangeColor = (selectedOption:IColorOption) => {
       setPalleteColors(palleteColors.map((item:IColorOption) => {
@@ -101,11 +83,6 @@ export default function Home() {
   return (
     <div className="w-full h-full flex flex-col justify-center items-start overflow-y-hidden">
       {/* <main className="w-full "> */}
-        <button onClick={() => {
-          devLoginProcess();
-        }}>
-          Iniciar sesion
-        </button>
         {/* <SortableList /> */}
         <div className='w-full bg-slate-500 flex flex-row'>
           <button>
